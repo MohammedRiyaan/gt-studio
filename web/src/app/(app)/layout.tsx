@@ -1,30 +1,42 @@
 import Image from "next/image";
 import Link from "next/link";
 import { MainMenu } from "@/components/main-menu";
+import { MessageProvider } from "@/components/ui/messages";
 
-// The frame around every page after login: header on top, then the menu and the page.
-// Phones: the menu is fixed to the bottom. From 768 px wide: the menu is on the left side.
+// The navy frame around every page after login.
+// Phones: header on top, menu fixed to the bottom.
+// From 768 px wide: the header and menu together become a column on the left.
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="flex min-h-dvh flex-col">
+    <MessageProvider>
       <a
         href="#content"
-        className="sr-only z-20 rounded-lg bg-gold px-4 py-3 font-medium text-navy focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        className="sr-only z-40 rounded-control bg-gold px-4 py-3 font-medium text-navy focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         Skip to content
       </a>
 
-      <header className="on-dark border-b-2 border-gold bg-navy pt-[env(safe-area-inset-top)] text-white">
-        <div className="flex h-16 items-center px-4 md:px-6">
-          <Link href="/events" className="flex min-h-11 items-center gap-3 font-semibold">
-            <Image src="/logo/crest-132.webp" alt="" width={44} height={44} preload />
-            School Video Maker
-          </Link>
+      <div className="min-h-dvh md:flex">
+        <div className="on-dark bg-navy md:sticky md:top-0 md:flex md:h-dvh md:w-64 md:shrink-0 md:flex-col md:overflow-y-auto">
+          <header className="border-b-2 border-gold pt-[env(safe-area-inset-top)] text-white md:border-b-0">
+            <Link
+              href="/events"
+              className="flex min-h-16 items-center gap-3 px-4 font-serif text-lg font-semibold focus-visible:-outline-offset-4 md:px-5 md:pt-6 md:pb-4"
+            >
+              <Image
+                src="/logo/crest-132.webp"
+                alt=""
+                width={56}
+                height={56}
+                preload
+                className="size-11 md:size-14"
+              />
+              School Video Maker
+            </Link>
+          </header>
+          <MainMenu />
         </div>
-      </header>
 
-      <div className="flex flex-1 flex-col md:flex-row">
-        <MainMenu />
         <main
           id="content"
           tabIndex={-1}
@@ -33,6 +45,6 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
       </div>
-    </div>
+    </MessageProvider>
   );
 }

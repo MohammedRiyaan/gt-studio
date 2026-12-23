@@ -1,0 +1,183 @@
+---
+name: School Video Maker
+description: The working tool of a school with a crest. Navy frame, white workspace, one gold line.
+colors:
+  navy: "#031835"
+  navy-soft: "#12294b"
+  gold: "#dbab59"
+  canvas: "#f3f6fa"
+  surface: "#ffffff"
+  line: "#d3dbe6"
+  field: "#75849a"
+  muted: "#4b5b73"
+  on-navy: "#c5cfde"
+  info: "#1f4e96"
+  info-soft: "#e6eefa"
+  success: "#1b6b3f"
+  success-soft: "#e3f3e9"
+  warning: "#7a4a00"
+  warning-soft: "#fbefd5"
+  danger: "#b3261e"
+  danger-soft: "#fce9e7"
+typography:
+  title:
+    fontFamily: "Source Serif 4, Georgia, serif"
+    fontSize: "1.875rem"
+    fontWeight: 600
+    lineHeight: 1.2
+    letterSpacing: "-0.01em"
+  heading:
+    fontFamily: "Source Serif 4, Georgia, serif"
+    fontSize: "1.3125rem"
+    fontWeight: 600
+    lineHeight: 1.3
+  body:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.5
+  label:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 500
+  small:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    lineHeight: 1.45
+rounded:
+  control: "10px"
+  card: "16px"
+  full: "9999px"
+spacing:
+  tight: "8px"
+  snug: "12px"
+  base: "16px"
+  group: "24px"
+  section: "40px"
+components:
+  button-primary:
+    backgroundColor: "{colors.navy}"
+    textColor: "{colors.surface}"
+    rounded: "{rounded.control}"
+    height: "48px"
+  button-primary-hover:
+    backgroundColor: "{colors.navy-soft}"
+  button-secondary:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.navy}"
+    rounded: "{rounded.control}"
+    height: "48px"
+  button-danger:
+    backgroundColor: "{colors.danger}"
+    textColor: "{colors.surface}"
+    rounded: "{rounded.control}"
+    height: "48px"
+  field:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.navy}"
+    rounded: "{rounded.control}"
+    height: "48px"
+  card:
+    backgroundColor: "{colors.surface}"
+    rounded: "{rounded.card}"
+    padding: "24px"
+---
+
+# Design System: School Video Maker
+
+The working values live in `web/src/app/globals.css` and the parts in `web/src/components/ui/`.
+See every part in every state at `/dev/ui` while the site runs on this laptop.
+
+## Overview
+
+**Creative North Star: "The Threshold"**
+
+The school is named after a golden threshold, and the crest's shield has a pointed top edge. That edge is this app's
+one signature shape: a white doorway rising out of navy, drawn with a single gold line. Everything around it is quiet,
+because the app is a tool and the school's photos and videos are the colourful part.
+
+**Key characteristics:**
+
+- Navy frame (header, menu), light workspace, white cards.
+- Gold is a line or a mark, never a wash.
+- Serif titles that suit the crest's lettering; plain sans for everything you read or press.
+- Flat. Only things that float above the page have a shadow.
+
+## Colors
+
+All colours come from the crest, plus four status colours that always appear with an icon and words.
+
+- **Navy** (#031835): the frame, main buttons and text.
+- **Navy soft** (#12294b): hover, and the current page in the menu.
+- **Gold** (#dbab59): the doorway line, the current page's icon, focus rings on navy.
+- **Canvas** (#f3f6fa), **Line** (#d3dbe6), **Field** (#75849a), **Muted** (#4b5b73): page, dividers, field borders,
+  secondary text.
+- **Info, Success, Warning, Danger**: dark text on its own soft tint.
+
+**The Gold Rule.** Gold is never text on white: its contrast there is about 2:1. On navy it is about 8:1.
+
+**The Words Rule.** Colour never carries a meaning alone. Every status has an icon and a word.
+
+## Typography
+
+Source Serif 4 for page titles and headings. Inter for body text, labels, buttons and numbers.
+
+- **Title** (600, 1.875rem): one per page.
+- **Heading** (600, 1.3125rem): cards, dialogs, empty and error states.
+- **Body and labels** (1rem): never smaller in a form, because iPhones zoom in on smaller fields.
+- **Small** (0.875rem): hints, menu labels, status labels. Nothing goes below this.
+
+Text lines stay under about 65 characters. Numbers that change (progress) use equal-width digits.
+
+## Layout
+
+- Phone first. The menu is at the bottom on phones and becomes a navy side column from 768 px.
+- Page edges: 16 px on phones, 40 px from 768 px. Content is left-aligned.
+- 8 px between related things, 24 px between groups, 40 px between sections.
+- On phones, main buttons fill the width and dialogs sit near the bottom, within reach of a thumb.
+
+## Elevation & Depth
+
+Flat. Cards have a thin line and no shadow. Dialogs and short messages float above the page, so they have one soft
+shadow (`--shadow-overlay`) and no line.
+
+## Shapes
+
+10 px corners on buttons and fields, 16 px on cards and dialogs, fully round for status labels and progress bars.
+The doorway curve is used on the login page and inside the video-frame picture for empty states, and nowhere else.
+
+## Components
+
+- **Button:** main, secondary, quiet and danger. One main button per screen. While working it keeps its place, shows a
+  spinner and says what it is doing.
+- **Text field and Select:** the label is always visible above. The hint sits below, and an error replaces it. The
+  select opens the phone's own list.
+- **Card:** groups one thing. Never a card inside a card.
+- **Status label:** icon and word on a soft tint.
+- **Progress bar:** always with a label and a number. When the amount isn't known, a short piece travels along the bar.
+- **Keyboard focus:** a 3 px ring, navy on light areas and gold on navy.
+- **Dialog:** only for decisions that can't be undone, or that need full attention. The safe choice is selected first.
+- **Short message:** confirms something that worked and leaves after 6 seconds. Problems stay until closed.
+- **Loading placeholder:** the shape of what is coming. It fades gently and never slides.
+- **Empty state:** says what will be here and how to begin.
+- **Error state:** says what happened, then offers the way forward.
+
+**Movement:** 150-250 ms, and only to show that something changed. One exception: the gold line on the login page draws
+itself once. With "reduce motion" on, nothing moves; things only fade.
+
+## Do's and Don'ts
+
+### Do:
+
+- **Do** start buttons with a verb that says what happens: "Delete event", not "OK".
+- **Do** keep every touch target at least 44x44 px.
+- **Do** write errors as what happened plus what to do.
+- **Do** check new colours with `npm run check:colors`.
+
+### Don't:
+
+- **Don't** use gold text on white.
+- **Don't** put anything behind hover only.
+- **Don't** add the doorway curve to cards, buttons or page backgrounds.
+- **Don't** write labels in all capitals, or add small labels above headings.
+- **Don't** apologise in errors or blame the person.

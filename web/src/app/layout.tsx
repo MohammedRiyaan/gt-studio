@@ -2,11 +2,17 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 
-// The font file is stored in the project, so nothing is loaded from Google.
+// The font files are stored in the project, so nothing is loaded from Google.
 const inter = localFont({
   src: "./fonts/inter-latin-wght-normal.woff2",
   weight: "100 900",
   variable: "--font-inter",
+});
+
+const sourceSerif = localFont({
+  src: "./fonts/source-serif-4-latin-wght-normal.woff2",
+  weight: "200 900",
+  variable: "--font-source-serif",
 });
 
 export const metadata: Metadata = {
@@ -24,7 +30,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={`${inter.variable} ${sourceSerif.variable}`}>
       <body className="bg-canvas font-sans text-navy antialiased">{children}</body>
     </html>
   );

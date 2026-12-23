@@ -1,17 +1,75 @@
 @import "tailwindcss";
 
-/* Base look, taken from the school crest. Day 2 grows this into the full design system. */
+/* The design system's values. The rules behind them are in DESIGN.md. */
 @theme {
   --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-serif: var(--font-source-serif), Georgia, serif;
 
+  /* From the school crest */
   --color-navy: #031835;
-  --color-navy-soft: #12294b; /* selected menu item and pressed buttons */
-  --color-gold: #dbab59; /* lines and marks on navy; too pale for text on white */
-  --color-canvas: #f3f6fa; /* page background inside the app */
-  --color-line: #d3dbe6; /* thin dividers */
-  --color-field: #75849a; /* text field borders */
-  --color-muted: #4b5b73; /* secondary text on white */
-  --color-on-navy: #c5cfde; /* secondary text on navy */
+  --color-navy-soft: #12294b;
+  --color-gold: #dbab59; /* never as text on white */
+  --color-canvas: #f3f6fa;
+  --color-line: #d3dbe6;
+  --color-field: #75849a;
+  --color-muted: #4b5b73;
+  --color-on-navy: #c5cfde;
+
+  /* Status colours: dark text on its own soft tint */
+  --color-info: #1f4e96;
+  --color-info-soft: #e6eefa;
+  --color-success: #1b6b3f;
+  --color-success-soft: #e3f3e9;
+  --color-warning: #7a4a00;
+  --color-warning-soft: #fbefd5;
+  --color-danger: #b3261e;
+  --color-danger-strong: #8f1c16; /* hover on red buttons */
+  --color-danger-soft: #fce9e7;
+
+  --radius-control: 0.625rem;
+  --radius-card: 1rem;
+
+  /* Only for things that float above the page: dialogs and short messages */
+  --shadow-overlay: 0 1rem 2.5rem -0.75rem rgb(3 24 53 / 0.45);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --default-transition-duration: 180ms;
+
+  --animate-draw: draw 900ms var(--ease-out) both;
+  --animate-breathe: breathe 1.6s ease-in-out infinite;
+
+  /* The login page's gold line opens from its peak outwards, once */
+  @keyframes draw {
+    from {
+      clip-path: inset(0 50%);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  /* A gentle fade, for placeholders */
+  @keyframes breathe {
+    50% {
+      opacity: 0.45;
+    }
+  }
+}
+
+/* Text styles: "title" once per page, "heading" for cards, dialogs and messages */
+@utility title {
+  font-family: var(--font-serif);
+  font-size: 1.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+@utility heading {
+  font-family: var(--font-serif);
+  font-size: 1.3125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
 }
 
 @layer base {
@@ -25,12 +83,123 @@
     color: var(--color-navy);
   }
 
-  /* One clear keyboard focus ring everywhere. Dark areas switch it to gold with .on-dark. */
+  /* One clear keyboard focus ring everywhere. Navy areas switch it to gold with .on-dark. */
   :focus-visible {
-    outline: 2px solid var(--color-navy);
+    outline: 3px solid var(--color-navy);
     outline-offset: 2px;
   }
   .on-dark :focus-visible {
     outline-color: var(--color-gold);
+  }
+}
+
+@layer components {
+  /* Progress bar: browsers draw it differently, so the bar inside is styled twice */
+  .progress {
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 0.625rem;
+    border: 0;
+    border-radius: 999px;
+    overflow: clip;
+    background: var(--color-line);
+    container-type: inline-size;
+    --bar-animation: none;
+  }
+  .progress::-webkit-progress-bar {
+    background: transparent;
+  }
+  .progress::-webkit-progress-value {
+    background: var(--color-navy);
+    border-radius: 999px;
+    transition: inline-size 300ms var(--ease-out);
+    animation: var(--bar-animation);
+  }
+  .progress::-moz-progress-bar {
+    background: var(--color-navy);
+    border-radius: 999px;
+    animation: var(--bar-animation);
+  }
+  /* Unknown length: a short piece travels along the bar */
+  .progress:indeterminate {
+    --bar-animation: travel 1.6s ease-in-out infinite;
+  }
+  @keyframes travel {
+    from,
+    to {
+      inline-size: 35%;
+      margin-right: auto;
+    }
+    from {
+      translate: -35cqi;
+    }
+    to {
+      translate: 100cqi;
+    }
+  }
+
+  /* Dialog: fades in, and rises a little unless "reduce motion" is on */
+  .dialog {
+    opacity: 0;
+    transition-property: opacity, translate, display, overlay;
+    transition-duration: 200ms;
+    transition-timing-function: var(--ease-out);
+    transition-behavior: allow-discrete;
+  }
+  .dialog:modal {
+    overscroll-behavior: contain;
+  }
+  .dialog[open] {
+    opacity: 1;
+  }
+  .dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: rgb(3 24 53 / 0);
+    transition-property: background-color, display, overlay;
+    transition-duration: 200ms;
+    transition-behavior: allow-discrete;
+  }
+  .dialog[open]::backdrop {
+    background: rgb(3 24 53 / 0.6);
+  }
+  @starting-style {
+    .dialog[open] {
+      opacity: 0;
+    }
+    .dialog[open]::backdrop {
+      background: rgb(3 24 53 / 0);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .dialog {
+      translate: 0 0.75rem;
+    }
+    .dialog[open] {
+      translate: 0 0;
+    }
+    @starting-style {
+      .dialog[open] {
+        translate: 0 0.75rem;
+      }
+    }
+  }
+}
+
+/* "Reduce motion" on the phone or laptop: nothing slides, spins, grows or draws itself.
+   Gentle fades stay, because they don't move. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-draw {
+    animation: none;
+  }
+  /* A pale, slowly fading bar: clearly different from a finished one */
+  .progress:indeterminate {
+    --bar-animation: none;
+    background: var(--color-field);
+    animation: var(--animate-breathe);
+  }
+  .progress::-webkit-progress-value {
+    transition: none;
   }
 }

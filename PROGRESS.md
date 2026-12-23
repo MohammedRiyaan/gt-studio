@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 2** (not started, waiting for "Start Day 2")
+**Current Day: Day 3** (not started, waiting for "Start Day 3")
 
 - The plan has 23 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -55,18 +55,18 @@ Done when
 **Goal:** One polished set of colours, text styles, buttons, forms and messages that every later page reuses.
 
 Tasks
-- [ ] Write the design rules in `PRODUCT.md` and `DESIGN.md`: colours with contrast checked, text sizes, spacing, movement
-- [ ] Choose the heading font: Inter, Poppins, or a serif like the lettering in the crest (you pick from a side-by-side view)
-- [ ] Build the basic parts: button, text field, select, card, status label, progress bar
-- [ ] Build the feedback parts: dialog, short message, loading placeholder, empty state, error state
-- [ ] Make a page at `/dev/ui` that shows every part in every state (hidden on the live site)
-- [ ] Apply them to the login page and the layout
+- [x] Write the design rules in `PRODUCT.md` and `DESIGN.md`: colours with contrast checked, text sizes, spacing, movement
+- [x] Choose the heading font: Inter, Poppins, or a serif like the lettering in the crest (you pick from a side-by-side view)
+- [x] Build the basic parts: button, text field, select, card, status label, progress bar
+- [x] Build the feedback parts: dialog, short message, loading placeholder, empty state, error state
+- [x] Make a page at `/dev/ui` that shows every part in every state (hidden on the live site)
+- [x] Apply them to the login page and the layout
 
 Done when
-- [ ] `/dev/ui` looks right to you on a phone, a tablet and a laptop
-- [ ] Every button and field is easy to tap with a thumb
-- [ ] Pressing Tab on the laptop always shows which item is selected
-- [ ] With "reduce motion" switched on in the phone's settings, nothing slides around
+- [ ] `/dev/ui` looks right to you on a phone, a tablet and a laptop (checked at all five sizes in the test browser; waiting for your look)
+- [ ] Every button and field is easy to tap with a thumb (all are at least 44 px; waiting for your thumb)
+- [x] Pressing Tab on the laptop always shows which item is selected
+- [ ] With "reduce motion" switched on in the phone's settings, nothing slides around (passed in the test browser; waiting for your phone)
 
 ### Day 3: First test video
 **Goal:** Prove that HyperFrames can make a real MP4 here, and find out early how fast the office laptop is.
@@ -446,6 +446,15 @@ Done when
 
 ## Daily Log
 
+### 23 Dec 2026: Day 2, design system
+- You chose Source Serif 4 for headings. Everything else stays in Inter.
+- Built: `PRODUCT.md`, `DESIGN.md`, all the basic and feedback parts in `web/src/components/ui/`, and the `/dev/ui` page that shows them.
+- New look: navy menu with gold icons (a side column on bigger screens), a picture on the empty Events page, clear login errors, and a gold line that draws itself once on the login page.
+- Checked: 360 to 1440 px, keyboard use, enlarged text, "reduce motion", colour contrast (`npm run check:colors`), lint and build. `/dev/ui` gives "not found" on a live-style build.
+- Fixed while testing: a progress bar of unknown length looked finished; the empty-state picture stuck out with very large text.
+- Not tested: a real iPhone or iPad (Safari).
+- Waiting for you: the three open checks under Day 2.
+
 ### 23 Dec 2026: Day 1, project setup, layout and first page
 - Built: project folders, Git repo, Next.js 16.5.3 app in `web/`, logo files and tab icon, base colours, Inter font, header, menu, login page design, empty Events page.
 - Checked in a real browser at 360, 390, 768, 1024 and 1440 px: no sideways scrolling, all buttons at least 44 px, keyboard use works, no browser errors. `npm run lint` and `npm run build` pass.
@@ -500,3 +509,4 @@ None yet.
 | 22 Dec 2026 | The plan is now 23 days | The staff invites day was removed, and later days moved up by one |
 | 22 Dec 2026 | CLAUDE.md updated to admin-only and the 23-day plan | You approved it |
 | 22 Dec 2026 | Keep raw uploads for 30 days, then delete them automatically | B2's free downloads are about three times the average stored, so deleting early shrinks that allowance. B2's exact rules are checked on Day 12 |
+| 23 Dec 2026 | Headings use Source Serif 4 | You picked it from the side-by-side view. It suits the crest's lettering |
