@@ -82,7 +82,7 @@ Tasks
 - [x] Write a short step list for running the same tests on the office laptop
 
 Done when
-- [ ] `output/test.mp4` plays when you double-click it: 1080x1920, sharp and smooth (size and smoothness measured; waiting for you to watch it)
+- [x] `output/test.mp4` plays when you double-click it: 1080x1920, sharp and smooth (you confirmed it)
 - [x] One command makes it again
 - [x] `npx hyperframes telemetry status` says it is disabled
 - [x] The render time and the 5-minute estimate are in the Daily Log (the office laptop's time is added once you can run the test there)
