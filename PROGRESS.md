@@ -1,0 +1,502 @@
+# School Video Maker: Progress
+
+**Current Day: Day 2** (not started, waiting for "Start Day 2")
+
+- The plan has 23 days. One "day" is one working session, not a calendar date.
+- To begin a day, say `Start Day N`.
+- If a day's work doesn't fit, the rest moves to the next day and this file is updated.
+
+**Every day also ends with these checks:**
+- The website still starts without errors (`npm run dev` inside `web/`).
+- Every new or changed screen was checked in a real browser at phone, tablet and laptop size.
+- No secrets and no student media are in the files saved to Git. Work is committed on this laptop only;
+  nothing goes to GitHub until you say so.
+
+---
+
+## Day Plan
+
+**Two kinds of video. The admin picks one each time:**
+
+| | Reel | YouTube video |
+|---|---|---|
+| Made from | Exactly 1 clip | Many clips and photos of one event |
+| Shape | Vertical 1080x1920 | Landscape 1920x1080 |
+| Length | About as long as the clip (10-30 seconds) | 2-5 minutes |
+| Contents | Short logo intro, title, the clip without its blurry parts, music, ending | Logo intro, title and date, best parts, music, ending |
+
+| Part | Days | What you have at the end |
+|---|---|---|
+| Website base | 1-2 | A branded website that runs, with one consistent design |
+| Video engine | 3-8 | One command makes a reel from a clip, or a YouTube video from a folder |
+| Login and uploads | 9-14 | The admin logs in, uploads and reviews |
+| Rendering from the website | 15-17 | Press a button on the phone, get a video, approve it, download it |
+| Running it for real | 18-22 | Automatic cleanup, office laptop, quality checks, real event, README |
+| Launch | 23 | The live website |
+
+### Day 1: Project setup, layout and first page
+**Goal:** The website runs on this laptop and opens on a branded login page that fits phones, tablets and laptops.
+
+Tasks
+- [x] Create the folders from CLAUDE.md, `.gitignore`, `.env.example` (names only) and a local Git repo
+- [x] Create the Next.js app in `web/` (TypeScript, Tailwind, ESLint) and add Prettier
+- [x] Make web versions of the logo: transparent background, small sizes, browser tab icon
+- [x] Set the base look: colours from the logo, fonts stored inside the project
+- [x] Build the layout: header with logo, and a menu that sits at the bottom on phones and at the side on bigger screens
+- [x] Build the login page design and an empty Events page (logging in works from Day 10)
+
+Done when
+- [x] `http://localhost:3000` opens the login page with the school logo
+- [x] The Events page opens, and the menu moves from the bottom to the side when you make the window wider
+- [ ] On your phone (same Wi-Fi) the page fits with no sideways scrolling (passed at phone sizes in the test browser; waiting for your check on a real phone)
+- [x] `npm run lint` and `npm run build` finish without errors
+
+### Day 2: Design system
+**Goal:** One polished set of colours, text styles, buttons, forms and messages that every later page reuses.
+
+Tasks
+- [ ] Write the design rules in `PRODUCT.md` and `DESIGN.md`: colours with contrast checked, text sizes, spacing, movement
+- [ ] Choose the heading font: Inter, Poppins, or a serif like the lettering in the crest (you pick from a side-by-side view)
+- [ ] Build the basic parts: button, text field, select, card, status label, progress bar
+- [ ] Build the feedback parts: dialog, short message, loading placeholder, empty state, error state
+- [ ] Make a page at `/dev/ui` that shows every part in every state (hidden on the live site)
+- [ ] Apply them to the login page and the layout
+
+Done when
+- [ ] `/dev/ui` looks right to you on a phone, a tablet and a laptop
+- [ ] Every button and field is easy to tap with a thumb
+- [ ] Pressing Tab on the laptop always shows which item is selected
+- [ ] With "reduce motion" switched on in the phone's settings, nothing slides around
+
+### Day 3: First test video
+**Goal:** Prove that HyperFrames can make a real MP4 here, and find out early how fast the office laptop is.
+
+**Needed from you:** Your OK to install FFmpeg, and for HyperFrames to download its own copy of Chrome (a few hundred MB, stored outside the project folder). Access to the office laptop, if possible.
+
+Tasks
+- [ ] Install FFmpeg and check that it works
+- [ ] Add HyperFrames (exact version pinned) and its skills to the project, and turn its usage tracking off
+- [ ] Make safe demo pictures in `demo/` (no students)
+- [ ] Render a 10-second vertical test video with the logo and three demo pictures
+- [ ] Render a short landscape sample too, and estimate how long a 5-minute YouTube video would take
+- [ ] Write a short step list for running the same tests on the office laptop
+
+Done when
+- [ ] `output/test.mp4` plays when you double-click it: 1080x1920, sharp and smooth
+- [ ] One command makes it again
+- [ ] `npx hyperframes telemetry status` says it is disabled
+- [ ] The render time and the 5-minute estimate are in the Daily Log (the office laptop's time is added once you can run the test there)
+
+### Day 4: Reel template
+**Goal:** One clip becomes one finished vertical reel.
+
+**Needed from you:** Pick two or three music tracks from the free sources I list.
+
+Tasks
+- [ ] Design the look of both video types from the logo and the Day 2 rules
+- [ ] Define the manifest: one small file with video type, title, date, media and music
+- [ ] Build the short logo intro, the title and the ending
+- [ ] Place the clip in the vertical frame, including clips recorded sideways
+- [ ] Add music with a soft start and end, and record each track in `assets/music/LICENSES.md`
+- [ ] Write the script that turns a manifest into scenes and sets the total length
+
+Done when
+- [ ] One command on a demo clip gives one vertical 1080x1920 reel with intro, title, clip, music and ending
+- [ ] A 10-second clip and a 30-second clip both work, and each reel is only a few seconds longer than its clip
+- [ ] Changing the title in the manifest changes the reel
+- [ ] No text is cut off, the clip isn't stretched, and the music has no clicks or sudden stops
+
+### Day 5: YouTube template
+**Goal:** Many clips and photos become one landscape video of 2-5 minutes.
+
+Tasks
+- [ ] Build the landscape logo intro, the title card with the date, and the ending
+- [ ] Build three or four scene layouts for photos and clips, both upright and sideways ones
+- [ ] Set the total length from the media, and keep the music going for the whole video
+- [ ] Add the quick 720p preview for both video types
+- [ ] Polish timing and transitions, then measure render times
+
+Done when
+- [ ] One command on demo media gives a landscape 1920x1080 video between 2 and 5 minutes long
+- [ ] It works with a small and a large set of media, and nothing is stretched or cut off
+- [ ] Reels and YouTube videos are MP4, H.264, 30 fps (I show you the check)
+- [ ] The preview is clearly faster to make than the full video
+
+### Day 6: Photo filter
+**Goal:** The program keeps the good photos and says why it removed the others.
+
+Tasks
+- [ ] Set up Python in `worker/` with pinned packages, Ruff and pytest
+- [ ] Fix photo rotation, read iPhone HEIC photos, resize to about 2160 px
+- [ ] Find blurry photos, with an adjustable limit
+- [ ] Group near-duplicates and keep the sharpest one
+- [ ] Write a report with the result and the reason for every photo
+- [ ] Write tests for sharp, blurry, sideways, duplicate, HEIC and damaged files
+
+Done when
+- [ ] One command on `demo/` gives a folder of kept photos and a list of removed ones with reasons
+- [ ] A blurry photo of your own (kept in `media/`, which Git ignores) is removed as "blurry"
+- [ ] All tests pass
+
+### Day 7: Clip processing
+**Goal:** Long phone clips become short, clean pieces that are ready for the video.
+
+**Needed from you:** One short clip from your phone, without students in it.
+
+Tasks
+- [ ] Read each clip's length, size, rotation and format, and refuse unusable clips with a clear reason
+- [ ] Convert phone formats (HEVC, .mov, uneven frame rates) to standard H.264 at 30 fps
+- [ ] For a reel: cut the blurry parts out of the one clip and keep the rest in order
+- [ ] For a YouTube video: detect scenes and pick the sharpest short pieces from all clips
+- [ ] Add clips to the report from Day 6
+- [ ] Write tests with generated clips, including HEVC and .mov
+
+Done when
+- [ ] One command on the demo clips gives a cleaned reel clip and short YouTube pieces, all the right way up
+- [ ] Your own phone clip works
+- [ ] A clip longer than 60 seconds is refused with a clear message
+- [ ] All tests pass
+
+### Day 8: The whole pipeline in one command
+**Goal:** One clip goes in and a reel comes out, or a folder goes in and a YouTube video comes out.
+
+Tasks
+- [ ] Join the steps for both types: photo filter, clips, manifest, template, render
+- [ ] Choose how many items to use so that a YouTube video stays between 2 and 5 minutes
+- [ ] Give clear messages when a reel's clip is too blurry, there is too little good media for 2 minutes, FFmpeg is missing or a render fails
+- [ ] Delete temporary files after every run
+- [ ] Time a full run of each type and tune it for an 8 GB laptop
+
+Done when
+- [ ] One command makes a reel from one demo clip, and the same command makes a YouTube video from a demo folder
+- [ ] Each run gives a summary of what was kept and removed
+- [ ] An empty folder gives a clear message, not a crash
+- [ ] No temporary files are left behind
+- [ ] The time for each type is in the Daily Log
+
+### Day 9: Database and security rules
+**Goal:** The database exists, and only the admin can reach the school's events and media.
+
+**Needed from you:** A free Supabase account and a project in the Mumbai region. You paste the keys into the local `.env` files yourself, never into the chat.
+
+Tasks
+- [ ] Add the Supabase skills to the project
+- [ ] Write the tables as saved SQL files: accounts (admin or read-only demo), events, media, videos (with their type, title and media), jobs, worker status, health
+- [ ] Switch on Row Level Security for every table and write the access rules
+- [ ] Connect the website to the database
+- [ ] Write tests with an admin, a read-only demo account and a signed-out visitor
+
+Done when
+- [ ] In the Supabase dashboard, every table shows that Row Level Security is on
+- [ ] Supabase's Security Advisor shows no errors
+- [ ] Tests pass: only the admin can add or change anything, the demo account sees only demo data, and a signed-out visitor can only read `health`
+- [ ] `/api/health` on the website says that the database is connected
+
+### Day 10: Admin login
+**Goal:** One private admin login. Nobody else can get in.
+
+**Needed from you:** Use the email address of your Supabase account for the admin login, because Supabase's built-in email only reaches the project's own team.
+
+Tasks
+- [ ] Connect the login page, logging out and staying logged in
+- [ ] Switch off public sign-up
+- [ ] Check the login on the server for every page and action, not only by hiding buttons
+- [ ] Add "Forgot password" by email
+- [ ] Add clear messages for a wrong password, no internet and an expired login
+
+Done when
+- [ ] You log in, close the browser, open it again and are still logged in
+- [ ] A signed-out visitor who types a page's address lands on the login page
+- [ ] The "Forgot password" email arrives, and the new password works
+- [ ] A wrong password shows a helpful message, and nobody can create an account
+
+### Day 11: Events
+**Goal:** The admin creates events and starts new videos in them.
+
+Tasks
+- [ ] Events list with name, date, status and counts
+- [ ] Create, edit and delete an event (delete asks first)
+- [ ] Event page with places for Upload, Review and Videos
+- [ ] "Create video": choose Reel or YouTube video, and give it a title
+- [ ] Loading, empty and error states, with all dates in Indian time
+
+Done when
+- [ ] You create an event on your phone, and its date shows like "22 Dec 2026"
+- [ ] You create one reel and one YouTube video, and each shows its type and title
+- [ ] With no events yet, the page shows a helpful message, not a blank page
+
+### Day 12: Photo uploads
+**Goal:** Many photos for a YouTube video upload from a phone, straight to private storage.
+
+**Needed from you:** A free Backblaze B2 account. You paste its keys into the local `.env` files yourself.
+
+Tasks
+- [ ] Check B2's exact free limits and rules, and keep the endpoint, region, bucket and keys in `.env` so a later move to R2 is easy
+- [ ] Set up a private test bucket: allowed website addresses, and a rule that deletes raw files after 30 days
+- [ ] Write the server route that checks login, event, file type, size and count, then gives a short-lived upload link
+- [ ] Build the upload screen: choose many photos, progress for each one, automatic retry
+- [ ] Make a small thumbnail on the phone for each photo, including HEIC
+- [ ] Confirm that each file really arrived before listing it
+
+Done when
+- [ ] 20 photos from your phone upload with visible progress, then show as thumbnails
+- [ ] Switching Wi-Fi off for 10 seconds doesn't lose the upload
+- [ ] A PDF and a 20 MB photo are refused with a clear reason
+- [ ] A photo's private link stops working after it expires
+
+### Day 13: Clip uploads
+**Goal:** Large clips upload reliably on a weak phone connection.
+
+Tasks
+- [ ] Check length (60 seconds) and size (200 MB) before the upload begins
+- [ ] Upload in small parts and repeat only the part that failed
+- [ ] Add a cancel button, and a warning before closing the page during an upload
+- [ ] Keep the phone's screen on while uploading (phones allow this only on the live https site, so it is confirmed on Day 23)
+- [ ] Show a still picture for each clip, and enforce the limits: exactly 1 clip for a reel, up to 200 photos and 50 clips for a YouTube video
+
+Done when
+- [ ] A 100 MB clip uploads from your phone, and 20 seconds of airplane mode only repeats a small part
+- [ ] A Full HD 60 fps clip from your Galaxy S24 uploads and plays
+- [ ] A 90-second clip is refused before uploading
+- [ ] A second clip for a reel, and the 51st clip for a YouTube video, are refused with a clear reason
+
+### Day 14: Review screen
+**Goal:** The admin checks the uploads for a YouTube video quickly and removes what shouldn't be used. A reel only needs a look at its one clip.
+
+Tasks
+- [ ] Thumbnail grid that stays smooth with 200 photos
+- [ ] Large view with swipe and arrow keys, where clips also play
+- [ ] Remove and restore, one at a time or several together
+- [ ] Filter by photos and clips
+
+Done when
+- [ ] 200 demo photos scroll smoothly on your phone
+- [ ] You remove three, restore one, and the counts are right
+- [ ] A signed-out visitor can't open the review screen
+
+### Day 15: Render jobs
+**Goal:** Pressing "Start render" on the website makes the laptop produce the video.
+
+Tasks
+- [ ] "Start render" with a choice of preview or final, and music (the video type sets the shape and length)
+- [ ] The worker takes one job at a time from the queue
+- [ ] The worker downloads the media, runs the Day 8 pipeline and uploads the video
+- [ ] Save the summary of kept and removed media with the job
+- [ ] Delete the worker's local copies after the job
+
+Done when
+- [ ] You press "Start render" on your phone, and the worker starts within about 30 seconds
+- [ ] The finished video is in storage and the job says "done"
+- [ ] Three reels started together render one by one and give three separate videos
+- [ ] A YouTube video of 2-5 minutes also finishes
+- [ ] No event media is left on the laptop afterwards
+
+### Day 16: Live status and failures
+**Goal:** You always know what the render laptop is doing, and one failure never blocks the next job.
+
+Tasks
+- [ ] Live status on the website: queued, rendering, done, failed
+- [ ] Worker heartbeat every minute, and "Render laptop offline" on the website
+- [ ] Failed jobs show a plain reason and a Retry button
+- [ ] A job that was cut off (power cut, restart) is picked up again
+- [ ] Log files that don't grow forever
+
+Done when
+- [ ] The status on your phone changes without refreshing the page
+- [ ] Stopping the worker shows "offline" within about 3 minutes
+- [ ] Closing the worker in the middle of a render, then starting it again, still finishes the job
+- [ ] A job with only blurry photos fails with a reason you understand
+
+### Day 17: Approve and download
+**Goal:** The admin watches, approves and downloads the final video.
+
+Tasks
+- [ ] Watch the finished video on the website
+- [ ] Show what was kept and removed, and why
+- [ ] Approve it, or ask for a new render after changes
+- [ ] Download with a clear file name
+- [ ] Short-lived private links for watching and downloading
+
+Done when
+- [ ] After approval, you download a reel and a YouTube video on your phone, and both play
+- [ ] The reel plays in WhatsApp
+- [ ] A signed-out visitor can't open or download the video, even with its page address
+- [ ] A copied download link stops working after it expires
+
+### Day 18: Cleanup, storage, backup and keep-alive
+**Goal:** The app looks after itself and stays inside the free limits.
+
+Tasks
+- [ ] Confirm that raw uploads are deleted automatically after 30 days, and update the website when they are gone
+- [ ] Delete an event's files when the event is deleted
+- [ ] Storage meter for the admin, with a warning near 8 GB
+- [ ] `backup.py`: save the database to the local `backups/` folder, and test restoring from it
+- [ ] Keep-alive workflow file for GitHub (switched on at Day 23)
+
+Done when
+- [ ] After you approve a test video, its raw files are still there
+- [ ] With the time shortened for a test, the raw files are deleted by themselves and the final video stays
+- [ ] With the limit lowered for a test, the storage warning appears
+- [ ] One command makes a dated backup, and Git ignores it
+- [ ] A test restore brings back a deleted test event
+
+### Day 19: Office laptop setup
+**Goal:** The render worker runs by itself on the office laptop.
+
+**Needed from you:** The office laptop. I can't reach it from here, so either open Claude Code on it or follow my step list.
+
+Tasks
+- [ ] Setup script that checks Node, Python and FFmpeg and prepares the worker
+- [ ] Start with Windows (Task Scheduler) and restart after a crash
+- [ ] Double-click shortcuts for Start, Stop and Status
+- [ ] Keep the laptop awake only while a job is rendering
+- [ ] Monthly backup task
+- [ ] One-page guide for the office
+
+Done when
+- [ ] After restarting the laptop, the website shows "online" within about 3 minutes
+- [ ] Stop and Start work with a double-click
+- [ ] The laptop doesn't sleep in the middle of a render
+- [ ] A full demo event renders there, and a YouTube video from 50 clips finishes; both times are in the Daily Log
+
+### Day 20: Quality pass
+**Goal:** Every screen feels finished, fast and safe on phones, tablets and laptops.
+
+Tasks
+- [ ] Go through every screen at phone, tablet and laptop size and fix what looks or feels wrong
+- [ ] Accessibility: contrast, labels, keyboard, reduced motion
+- [ ] Speed on a slow phone connection
+- [ ] Security: access rules, private links, admin pages, no secrets in the website's files
+- [ ] One automatic test for the full path: log in, upload, render, approve, download
+
+Done when
+- [ ] Lighthouse (mobile) gives at least 90 for performance and accessibility on the login, events and upload pages
+- [ ] You can do everything on a phone and on a tablet without sideways scrolling
+- [ ] The full-path test passes with one command
+- [ ] The security checklist in the Daily Log has no open items
+
+### Day 21: Real event trial
+**Goal:** One reel and one YouTube video from a real past event that you would be happy to post.
+
+**Needed from you:** Photos and clips from one past event.
+
+Tasks
+- [ ] You run the event yourself on your phone, from upload to download
+- [ ] Tune the blur and duplicate limits
+- [ ] Tune scene timing and music volume
+- [ ] Fix the problems you run into
+- [ ] Delete the trial media from storage and the laptops
+
+Done when
+- [ ] You would post both videos as they are
+- [ ] You finished every step on your phone without my help
+- [ ] The trial media is gone, and none of it is in Git
+
+### Day 22: Demo event and README
+**Goal:** Anyone can understand the project without seeing school data.
+
+Tasks
+- [ ] Demo event with stock or generated media
+- [ ] Demo account that can look but not change anything
+- [ ] README: what it does, how it works, setup steps, screenshots with demo media only
+- [ ] Short demo video for the README
+
+Done when
+- [ ] The demo account can't upload, edit, approve or delete
+- [ ] The README has no student, staff or private school information
+- [ ] Following the README's setup steps works in a fresh folder
+
+### Day 23: Deploy
+**Goal:** The website is live and works with the office laptop.
+
+**Needed from you:** Your Vercel account, and your OK to push the code to GitHub.
+
+Tasks
+- [ ] Final check of all files and the Git history for secrets and student media
+- [ ] Push to the public GitHub repo and switch on the keep-alive workflow
+- [ ] Create the live storage bucket, which accepts uploads from the live site only
+- [ ] Put the website live, with its server in the Mumbai region (you enter the secret values)
+- [ ] Point the office laptop's worker at the live setup
+- [ ] Remove test accounts and test data, and write a short "if something breaks" page
+
+Done when
+- [ ] The site opens on your phone using mobile data
+- [ ] You upload from your phone, and the office laptop renders a job started on the live site
+- [ ] An approved reel downloads and plays in WhatsApp
+- [ ] The keep-alive workflow shows a green tick on GitHub
+
+### Later (not in this plan)
+- Templates for the monthly parent update, achievement posts and admission promos.
+
+### Skills and tools
+
+| What | Used for | Days | Status |
+|---|---|---|---|
+| `frontend-design`, `impeccable` | The look: colours, type, layout, motion, final polish | 1, 2, 4, 5, 20 and every new screen | Installed |
+| `ui-ux-pro-max`, `web-design-guidelines` | Touch, forms and accessibility rules, screen reviews | Every day with a screen | Installed |
+| `vercel-react-best-practices` | Fast pages on phones | 1, 11-17, 20 | Installed |
+| `modern-web-guidance` | Current browser features: uploads, video, dialogs | 2, 12-14 | Installed |
+| `systematic-debugging` | Finding the real cause of a bug | When needed | Installed |
+| Playwright | Checking every task in a real browser | Every day | Installed and tested |
+| HyperFrames skills | Video templates and rendering | 3-5 | I add them to the project on Day 3 |
+| Supabase skills | Database, login and access rules | 9-10 | I add them to the project on Day 9 |
+| FFmpeg | Rendering and clip processing | From Day 3 | **Missing, needs your OK** |
+
+---
+
+## Daily Log
+
+### 23 Dec 2026: Day 1, project setup, layout and first page
+- Built: project folders, Git repo, Next.js 16.5.3 app in `web/`, logo files and tab icon, base colours, Inter font, header, menu, login page design, empty Events page.
+- Checked in a real browser at 360, 390, 768, 1024 and 1440 px: no sideways scrolling, all buttons at least 44 px, keyboard use works, no browser errors. `npm run lint` and `npm run build` pass.
+- Fixed: the `.gitignore` rule for private `events/` folders also hid the website's Events page code. The page code is now allowed; private media folders are still ignored.
+- Not real yet: "Log in" only shows a note, and "Log out" only opens the login page. Both are connected on Day 10.
+- Waiting for you: open the site on your phone.
+
+### 22 Dec 2026: Planning
+- Checked this laptop: Node 24.19, Python 3.13, Git and GitHub CLI are ready. FFmpeg is missing.
+- Checked the current documentation for HyperFrames, Supabase, Cloudflare R2, Vercel and GitHub.
+- Corrected CLAUDE.md, saved the logo to `assets/logo/logo-original.webp` and wrote this plan.
+- No app code written yet.
+- Recorded your answers from a side chat (passed on by another Claude session): storage, hosting, video design, clip limit, downloads, the two video types (Reel and YouTube), and admin-only use.
+
+---
+
+## Known Bugs
+
+None yet.
+
+---
+
+## Decisions
+
+### Open (your answer is needed)
+
+| No. | Question | Needed by | My suggestion |
+|---|---|---|---|
+| 6 | What should happen if storage nears 8 GB before the 30 days are over? | Day 18 | Show the warning with a button to delete the raw files of videos you already approved. Nothing is deleted early without you. Until you decide, only the warning is built. |
+
+### Made
+
+| Date | Decision | Why |
+|---|---|---|
+| 22 Dec 2026 | The video engine comes right after the website base | Rendering on the 8 GB office laptop is the biggest risk, so we find out early |
+| 22 Dec 2026 | Use Supabase's new "publishable" and "secret" keys | The old anon and service-role keys are being retired in early 2027 |
+| 22 Dec 2026 | The worker generates the scenes for each event | HyperFrames can't change a video's total length through template variables |
+| 22 Dec 2026 | HyperFrames runs only on our laptops, with usage tracking off | Student media must not reach outside servers |
+| 22 Dec 2026 | GSAP may be used in the video templates | Its license is free as long as end users are never charged |
+| 22 Dec 2026 | A music file goes in Git only if its license allows re-sharing | The GitHub repo is public |
+| 22 Dec 2026 | The keep-alive runs daily, and the worker's heartbeat is the main one | Supabase looks for a few requests each day, and GitHub stops scheduled workflows after 60 quiet days |
+| 22 Dec 2026 | Commit on this laptop at the end of each day, push only when you say so | Nothing becomes public by accident |
+| 22 Dec 2026 | Design the video from the logo | There is no Claude Design export |
+| 22 Dec 2026 | Store media in Backblaze B2, with the storage details in `.env` | Only UPI (PhonePe) is available and no payment details should be added; a move to R2 is possible later |
+| 22 Dec 2026 | Host on Vercel | You describe it as a resume project; Vercel's free plan is for personal or non-commercial use |
+| 22 Dec 2026 | Up to 50 clips for a YouTube video instead of 10 | Clips are 10-30 seconds, Full HD 60 fps, from a Galaxy S24 (estimate: 3.5-5 GB for 50 clips) |
+| 22 Dec 2026 | Only the admin downloads the final video | Staff don't have time for it |
+| 22 Dec 2026 | Two video types, chosen by the admin each time: Reel (exactly 1 clip, 1 video) and YouTube video (2-5 minutes) | Your requirement. It replaces the 30-90 second rule and the vertical + landscape pair from one event. The other details in the table at the top of the Day Plan were proposed, and you can still change them |
+| 22 Dec 2026 | CLAUDE.md updated to match these decisions | You approved it. Storage settings use neutral `S3_` names so a move to R2 only changes the values |
+| 22 Dec 2026 | Only the admin uses the app: no staff accounts, invites or event assignments | Only the admin uploads and downloads. Staff accounts can be added later |
+| 22 Dec 2026 | The Supabase secret key stays on the worker laptop only | Without invite links, the website doesn't need it |
+| 22 Dec 2026 | The plan is now 23 days | The staff invites day was removed, and later days moved up by one |
+| 22 Dec 2026 | CLAUDE.md updated to admin-only and the 23-day plan | You approved it |
+| 22 Dec 2026 | Keep raw uploads for 30 days, then delete them automatically | B2's free downloads are about three times the average stored, so deleting early shrinks that allowance. B2's exact rules are checked on Day 12 |

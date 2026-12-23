@@ -1,0 +1,41 @@
+# Secrets: never commit real keys. Only .env.example (names, no values) is allowed.
+.env*
+!.env.example
+
+# School media and anything made from it
+media/
+output/
+events/
+backups/
+logs/
+tmp/
+temp/
+# ...but the website's own code folder for the Events page must be saved
+!/web/src/app/**/events/
+
+# Installed packages and build results
+node_modules/
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+.vercel/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Test tools
+.playwright-mcp/
+test-results/
+playwright-report/
+
+# Computer files
+.DS_Store
+Thumbs.db
+*.log

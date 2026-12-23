@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+/* Base look, taken from the school crest. Day 2 grows this into the full design system. */
+@theme {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+
+  --color-navy: #031835;
+  --color-navy-soft: #12294b; /* selected menu item and pressed buttons */
+  --color-gold: #dbab59; /* lines and marks on navy; too pale for text on white */
+  --color-canvas: #f3f6fa; /* page background inside the app */
+  --color-line: #d3dbe6; /* thin dividers */
+  --color-field: #75849a; /* text field borders */
+  --color-muted: #4b5b73; /* secondary text on white */
+  --color-on-navy: #c5cfde; /* secondary text on navy */
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    accent-color: var(--color-navy);
+  }
+
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-navy);
+  }
+
+  /* One clear keyboard focus ring everywhere. Dark areas switch it to gold with .on-dark. */
+  :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-gold);
+  }
+}
