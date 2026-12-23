@@ -48,7 +48,7 @@ Tasks
 Done when
 - [x] `http://localhost:3000` opens the login page with the school logo
 - [x] The Events page opens, and the menu moves from the bottom to the side when you make the window wider
-- [ ] On your phone (same Wi-Fi) the page fits with no sideways scrolling (passed at phone sizes in the test browser; waiting for your check on a real phone)
+- [x] On your phone (same Wi-Fi) the page fits with no sideways scrolling
 - [x] `npm run lint` and `npm run build` finish without errors
 
 ### Day 2: Design system
@@ -451,7 +451,7 @@ Done when
 - Checked in a real browser at 360, 390, 768, 1024 and 1440 px: no sideways scrolling, all buttons at least 44 px, keyboard use works, no browser errors. `npm run lint` and `npm run build` pass.
 - Fixed: the `.gitignore` rule for private `events/` folders also hid the website's Events page code. The page code is now allowed; private media folders are still ignored.
 - Not real yet: "Log in" only shows a note, and "Log out" only opens the login page. Both are connected on Day 10.
-- Waiting for you: open the site on your phone.
+- You checked the site on your phone: it looks good.
 
 ### 22 Dec 2026: Planning
 - Checked this laptop: Node 24.19, Python 3.13, Git and GitHub CLI are ready. FFmpeg is missing.
