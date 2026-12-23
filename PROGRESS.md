@@ -64,9 +64,9 @@ Tasks
 
 Done when
 - [x] `/dev/ui` looks right to you on a phone, a tablet and a laptop
-- [ ] Every button and field is easy to tap with a thumb (all are at least 44 px; waiting for your thumb)
+- [x] Every button and field is easy to tap with a thumb
 - [x] Pressing Tab on the laptop always shows which item is selected
-- [ ] With "reduce motion" switched on in the phone's settings, nothing slides around (passed in the test browser; waiting for your phone)
+- [x] With "reduce motion" switched on in the phone's settings, nothing slides around
 
 ### Day 3: First test video
 **Goal:** Prove that HyperFrames can make a real MP4 here, and find out early how fast the office laptop is.
@@ -453,7 +453,7 @@ Done when
 - Checked: 360 to 1440 px, keyboard use, enlarged text, "reduce motion", colour contrast (`npm run check:colors`), lint and build. `/dev/ui` gives "not found" on a live-style build.
 - Fixed while testing: a progress bar of unknown length looked finished; the empty-state picture stuck out with very large text.
 - Not tested: a real iPhone or iPad (Safari).
-- You said the design looks good. Still to confirm: easy to tap with a thumb, and "reduce motion" on your phone.
+- You approved the design, and confirmed tapping and "reduce motion" on your phone.
 
 ### 23 Dec 2026: Day 1, project setup, layout and first page
 - Built: project folders, Git repo, Next.js 16.5.3 app in `web/`, logo files and tab icon, base colours, Inter font, header, menu, login page design, empty Events page.
