@@ -8,27 +8,29 @@ const CLIP_START = 3.2; //    logo and title come first
 const DOOR_TIME = 0.7; //     how long a doorway takes to rise
 const AFTER_CLIP = 2.6; //    how long the ending stays after the clip is over
 
-/** The clip decides the length: a reel is always 5.8 seconds longer than its clip. */
-export function reelLength(clipLength) {
-  return round(CLIP_START + clipLength + AFTER_CLIP);
+/** When things happen. The clip decides the length: a reel is always 5.8 seconds longer than its clip. */
+export function reelTimes(clipLength) {
+  return {
+    total: round(CLIP_START + clipLength + AFTER_CLIP),
+    clipStart: CLIP_START,
+    clipLength,
+    doorTime: DOOR_TIME,
+    // The navy doorway must cover the clip just before the clip runs out.
+    endingStart: round(CLIP_START + clipLength - DOOR_TIME - 0.1),
+  };
 }
 
 /** Gives back the finished page. "clip" is what prepareClip() returned. */
 export function buildReel(manifest, clip) {
-  const total = reelLength(clip.duration);
-  // The navy doorway must cover the clip just before the clip runs out.
-  const endingStart = round(CLIP_START + clip.duration - DOOR_TIME - 0.1);
+  const times = reelTimes(clip.duration);
+  const { total, endingStart } = times;
   const words = manifest.title.split(" ");
   const WORDS_START = 1.15;
   const WORD_STEP = 0.07;
 
   return fill(readFileSync(join(import.meta.dirname, "template.html"), "utf8"), {
-    total,
-    clipStart: CLIP_START,
-    clipLength: clip.duration,
-    doorTime: DOOR_TIME,
+    ...times,
     openingEnd: CLIP_START + DOOR_TIME,
-    endingStart,
     endingLength: round(total - endingStart),
 
     titleSize: fitTitle(manifest.title, 104),

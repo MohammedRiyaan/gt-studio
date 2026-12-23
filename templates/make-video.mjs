@@ -7,8 +7,9 @@ import { spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { readManifest } from "./lib/manifest.mjs";
-import { FPS, prepareClip, prepareMusic } from "./lib/media.mjs";
-import { buildReel, FRAME, reelLength } from "./reel/scenes.mjs";
+import { FPS, prepareClip } from "./lib/media.mjs";
+import { makeSoundtrack } from "./lib/sound.mjs";
+import { buildReel, FRAME, reelTimes } from "./reel/scenes.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 
@@ -28,12 +29,12 @@ function makeVideo(manifestPath, outputPath) {
   cpSync(join(root, "assets/fonts/source-serif-4/source-serif-4-latin-wght-normal.woff2"), join(assets, "serif.woff2"));
   cpSync(join(root, "assets/fonts/inter/inter-latin-wght-normal.woff2"), join(assets, "sans.woff2"));
 
-  // 2. The clip sets the length, and the music is cut to match
-  console.log("Preparing the clip and the music...");
+  // 2. The clip sets the length, and the sound is made to match
+  console.log("Preparing the clip and the sound...");
   const clip = prepareClip(manifest.media[0].file, join(assets, "clip.mp4"), FRAME);
   if (clip.duration < 3) throw new Error(`The clip is only ${clip.duration.toFixed(1)} s long. It must be at least 3 s.`);
-  const total = reelLength(clip.duration);
-  prepareMusic(manifest.music, join(assets, "music.wav"), total);
+  const times = reelTimes(clip.duration);
+  const clipIsHeard = makeSoundtrack(manifest.music, manifest.media[0].file, times, join(assets, "sound.wav"));
 
   // 3. The scenes
   writeFileSync(join(work, "index.html"), buildReel(manifest, clip));
@@ -54,7 +55,8 @@ function makeVideo(manifestPath, outputPath) {
 
   const megabytes = (statSync(output).size / 1024 ** 2).toFixed(1);
   console.log(`\nDone: ${output}`);
-  console.log(`Clip ${clip.duration.toFixed(1)} s, video ${total.toFixed(1)} s, ${megabytes} MB, made in ${((Date.now() - startedAt) / 1000).toFixed(0)} s`);
+  console.log(`Sound: ${clipIsHeard ? "music and the clip's own sound" : "music only (the clip has no sound, or almost none)"}`);
+  console.log(`Clip ${clip.duration.toFixed(1)} s, video ${times.total.toFixed(1)} s, ${megabytes} MB, made in ${((Date.now() - startedAt) / 1000).toFixed(0)} s`);
 }
 
 const [manifestPath, outputPath] = process.argv.slice(2);

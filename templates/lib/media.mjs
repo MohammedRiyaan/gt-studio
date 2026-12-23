@@ -1,10 +1,10 @@
-// Prepares clips and music with FFmpeg, so the templates always get files in one known shape.
+// Prepares clips with FFmpeg, so the templates always get files in one known shape. The sound is in sound.mjs.
 import { spawnSync } from "node:child_process";
 
 export const FPS = 30;
 
 /** Runs FFmpeg or FFprobe and gives back what it printed. */
-function run(program, args) {
+export function run(program, args) {
   const result = spawnSync(program, args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
   if (result.error) throw new Error(`${program} could not start. Is FFmpeg installed? (${result.error.message})`);
   if (result.status !== 0) throw new Error(`${program} failed:\n${result.stderr.trim().split("\n").slice(-5).join("\n")}`);
@@ -52,8 +52,8 @@ export function prepareClip(file, output, frame) {
   const small = `${frame.width / 8}:${frame.height / 8}`;
   const filter =
     layout === "fill"
-      ? `[0:v]fps=${FPS},${squarePixels},${cover},${colours}[out]`
-      : `[0:v]fps=${FPS},${squarePixels},split[a][b];` +
+      ? `[0:v]fps=${FPS}:start_time=0,${squarePixels},${cover},${colours}[out]`
+      : `[0:v]fps=${FPS}:start_time=0,${squarePixels},split[a][b];` +
         `[a]scale=${small}:force_original_aspect_ratio=increase,crop=${small},gblur=sigma=5,` +
         `scale=${size}:flags=bicubic,drawbox=t=fill:c=0x031835@0.65[back];` +
         `[b]scale=${size}:force_original_aspect_ratio=decrease:force_divisible_by=2:flags=lanczos[front];` +
@@ -73,32 +73,4 @@ export function prepareClip(file, output, frame) {
   const frames = Math.round(probeClip(output).duration * FPS);
   const pictureHeight = layout === "fill" ? frame.height : Math.min(frame.height, frame.width / shape);
   return { layout, duration: frames / FPS, top: Math.round((frame.height - pictureHeight) / 2) };
-}
-
-/** Cuts the music to length, with an even loudness and a soft start and end. */
-export function prepareMusic({ file, start }, output, seconds) {
-  const FADE_IN = 0.5;
-  const FADE_OUT = 2;
-
-  const available = Number(run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file]).out);
-  if (available - start < seconds) {
-    throw new Error(
-      `The music is too short: ${(available - start).toFixed(1)} s are left after "start", and the video needs ${seconds.toFixed(1)} s.`,
-    );
-  }
-
-  // Tracks differ a lot in loudness. Measure this part first, then turn it up or down as a whole.
-  const part = ["-ss", String(start), "-t", String(seconds), "-i", file];
-  const { log } = run("ffmpeg", ["-hide_banner", ...part, "-af", "loudnorm=print_format=json", "-f", "null", "-"]);
-  const measured = JSON.parse(log.slice(log.lastIndexOf("{"), log.lastIndexOf("}") + 1));
-  // -16 LUFS is a common loudness for social videos. Peaks stay under -1.5 dB, so nothing crackles.
-  const gain = Math.min(-16 - measured.input_i, -1.5 - measured.input_tp);
-  if (!Number.isFinite(gain)) throw new Error(`This part of the music is silent: ${file}`);
-
-  const filters = [
-    `volume=${gain.toFixed(2)}dB`,
-    `afade=t=in:d=${FADE_IN}`,
-    `afade=t=out:st=${seconds - FADE_OUT}:d=${FADE_OUT}`,
-  ];
-  run("ffmpeg", ["-y", "-v", "error", ...part, "-vn", "-af", filters.join(","), "-ar", "48000", "-ac", "2", output]);
 }

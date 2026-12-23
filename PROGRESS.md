@@ -456,6 +456,8 @@ Done when
 - Fixed while testing: the clip's colours changed slightly when it started; white titles were hard to read over bright sideways clips.
 - Music: you chose Fresh Lift by Shane Ivers (CC BY 4.0). Its beat comes in as the doorway opens. The sound was measured: soft start and end, no clicks, even loudness. The credit line for posts is in `assets/music/LICENSES.md`.
 - The laptop went into standby during one render. The render waited and finished correctly after waking up, but took 43 minutes. The worker must keep the laptop awake (already planned).
+- Added at your request: the clip's own sound. The music is full during the title, low while the clip plays, and full again on the ending. Checked with speech, claps, silence and late-starting sound; picture and sound match in the finished file.
+- To check with real clips: a clip that already has loud music in it, because two songs then play at once (ours is much quieter).
 - For Day 5: Fresh Lift is 4:15 long, so a longer YouTube video needs the music to repeat.
 - Not tested: a real phone clip, and HDR clips from the S24 (those belong to Day 7).
 
@@ -535,5 +537,5 @@ None yet.
 | 23 Dec 2026 | Headings use Source Serif 4 | You picked it from the side-by-side view. It suits the crest's lettering |
 | 23 Dec 2026 | CSS animations are enough so far, so GSAP is not installed | The test videos move smoothly without it |
 | 23 Dec 2026 | Music: Fresh Lift by Shane Ivers, for now the only track | You picked it from four tracks. CC BY 4.0 allows keeping it in the public repo, with credit |
-| 23 Dec 2026 | A reel plays only the music, not the clip's own sound | My choice for now, because the plan only mentions music. You can still change it |
+| 23 Dec 2026 | A reel plays the clip's own sound, with the music low under it | You asked for it, so speeches and songs can be heard. A clip with no sound, or almost none, gets the music at full volume |
 | 23 Dec 2026 | Skills made by others stay out of Git; `skills-lock.json` lists them | Keeps the public repo to our own work |

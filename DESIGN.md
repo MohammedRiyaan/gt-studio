@@ -177,6 +177,7 @@ a gold edge. The doorway rises and the viewer is inside. At the end a navy doorw
 - **Order:** logo, title and date, the event, ending with the school's name. The music credit is small on the ending.
 - **Movement:** the doorway eases in and out in 0.7 s. Words sharpen from a blur, one after another. Once text has landed
   it stays still. Nothing bounces or flashes.
+- **Sound:** the music is full during the title and the ending, and low while a clip with its own sound plays.
 - **Media is never stretched.** A clip or photo with another shape is shown whole, on a blurred copy of itself under
   65% navy, so white text on it stays readable.
 
