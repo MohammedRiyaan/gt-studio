@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 4** (not started, waiting for "Start Day 4")
+**Current Day: Day 5** (not started, waiting for "Start Day 5")
 
 - The plan has 23 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -93,18 +93,18 @@ Done when
 **Needed from you:** Pick two or three music tracks from the free sources I list.
 
 Tasks
-- [ ] Design the look of both video types from the logo and the Day 2 rules
-- [ ] Define the manifest: one small file with video type, title, date, media and music
-- [ ] Build the short logo intro, the title and the ending
-- [ ] Place the clip in the vertical frame, including clips recorded sideways
-- [ ] Add music with a soft start and end, and record each track in `assets/music/LICENSES.md`
-- [ ] Write the script that turns a manifest into scenes and sets the total length
+- [x] Design the look of both video types from the logo and the Day 2 rules
+- [x] Define the manifest: one small file with video type, title, date, media and music
+- [x] Build the short logo intro, the title and the ending
+- [x] Place the clip in the vertical frame, including clips recorded sideways
+- [x] Add music with a soft start and end, and record each track in `assets/music/LICENSES.md`
+- [x] Write the script that turns a manifest into scenes and sets the total length
 
 Done when
-- [ ] One command on a demo clip gives one vertical 1080x1920 reel with intro, title, clip, music and ending
-- [ ] A 10-second clip and a 30-second clip both work, and each reel is only a few seconds longer than its clip
-- [ ] Changing the title in the manifest changes the reel
-- [ ] No text is cut off, the clip isn't stretched, and the music has no clicks or sudden stops
+- [x] One command on a demo clip gives one vertical 1080x1920 reel with intro, title, clip, music and ending
+- [x] A 10-second clip and a 30-second clip both work, and each reel is only a few seconds longer than its clip
+- [x] Changing the title in the manifest changes the reel
+- [x] No text is cut off, the clip isn't stretched, and the music has no clicks or sudden stops
 
 ### Day 5: YouTube template
 **Goal:** Many clips and photos become one landscape video of 2-5 minutes.
@@ -446,6 +446,19 @@ Done when
 
 ## Daily Log
 
+### 23 Dec 2026: Day 4, reel template
+- Built: the look of both video types (in `DESIGN.md`), the manifest, the reel template and the script that makes a reel from a manifest.
+- The look: the clip waits behind a navy wall, seen through the pointed shape from the crest, and rises through it with a gold line on its edge.
+- Commands, inside `templates/`: `npm run demo:reel` (upright clip, 10 s) and `npm run demo:reel:sideways` (sideways clip, 30 s). For any other manifest: `npm run video -- <manifest.json>`.
+- A reel is always 5.8 seconds longer than its clip. A clip must be at least 3 seconds long.
+- Speed on this laptop: the 10-second clip took 42-65 s, the 30-second clip 94 s. The office laptop is still not measured.
+- Checked with a 4K 60 fps HEVC clip with numbered frames (exactly in step), 4:3 and square clips, long titles, and 10 broken manifests (each gives a clear message).
+- Fixed while testing: the clip's colours changed slightly when it started; white titles were hard to read over bright sideways clips.
+- Music: you chose Fresh Lift by Shane Ivers (CC BY 4.0). Its beat comes in as the doorway opens. The sound was measured: soft start and end, no clicks, even loudness. The credit line for posts is in `assets/music/LICENSES.md`.
+- The laptop went into standby during one render. The render waited and finished correctly after waking up, but took 43 minutes. The worker must keep the laptop awake (already planned).
+- For Day 5: Fresh Lift is 4:15 long, so a longer YouTube video needs the music to repeat.
+- Not tested: a real phone clip, and HDR clips from the S24 (those belong to Day 7).
+
 ### 23 Dec 2026: Day 3, first test video
 - FFmpeg 9.1 was already on this laptop. Added HyperFrames 0.10.65 (exact version) in `templates/`, with its usage tracking off. Its own copy of Chrome (293 MB) is in your Windows user folder.
 - Made three drawn demo pictures without people, a 10-second vertical video and a 12-second landscape sample with a moving clip.
@@ -521,4 +534,6 @@ None yet.
 | 22 Dec 2026 | Keep raw uploads for 30 days, then delete them automatically | B2's free downloads are about three times the average stored, so deleting early shrinks that allowance. B2's exact rules are checked on Day 12 |
 | 23 Dec 2026 | Headings use Source Serif 4 | You picked it from the side-by-side view. It suits the crest's lettering |
 | 23 Dec 2026 | CSS animations are enough so far, so GSAP is not installed | The test videos move smoothly without it |
+| 23 Dec 2026 | Music: Fresh Lift by Shane Ivers, for now the only track | You picked it from four tracks. CC BY 4.0 allows keeping it in the public repo, with credit |
+| 23 Dec 2026 | A reel plays only the music, not the clip's own sound | My choice for now, because the plan only mentions music. You can still change it |
 | 23 Dec 2026 | Skills made by others stay out of Git; `skills-lock.json` lists them | Keeps the public repo to our own work |

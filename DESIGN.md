@@ -144,7 +144,8 @@ shadow (`--shadow-overlay`) and no line.
 ## Shapes
 
 10 px corners on buttons and fields, 16 px on cards and dialogs, fully round for status labels and progress bars.
-The doorway curve is used on the login page and inside the video-frame picture for empty states, and nowhere else.
+In the app, the doorway curve is used on the login page and inside the video-frame picture for empty states, and
+nowhere else. In the videos it is the main shape (see Videos).
 
 ## Components
 
@@ -164,6 +165,26 @@ The doorway curve is used on the login page and inside the video-frame picture f
 
 **Movement:** 150-250 ms, and only to show that something changed. One exception: the gold line on the login page draws
 itself once. With "reduce motion" on, nothing moves; things only fade.
+
+## Videos
+
+Both video types share one idea: **the threshold opens.** The event waits behind a navy wall, seen through a doorway with
+a gold edge. The doorway rises and the viewer is inside. At the end a navy doorway rises over the last picture.
+
+- **Colours and fonts:** the same as the app. Navy ground, white serif title, gold date in Inter, gold line on the doorway.
+  Gold text is fine here because it always sits on navy.
+- **Logo:** never cropped, recoloured or stretched. It is on screen in the very first frame, together with the doorway.
+- **Order:** logo, title and date, the event, ending with the school's name. The music credit is small on the ending.
+- **Movement:** the doorway eases in and out in 0.7 s. Words sharpen from a blur, one after another. Once text has landed
+  it stays still. Nothing bounces or flashes.
+- **Media is never stretched.** A clip or photo with another shape is shown whole, on a blurred copy of itself under
+  65% navy, so white text on it stays readable.
+
+**Reel (1080x1920).** Everything is centred. Text stays between 192-888 px across and 288-1248 px down, because phone apps
+cover the rest with their buttons. A sideways clip keeps the title in the free space above it.
+
+**YouTube video (1920x1080).** The logo is on the left with the title and date beside it, left-aligned. The doorway runs
+along the bottom and rises in the same way. Text keeps 140 px from the sides and 80 px from the top and bottom.
 
 ## Do's and Don'ts
 

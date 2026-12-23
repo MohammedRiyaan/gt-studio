@@ -1,0 +1,7 @@
+{
+  "type": "reel",
+  "title": "Sports Day",
+  "date": "2026-12-20",
+  "media": [{ "type": "clip", "file": "demo-clip-upright.mp4" }],
+  "music": { "file": "../assets/music/fresh-lift.mp3", "start": 11.8, "credit": "Fresh Lift by Shane Ivers" }
+}
