@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 3** (not started, waiting for "Start Day 3")
+**Current Day: Day 4** (not started, waiting for "Start Day 4")
 
 - The plan has 23 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -74,18 +74,18 @@ Done when
 **Needed from you:** Your OK to install FFmpeg, and for HyperFrames to download its own copy of Chrome (a few hundred MB, stored outside the project folder). Access to the office laptop, if possible.
 
 Tasks
-- [ ] Install FFmpeg and check that it works
-- [ ] Add HyperFrames (exact version pinned) and its skills to the project, and turn its usage tracking off
-- [ ] Make safe demo pictures in `demo/` (no students)
-- [ ] Render a 10-second vertical test video with the logo and three demo pictures
-- [ ] Render a short landscape sample too, and estimate how long a 5-minute YouTube video would take
-- [ ] Write a short step list for running the same tests on the office laptop
+- [x] Install FFmpeg and check that it works
+- [x] Add HyperFrames (exact version pinned) and its skills to the project, and turn its usage tracking off
+- [x] Make safe demo pictures in `demo/` (no students)
+- [x] Render a 10-second vertical test video with the logo and three demo pictures
+- [x] Render a short landscape sample too, and estimate how long a 5-minute YouTube video would take
+- [x] Write a short step list for running the same tests on the office laptop
 
 Done when
-- [ ] `output/test.mp4` plays when you double-click it: 1080x1920, sharp and smooth
-- [ ] One command makes it again
-- [ ] `npx hyperframes telemetry status` says it is disabled
-- [ ] The render time and the 5-minute estimate are in the Daily Log (the office laptop's time is added once you can run the test there)
+- [ ] `output/test.mp4` plays when you double-click it: 1080x1920, sharp and smooth (size and smoothness measured; waiting for you to watch it)
+- [x] One command makes it again
+- [x] `npx hyperframes telemetry status` says it is disabled
+- [x] The render time and the 5-minute estimate are in the Daily Log (the office laptop's time is added once you can run the test there)
 
 ### Day 4: Reel template
 **Goal:** One clip becomes one finished vertical reel.
@@ -440,11 +440,21 @@ Done when
 | Playwright | Checking every task in a real browser | Every day | Installed and tested |
 | HyperFrames skills | Video templates and rendering | 3-5 | I add them to the project on Day 3 |
 | Supabase skills | Database, login and access rules | 9-10 | I add them to the project on Day 9 |
-| FFmpeg | Rendering and clip processing | From Day 3 | **Missing, needs your OK** |
+| FFmpeg | Rendering and clip processing | From Day 3 | Installed (9.1) on this laptop |
 
 ---
 
 ## Daily Log
+
+### 23 Dec 2026: Day 3, first test video
+- FFmpeg 9.1 was already on this laptop. Added HyperFrames 0.10.65 (exact version) in `templates/`, with its usage tracking off. Its own copy of Chrome (293 MB) is in your Windows user folder.
+- Made three drawn demo pictures without people, a 10-second vertical video and a 12-second landscape sample with a moving clip.
+- Commands, inside `templates/`: `npm run test:reel` and `npm run test:youtube`.
+- **Speed on this laptop** (Ryzen 9, 15 GB): vertical 10 s took 23-31 s. Landscape 12 s took 28 s, and 34 s in the low-memory mode that 8 GB laptops use.
+- **Estimate for a 5-minute YouTube video on this laptop:** about 12 minutes, or 14 in low-memory mode. It is calculated from short samples, not measured.
+- **Office laptop: not measured yet.** The steps are in `docs/office-laptop-test.md`, and were tried in a clean copy of the project here.
+- Checked: size, 30 frames a second, no repeated frames while something moves.
+- For Day 4: show something in the very first frame (it becomes the thumbnail), and keep the last text on screen for at least 2 seconds.
 
 ### 23 Dec 2026: Day 2, design system
 - You chose Source Serif 4 for headings. Everything else stays in Inter.
@@ -510,3 +520,5 @@ None yet.
 | 22 Dec 2026 | CLAUDE.md updated to admin-only and the 23-day plan | You approved it |
 | 22 Dec 2026 | Keep raw uploads for 30 days, then delete them automatically | B2's free downloads are about three times the average stored, so deleting early shrinks that allowance. B2's exact rules are checked on Day 12 |
 | 23 Dec 2026 | Headings use Source Serif 4 | You picked it from the side-by-side view. It suits the crest's lettering |
+| 23 Dec 2026 | CSS animations are enough so far, so GSAP is not installed | The test videos move smoothly without it |
+| 23 Dec 2026 | Skills made by others stay out of Git; `skills-lock.json` lists them | Keeps the public repo to our own work |

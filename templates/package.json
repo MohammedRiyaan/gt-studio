@@ -1,0 +1,16 @@
+{
+  "name": "templates",
+  "version": "0.1.0",
+  "private": true,
+  "description": "HyperFrames video templates",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "dependencies": {
+    "hyperframes": "0.10.65"
+  },
+  "scripts": {
+    "test:reel": "node test/render-test.mjs",
+    "test:youtube": "node test/render-test.mjs --landscape"
+  }
+}

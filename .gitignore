@@ -39,3 +39,6 @@ playwright-report/
 .DS_Store
 Thumbs.db
 *.log
+
+# Skills made by others. skills-lock.json lists them; restore with: npx skills install
+.claude/skills/
