@@ -85,7 +85,7 @@ components:
 
 # Design System: School Video Maker
 
-The working values live in `web/src/app/globals.css` and the parts in `web/src/components/ui/`.
+The working values live in `frontend/src/app/globals.css` and the parts in `frontend/src/components/ui/`.
 See every part in every state at `/dev/ui` while the site runs on this laptop.
 
 ## Overview

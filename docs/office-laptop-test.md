@@ -27,14 +27,14 @@ ffmpeg -version
 
 ## 2. Copy the project
 
-Copy the `school-video-maker` folder to the office laptop with a USB drive, as `C:\school-video-maker`.
-To make it much smaller, leave out these folders: `templates\node_modules`, `web\node_modules`, `web\.next`, `output`.
+Copy only the `backend` folder to the office laptop with a USB drive, as `C:\school-video-maker\backend`.
+To make it much smaller, leave out these folders inside it: `video\node_modules` and `output`.
 Never copy `.env` files this way.
 
 ## 3. Prepare HyperFrames
 
 ```powershell
-cd C:\school-video-maker\templates
+cd C:\school-video-maker\backend\video
 ```
 
 ```powershell
@@ -67,7 +67,7 @@ Each one ends with four lines: Laptop, Video, Render time and 5 minutes. **Send 
 
 ## 5. Watch them
 
-Open `C:\school-video-maker\output` and double-click `test.mp4` and `test-landscape.mp4`. They should play smoothly.
+Open `C:\school-video-maker\backend\output` and double-click `test.mp4` and `test-landscape.mp4`. They should play smoothly.
 
 ## If something goes wrong
 

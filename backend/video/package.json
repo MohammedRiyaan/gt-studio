@@ -1,0 +1,19 @@
+{
+  "name": "video",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Makes the videos from HyperFrames templates",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "dependencies": {
+    "hyperframes": "0.10.65"
+  },
+  "scripts": {
+    "video": "node src/make-video.mjs",
+    "demo:reel": "node src/make-video.mjs ../demo/reel-upright.json",
+    "demo:reel:sideways": "node src/make-video.mjs ../demo/reel-sideways.json",
+    "test:reel": "node test/render-test.mjs",
+    "test:youtube": "node test/render-test.mjs --landscape"
+  }
+}

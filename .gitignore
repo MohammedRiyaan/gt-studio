@@ -11,7 +11,7 @@ logs/
 tmp/
 temp/
 # ...but the website's own code folder for the Events page must be saved
-!/web/src/app/**/events/
+!/frontend/src/app/**/events/
 
 # Installed packages and build results
 node_modules/

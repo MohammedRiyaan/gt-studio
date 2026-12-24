@@ -1,7 +1,7 @@
 // Makes a short test video, to prove that rendering works and to measure how fast this laptop is.
 //
-//   npm run test:reel      10-second vertical video    -> output/test.mp4
-//   npm run test:youtube   12-second landscape sample  -> output/test-landscape.mp4
+//   npm run test:reel      10-second vertical video    -> backend/output/test.mp4
+//   npm run test:youtube   12-second landscape sample  -> backend/output/test-landscape.mp4
 //
 // The real designs come on Day 4 (reel) and Day 5 (YouTube video).
 import { execFileSync, spawnSync } from "node:child_process";
@@ -10,9 +10,9 @@ import { cpus, totalmem } from "node:os";
 import { join, resolve } from "node:path";
 
 const isLandscape = process.argv.includes("--landscape");
-const root = resolve(import.meta.dirname, "../..");
-const work = join(root, "output", isLandscape ? "work-landscape" : "work-reel");
-const video = join(root, "output", isLandscape ? "test-landscape.mp4" : "test.mp4");
+const backend = resolve(import.meta.dirname, "../..");
+const work = join(backend, "output", isLandscape ? "work-landscape" : "work-reel");
+const video = join(backend, "output", isLandscape ? "test-landscape.mp4" : "test.mp4");
 const [width, height] = isLandscape ? [1920, 1080] : [1080, 1920];
 const FPS = 30;
 
@@ -27,7 +27,7 @@ for (const [from, to] of [
   ["demo/demo-stage.jpg", "stage.jpg"],
   ["demo/demo-sports.jpg", "sports.jpg"],
 ]) {
-  cpSync(join(root, from), join(work, "assets", to));
+  cpSync(join(backend, from), join(work, "assets", to));
 }
 
 // The YouTube video will contain clips, so the landscape sample needs moving pictures too.
@@ -115,14 +115,14 @@ writeFileSync(
 // ---------- 4. Render, and measure the time ----------
 // These settings keep HyperFrames private (no usage data) and stop it from looking for updates.
 const env = { ...process.env, HYPERFRAMES_NO_TELEMETRY: "1", HYPERFRAMES_NO_UPDATE_CHECK: "1" };
-const hyperframes = join(root, "templates/node_modules/hyperframes/bin/hyperframes.mjs");
+const hyperframes = join(backend, "video/node_modules/hyperframes/bin/hyperframes.mjs");
 const extra = process.argv.slice(2).filter((option) => option !== "--landscape");
 
 const startedAt = Date.now();
 const result = spawnSync(
   process.execPath,
   [hyperframes, "render", work, "--output", video, "--fps", String(FPS), ...extra],
-  { stdio: "inherit", env, cwd: join(root, "templates") },
+  { stdio: "inherit", env, cwd: join(backend, "video") },
 );
 if (result.status !== 0) {
   console.error("\nThe render failed. The messages above say why.");

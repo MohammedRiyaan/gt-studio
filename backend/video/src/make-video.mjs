@@ -1,8 +1,8 @@
 // Makes one finished video from a manifest (see lib/manifest.mjs for what goes in it).
 //
-//   node make-video.mjs <manifest.json> [output.mp4]
+//   node src/make-video.mjs <manifest.json> [output.mp4]
 //
-// Without an output name, the video is saved in output/ under the manifest's name.
+// Without an output name, the video is saved in backend/output/ under the manifest's name.
 import { spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
@@ -11,23 +11,23 @@ import { FPS, prepareClip } from "./lib/media.mjs";
 import { makeSoundtrack } from "./lib/sound.mjs";
 import { buildReel, FRAME, reelTimes } from "./reel/scenes.mjs";
 
-const root = resolve(import.meta.dirname, "..");
+const backend = resolve(import.meta.dirname, "../..");
 
 function makeVideo(manifestPath, outputPath) {
   const startedAt = Date.now();
   const manifest = readManifest(manifestPath);
   const name = basename(manifestPath, ".json");
-  const output = resolve(outputPath ?? join(root, "output", `${name}.mp4`));
+  const output = resolve(outputPath ?? join(backend, "output", `${name}.mp4`));
 
   // 1. A fresh working folder with everything the page needs
-  const work = join(root, "output", `work-${name}`);
+  const work = join(backend, "output", `work-${name}`);
   const assets = join(work, "assets");
   rmSync(work, { recursive: true, force: true });
   mkdirSync(assets, { recursive: true });
   mkdirSync(dirname(output), { recursive: true });
-  cpSync(join(root, "assets/logo/crest.png"), join(assets, "crest.png"));
-  cpSync(join(root, "assets/fonts/source-serif-4/source-serif-4-latin-wght-normal.woff2"), join(assets, "serif.woff2"));
-  cpSync(join(root, "assets/fonts/inter/inter-latin-wght-normal.woff2"), join(assets, "sans.woff2"));
+  cpSync(join(backend, "assets/logo/crest.png"), join(assets, "crest.png"));
+  cpSync(join(backend, "assets/fonts/source-serif-4/source-serif-4-latin-wght-normal.woff2"), join(assets, "serif.woff2"));
+  cpSync(join(backend, "assets/fonts/inter/inter-latin-wght-normal.woff2"), join(assets, "sans.woff2"));
 
   // 2. The clip sets the length, and the sound is made to match
   console.log("Preparing the clip and the sound...");
@@ -41,13 +41,13 @@ function makeVideo(manifestPath, outputPath) {
 
   // 4. Render. These settings stop HyperFrames from sending usage data or looking for updates.
   console.log("Rendering...");
-  const hyperframes = join(root, "templates/node_modules/hyperframes/bin/hyperframes.mjs");
+  const hyperframes = join(backend, "video/node_modules/hyperframes/bin/hyperframes.mjs");
   const result = spawnSync(
     process.execPath,
     [hyperframes, "render", work, "--output", output, "--fps", String(FPS)],
     {
       stdio: "inherit",
-      cwd: join(root, "templates"),
+      cwd: join(backend, "video"),
       env: { ...process.env, HYPERFRAMES_NO_TELEMETRY: "1", HYPERFRAMES_NO_UPDATE_CHECK: "1" },
     },
   );
@@ -61,7 +61,7 @@ function makeVideo(manifestPath, outputPath) {
 
 const [manifestPath, outputPath] = process.argv.slice(2);
 if (!manifestPath) {
-  console.error("Say which manifest to use, for example: node make-video.mjs ../demo/reel.json");
+  console.error("Say which manifest to use, for example: node src/make-video.mjs ../demo/reel-upright.json");
   process.exit(1);
 }
 try {

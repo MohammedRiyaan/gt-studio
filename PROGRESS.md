@@ -7,7 +7,7 @@
 - If a day's work doesn't fit, the rest moves to the next day and this file is updated.
 
 **Every day also ends with these checks:**
-- The website still starts without errors (`npm run dev` inside `web/`).
+- The website still starts without errors (`npm run dev` inside `frontend/`).
 - Every new or changed screen was checked in a real browser at phone, tablet and laptop size.
 - No secrets and no student media are in the files saved to Git. Work is committed on this laptop only;
   nothing goes to GitHub until you say so.
@@ -126,7 +126,7 @@ Done when
 **Goal:** The program keeps the good photos and says why it removed the others.
 
 Tasks
-- [ ] Set up Python in `worker/` with pinned packages, Ruff and pytest
+- [ ] Set up Python in `backend/worker/` with pinned packages, Ruff and pytest
 - [ ] Fix photo rotation, read iPhone HEIC photos, resize to about 2160 px
 - [ ] Find blurry photos, with an adjustable limit
 - [ ] Group near-duplicates and keep the sharpest one
@@ -446,6 +446,13 @@ Done when
 
 ## Daily Log
 
+### 24 Dec 2026: Project split into frontend and backend
+- You asked for a professional folder structure. The website is now in `frontend/`, and everything the office laptop needs is in `backend/`. The full picture is in `CLAUDE.md`.
+- Older log entries below use the old names: `web/` is now `frontend/`, `templates/` is `backend/video/`, `worker/` is `backend/worker/`. `assets/`, `demo/` and `output/` are now inside `backend/`.
+- Each side has its own `.env.example`. Real values go in `frontend/.env.local` and `backend/.env`, which Git ignores.
+- The office laptop now needs only the `backend` folder.
+- Checked: lint, formatting, colours and build of the website; every page at 360 to 1440 px without errors; all four video commands.
+
 ### 23 Dec 2026: Day 4, reel template
 - Built: the look of both video types (in `DESIGN.md`), the manifest, the reel template and the script that makes a reel from a manifest.
 - The look: the clip waits behind a navy wall, seen through the pointed shape from the crest, and rises through it with a gold line on its edge.
@@ -538,4 +545,5 @@ None yet.
 | 23 Dec 2026 | CSS animations are enough so far, so GSAP is not installed | The test videos move smoothly without it |
 | 23 Dec 2026 | Music: Fresh Lift by Shane Ivers, for now the only track | You picked it from four tracks. CC BY 4.0 allows keeping it in the public repo, with credit |
 | 23 Dec 2026 | A reel plays the clip's own sound, with the music low under it | You asked for it, so speeches and songs can be heard. A clip with no sound, or almost none, gets the music at full volume |
+| 24 Dec 2026 | Two main folders, `frontend/` and `backend/`, that never import each other's files | You asked for it. It is the common structure, and the office laptop needs only the backend |
 | 23 Dec 2026 | Skills made by others stay out of Git; `skills-lock.json` lists them | Keeps the public repo to our own work |

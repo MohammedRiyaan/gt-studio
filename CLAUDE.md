@@ -64,9 +64,9 @@ Office laptop: Python worker -> filter photos / process clips -> HyperFrames ren
 | Video templates + rendering | **HyperFrames** (HeyGen, Apache 2.0) on **Node.js 22.19+** | Pin the exact version in package.json; update deliberately. Template variables can't change the video's total length, so the worker generates the scenes for each video. |
 | Animation | **CSS animations** first; **GSAP** only if needed | GSAP's license was checked on 22 Dec 2026: free as long as end users are never charged. HyperFrames supports both. |
 | Template design | Designed here from the school logo | Follows `DESIGN.md`. Moving/changing parts are editable HTML; static images (logo) stay as files. |
-| Fonts | **Inter** or **Poppins** (OFL) | Stored in `assets/fonts/`. |
-| Music | Royalty-free tracks only | Source + license per track in `assets/music/LICENSES.md`. The repo is public, so commit a track only if its license allows re-sharing the file (CC0, CC BY); keep other tracks out of Git. |
-| Code quality | **ESLint + Prettier** (web), **Ruff** (Python), **pytest** for the filters | Keep it light; test the photo/clip filters on `demo/`. |
+| Fonts | **Inter** or **Poppins** (OFL) | Stored in `backend/assets/fonts/`. |
+| Music | Royalty-free tracks only | Source + license per track in `backend/assets/music/LICENSES.md`. The repo is public, so commit a track only if its license allows re-sharing the file (CC0, CC BY); keep other tracks out of Git. |
+| Code quality | **ESLint + Prettier** (web), **Ruff** (Python), **pytest** for the filters | Keep it light; test the photo/clip filters on `backend/demo/`. |
 | Version control | **Git + public GitHub repo** | See "Public repo rules". |
 
 ### Claude Code skills to install (inside the project folder)
@@ -143,33 +143,37 @@ The admin picks one type for each video:
 2. YouTube video (many clips and photos, landscape).
 3. Later: monthly parent update, achievement post, admission promo.
 
-## Suggested folder structure
+## Folder structure
 ```
 school-video-maker/
+  frontend/               # the website: Next.js app (Vercel). Settings: .env.example -> .env.local
+    public/               # logo and icons
+    scripts/              # small checks (colour contrast)
+    src/app/              # pages
+    src/components/       # parts of the pages; ui/ holds the design system
+  backend/                # everything the office laptop needs. Settings: .env.example -> .env
+    worker/               # Python render worker
+      src/                # worker.py, filters.py, clips.py, backup.py
+      tests/
+      requirements.txt
+    video/                # makes videos with HyperFrames (Node.js)
+      src/                # make-video.mjs, lib/, reel/, youtube/
+      test/               # speed test
+    assets/               # used in the videos: logo/ fonts/ music/LICENSES.md
+    demo/                 # SAFE demo media only (stock/placeholder, no students)
+    output/               # finished videos (never in Git)
+  docs/                   # guides
+  .github/workflows/      # keep-alive (and other scheduled jobs)
   CLAUDE.md
   PROGRESS.md             # day plan, daily log, bugs, decisions
-  PRODUCT.md, DESIGN.md   # who the app is for; colours, type, components (written on Day 2)
-  .github/workflows/      # keep-alive (and other scheduled jobs)
-  web/                    # Next.js app (Vercel)
-  worker/                 # Python render worker (office laptop)
-    worker.py
-    filters.py
-    clips.py
-    backup.py
-    requirements.txt
-    tests/
-  templates/              # HyperFrames compositions
-    reel/  youtube/
-  assets/
-    logo/  fonts/  music/LICENSES.md
-  demo/                   # SAFE demo media only (stock/placeholder, no students)
-  .env.example            # variable NAMES only, no values
+  PRODUCT.md, DESIGN.md   # who the app is for; colours, type, components, videos
 ```
+The frontend and the backend never import each other's files. They only share data through Supabase and B2.
 
 ### Environment variables (names only — values never committed)
-- Web (Vercel): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
+- Frontend (`frontend/.env.local` and Vercel): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
   `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`
-- Worker (laptop `.env`): `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_DB_URL`,
+- Backend (`backend/.env` on the laptop): `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_DB_URL`,
   `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`
 - The `S3_` names hold the Backblaze B2 values. They are neutral so that a move to R2 only changes the values.
 - GitHub Secrets (keep-alive): `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`
@@ -218,9 +222,9 @@ school-video-maker/
 ## Build phases
 The day-by-day plan, with tasks and checks, is in `PROGRESS.md`. This is the overview.
 1. Next.js app setup, layout, first page and design system. (Days 1-2)
-2. Check prerequisites; Node + HyperFrames + skills; render a test video with `demo/` images. (Day 3)
+2. Check prerequisites; Node + HyperFrames + skills; render a test video with `backend/demo/` images. (Day 3)
 3. Reel template, then YouTube template, designed from the logo. (Days 4-5)
-4. Python filters (photos, incl. HEIC), then clip processing; tests on `demo/`; one-command pipeline. (Days 6-8)
+4. Python filters (photos, incl. HEIC), then clip processing; tests on `backend/demo/`; one-command pipeline. (Days 6-8)
 5. Supabase schema + RLS + auth (one admin login, read-only demo account) + `health` table. (Days 9-10)
 6. Events, video type choice, direct-to-B2 uploads (CORS, retries, thumbnails), review screen. (Days 11-14)
 7. Worker: job polling -> render -> upload -> status updates; heartbeat; approval and downloads. (Days 15-17)
