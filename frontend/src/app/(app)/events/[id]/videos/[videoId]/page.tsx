@@ -8,6 +8,8 @@ import { MediaSection } from "@/components/uploads/media-section";
 import { requireAccount } from "@/lib/account";
 import { formatDay } from "@/lib/dates";
 import { VIDEO_TYPE_NAMES } from "@/lib/event-rules";
+import { getLaptop } from "@/lib/renders";
+import { createClient } from "@/lib/supabase/server";
 import { getVideo } from "@/lib/videos";
 
 export const metadata: Metadata = { title: "Video" };
@@ -37,7 +39,10 @@ async function VideoDetails({ params }: Pick<Props, "params">) {
   const { role } = await requireAccount();
   const { id, videoId } = await params;
   const canEdit = role === "admin";
-  const { type, title, event, media, render } = await getVideo(id, videoId);
+  const [{ type, title, event, media, render }, laptop] = await Promise.all([
+    getVideo(id, videoId),
+    canEdit ? createClient().then(getLaptop) : undefined,
+  ]);
 
   return (
     <>
@@ -48,7 +53,9 @@ async function VideoDetails({ params }: Pick<Props, "params">) {
         {VIDEO_TYPE_NAMES[type]}, {formatDay(event.day)}
       </p>
       <RenderCard
+        videoId={videoId}
         render={render}
+        laptop={laptop}
         startPage={`/events/${id}/videos/${videoId}/render`}
         hasMedia={media.some(({ isRemoved }) => !isRemoved)}
         canEdit={canEdit}

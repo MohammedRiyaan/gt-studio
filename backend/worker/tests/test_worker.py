@@ -2,10 +2,12 @@
 
 import json
 import shutil
+import sys
 from pathlib import Path
 
 import pytest
 
+import log
 import pipeline
 import worker
 from services import NoConnection, ServiceProblem
@@ -32,15 +34,17 @@ class FakeJobs:
             }
             for number, (name, key) in enumerate(media)
         ]
-        job = {"id": f"j{len(self.rows)}", "status": "queued", "quality": quality, "music": music, "videos": video}
+        job = {"id": f"j{len(self.rows)}", "status": "queued", "quality": quality, "music": music, "attempts": 0}
+        job["videos"] = video
         self.rows.append(job)
         return job
 
     def find_next(self):
-        return next((job for job in self.rows if job["status"] == "queued"), None)
+        """A copy, because the real answer doesn't change by itself later."""
+        return next((dict(job) for job in self.rows if job["status"] == "queued"), None)
 
-    def take(self, job_id):
-        return self.update(job_id, {"status": "rendering"})
+    def take(self, job):
+        return self.update(job["id"], {"status": "rendering", "attempts": job["attempts"] + 1})
 
     def update(self, job_id, changes):
         found = [job for job in self.rows if job["id"] == job_id]
@@ -230,7 +234,41 @@ def test_a_stopped_video_goes_back_into_the_queue(jobs, storage, folder, monkeyp
     job = jobs.add(REEL, [("a.mp4", "demo-clip-upright.mp4")])
     with pytest.raises(KeyboardInterrupt):
         worker.work_on_next(jobs, storage, folder)
-    assert job["status"] == "queued" and not folder.exists()
+    assert (job["status"], job["attempts"]) == ("queued", 0) and not folder.exists()
+
+
+def test_a_video_that_is_always_cut_off_does_not_block_the_next_one(jobs, storage, folder, no_filters):
+    broken = jobs.add(REEL, [("a.mp4", "demo-clip-upright.mp4")])
+    good = jobs.add(REEL, [("a.mp4", "demo-clip-upright.mp4")])
+    broken["attempts"] = worker.MOST_ATTEMPTS
+    good["attempts"] = worker.MOST_ATTEMPTS - 1
+    while worker.work_on_next(jobs, storage, folder):
+        pass
+    assert broken["status"] == "failed" and "cut off 3 times" in broken["error"]
+    assert (good["status"], good["attempts"]) == ("done", worker.MOST_ATTEMPTS)
+
+
+def test_the_laptop_shows_that_it_is_online_every_minute(monkeypatch, capsys):
+    """It goes on after a lost connection, and says that only once."""
+    answers = [None, NoConnection("Offline."), NoConnection("Offline."), None]
+    waits = []
+
+    class Online:
+        def show_online(self):
+            answer = answers.pop(0)
+            if answer:
+                raise answer
+
+    def sleep(seconds):
+        waits.append(seconds)
+        if not answers:
+            raise InterruptedError  # ends the endless loop
+
+    monkeypatch.setattr(worker.time, "sleep", sleep)
+    with pytest.raises(InterruptedError):
+        worker.keep_online(Online())
+    assert waits == [60] * 4
+    assert capsys.readouterr().out.count("Offline.") == 1
 
 
 def test_the_video_of_a_deleted_event_is_not_kept(jobs, storage, folder, monkeypatch):
@@ -238,6 +276,29 @@ def test_the_video_of_a_deleted_event_is_not_kept(jobs, storage, folder, monkeyp
     jobs.add(REEL, [("a.mp4", "demo-clip-upright.mp4")])
     worker.work_on_next(jobs, storage, folder)
     assert storage.uploads == {}
+
+
+def test_the_log_has_everything_and_does_not_grow_forever(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(log, "LOG", tmp_path / "logs" / "worker.log")
+    monkeypatch.setattr(log, "FULL", 1000)
+    monkeypatch.setattr(log.sys, "stdout", sys.stdout)  # both are put back after the test
+    monkeypatch.setattr(log.sys, "stderr", sys.stderr)
+    log.keep_log()
+    try:
+        print("First é", end="")
+        print(" line\n\nA problem", file=sys.stderr)
+        print(" line")
+        assert log.LOG.read_text(encoding="utf-8").splitlines() == [" line", "A problem", "First é line"]
+        for number in range(1000):
+            print(f"Line {number}")
+        files = list(log.LOG.parent.iterdir())
+        assert len(files) == 1 + log.OLD_FILES and all(file.stat().st_size <= 1000 for file in files)
+        assert log.LOG.read_text(encoding="utf-8").endswith("Line 999\n")
+    finally:
+        for file in log.logging.getLogger("worker").handlers[:]:
+            file.close()
+            log.logging.getLogger("worker").removeHandler(file)
+    assert "First é" in capsys.readouterr().out
 
 
 def test_nothing_to_do(jobs, storage, folder):

@@ -18,6 +18,7 @@ They run in the order of their numbers, and each one runs only once.
 | `0006_row_level_security.sql` | Lock 2: which rows they may see and change |
 | `0007_close_automatic_rls_function.sql` | Closes a helper function that Supabase adds by itself |
 | `0008_render_choices.sql` | The music of a render, and only one unfinished render for each video |
+| `0009_live_status.sql` | Live messages about renders, and how often a render was begun |
 
 ## How the tables belong together
 

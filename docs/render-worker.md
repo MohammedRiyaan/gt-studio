@@ -9,8 +9,11 @@ a program on a laptop that looks into this queue every 10 seconds and makes the 
 4. It saves "done" or "failed" (with the reason), and what was kept and removed.
 5. It deletes everything it downloaded, also after an error.
 
-The code is in `backend/worker/src/`: `worker.py` (these steps), `services.py` (the database and the storage) and
-`pipeline.py` (filtering and making the video).
+Every minute it also saves the time in the database. If that stops, the website shows "Render laptop offline" within
+about 3 minutes.
+
+The code is in `backend/worker/src/`: `worker.py` (these steps), `services.py` (the database and the storage),
+`pipeline.py` (filtering and making the video) and `log.py` (the log files).
 
 ## First-time setup
 
@@ -62,5 +65,16 @@ It says "Ready" when it can reach the storage and waits for renders. Stop it wit
 finished then goes back into the queue, and is made again from the beginning at the next start.
 
 - Only one worker can run on a laptop. A second one says so and stops.
+- **Run it on one laptop at a time.** When it starts, it takes over every unfinished render, also one that another
+  laptop is making right now.
 - Without internet it waits, and goes on by itself when the connection is back.
 - While it works, everything is in `backend/output/worker/`. After a power cut, the next start deletes what is left there.
+
+## When something goes wrong
+
+- **Power cut, restart or closed window:** start the worker again. The unfinished video goes back into the queue and is
+  made from the beginning. After 3 such cuts it fails, so that it can't block the videos behind it.
+- **A video failed:** the website shows the reason, with a "Retry" button. The next video is made in the meantime.
+- **A render that hangs** is stopped after 2 hours, and fails.
+- **The log:** everything the worker says is also in `backend/logs/worker.log`. The older files are `worker.log.1` to
+  `worker.log.5`. Together they never get larger than about 6 MB. Git ignores this folder.

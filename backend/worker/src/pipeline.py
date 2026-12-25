@@ -18,6 +18,7 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from contextlib import contextmanager
 from datetime import date
@@ -31,6 +32,7 @@ from report import write_report
 BACKEND = Path(__file__).resolve().parents[2]
 OUTPUT = BACKEND / "output"
 MAKE_VIDEO = BACKEND / "video" / "src" / "make-video.mjs"
+LONGEST_RENDER = 2  # hours. The longest video takes far less, so a render that is still running then hangs.
 
 # The website offers the same short names (frontend/src/lib/render-rules.ts).
 # The times are explained in assets/music/LICENSES.md
@@ -175,13 +177,37 @@ def write_manifest(work: Path, manifest: dict, media: list[Path]) -> None:
     (work / "manifest.json").write_text(json.dumps(manifest | {"media": items}), encoding="utf-8")
 
 
-def run_make_video(*words) -> None:
+def run_make_video(manifest: Path, *words: str) -> None:
     """Runs the video maker in backend/video/. If it fails, its reason becomes a VideoProblem."""
-    done = subprocess.run(
-        ["node", str(MAKE_VIDEO), *map(str, words)], stderr=subprocess.PIPE, encoding="utf-8", errors="replace"
-    )
-    if done.returncode != 0:
-        raise VideoProblem(done.stderr.strip()[-1000:] or "The render was stopped before it was finished.")
+    command = ["node", str(MAKE_VIDEO), str(manifest), *words]
+    text = {"encoding": "utf-8", "errors": "replace"}
+    with (manifest.parent / "reason.txt").open("w+", **text) as reason:
+        maker = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=reason, **text)
+        started = time.monotonic()
+        too_late = threading.Timer(LONGEST_RENDER * 60 * 60, stop_program, [maker])
+        too_late.start()
+        try:
+            # Printing its messages here, instead of letting it do that, also brings them into the worker's log
+            for line in maker.stdout:
+                if not line.startswith("@hf-progress"):  # the same progress again, for other programs
+                    print(line, end="")
+            maker.wait()
+        finally:
+            too_late.cancel()
+            if maker.poll() is None:  # after Ctrl+C
+                stop_program(maker)
+            maker.stdout.close()
+        reason.seek(0)
+        message = reason.read().strip()[-1000:]
+    if time.monotonic() - started >= LONGEST_RENDER * 60 * 60:
+        raise VideoProblem(f"The render was stopped, because it was not finished after {LONGEST_RENDER} hours.")
+    if maker.returncode != 0:
+        raise VideoProblem(message or "The render was stopped before it was finished.")
+
+
+def stop_program(program: subprocess.Popen) -> None:
+    """Also stops the programs it has started, such as the browser that draws the pictures."""
+    subprocess.run(["taskkill", "/F", "/T", "/PID", str(program.pid)], capture_output=True)
 
 
 # ---------- Messages ----------
@@ -206,10 +232,10 @@ def print_summary(photos: list[PhotoResult], clips: list[ClipResult]) -> None:
 
 def nothing_left(video_type: str, results: list) -> str:
     if video_type == "reel":
-        return f"This clip can't become a reel. {results[0].reason}."
+        return f"This clip can't become a reel. {results[0].reason}. Choose another clip."
     reasons = sorted({f"{result.file}: {result.reason}" for result in results})
     more = f" (and {len(reasons) - 3} more)" if len(reasons) > 3 else ""
-    return f"None of the {len(results)} files can be used. {'. '.join(reasons[:3])}.{more}"
+    return f"None of the photos and clips can be used. {'. '.join(reasons[:3])}.{more} Add other ones."
 
 
 # ---------- Files ----------

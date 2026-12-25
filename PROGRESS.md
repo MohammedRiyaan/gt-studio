@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 16** (not started, waiting for "Start Day 16").
+**Current Day: Day 17** (not started, waiting for "Start Day 17"). One check of Day 16 is still open: your test on the phone.
 
 - The plan has 23 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -295,17 +295,17 @@ Done when
 **Goal:** You always know what the render laptop is doing, and one failure never blocks the next job.
 
 Tasks
-- [ ] Live status on the website: queued, rendering, done, failed
-- [ ] Worker heartbeat every minute, and "Render laptop offline" on the website
-- [ ] Failed jobs show a plain reason and a Retry button
-- [ ] A job that was cut off (power cut, restart) is picked up again
-- [ ] Log files that don't grow forever
+- [x] Live status on the website: queued, rendering, done, failed
+- [x] Worker heartbeat every minute, and "Render laptop offline" on the website
+- [x] Failed jobs show a plain reason and a Retry button
+- [x] A job that was cut off (power cut, restart) is picked up again
+- [x] Log files that don't grow forever
 
 Done when
 - [ ] The status on your phone changes without refreshing the page
-- [ ] Stopping the worker shows "offline" within about 3 minutes
-- [ ] Closing the worker in the middle of a render, then starting it again, still finishes the job
-- [ ] A job with only blurry photos fails with a reason you understand
+- [x] Stopping the worker shows "offline" within about 3 minutes
+- [x] Closing the worker in the middle of a render, then starting it again, still finishes the job
+- [x] A job with only blurry photos fails with a reason you understand
 
 ### Day 17: Approve and download
 **Goal:** The admin watches, approves and downloads the final video.
@@ -448,6 +448,30 @@ Done when
 ---
 
 ## Daily Log
+
+### 26 Dec 2026: Day 16, live status and failures
+- **Still open: your test on the phone** with the real services. It is the first "Done when" item: the status changes without refreshing.
+- Built: the video's page changes by itself between waiting, rendering, done and failed. Supabase tells the page about each change. The page also asks every 30 seconds, in case a network blocks that connection, and as soon as you come back to it.
+- Built: the worker gives a sign every minute. Without one, the page shows "Render laptop offline", when it was last seen, and what happens to the video.
+- Built: a failed render shows its reason, with "Retry" (same quality and music) and "Change quality or music".
+- Built: a render that was cut off goes back into the queue when the worker starts again. After 3 cuts it fails, so a video that always stops the laptop can't block the others. A render that hangs is stopped after 2 hours.
+- Built: log files in `backend/logs/`, at most about 6 MB together.
+- Tested with real renders, but with stand-ins for Supabase and B2 on this laptop:
+
+| Test | Result |
+|---|---|
+| A change of the status shows on the page | after about 0.1 s |
+| The page's live connection breaks and the status changes meanwhile | shown about 1 s later |
+| No more signs from the worker | "offline" after 177 s, and gone 30 s after the next sign |
+| Worker ended by force in the middle of a render, twice | finished after the next start, no programs or files left over |
+| Ctrl+C in the middle of a render | back in the queue, and it doesn't count as a cut |
+| Only a blurry photo, with a reel waiting behind it | fails with "Too blurry", then the reel is made |
+
+- On the real services: the database has the new migration, and its 61 tests pass. Supabase's own check gives news about a render only to the admin, not to the demo account or a stranger. The real worker's sign arrived in the database.
+- **Found while testing:** Supabase's library could connect before it had read the login. The page then never got any news, without an error. It now reads the login first.
+- Checked at 360 to 1440 px, in development mode and as a finished build: no sideways scrolling, everything to tap is at least 44 px, no browser errors. The live part adds 63 KB, only while a render waits or runs.
+- Run the worker on one laptop at a time: at its start it takes over every unfinished render.
+- Not tested: Safari (iPhone and iPad), a real power cut, and the 2-hour limit in real time (tested with 3 seconds).
 
 ### 25 Dec 2026: Day 15, render jobs
 - **You tested it on your phone** with the real storage and database. The worker started 5 seconds after you pressed "Start render", and the preview of a reel (17 s, 4 MB) was done 84 seconds later. I checked: the job says "done", the video is in the storage, and no media is left on the laptop.
@@ -761,5 +785,7 @@ None yet.
 | 25 Dec 2026 | Reviewing is part of the video's page, not a page of its own | The photos are already there, so it saves a step on the phone |
 | 25 Dec 2026 | Removing doesn't ask first, and removed files stay under "Removed" | It can be undone, and a question for each of 200 photos would be slow |
 | 25 Dec 2026 | "No music" is a choice besides Fresh Lift | The plan asks for a music choice and there is one track. For a speech, no music can be better. More tracks can be added later |
+| 26 Dec 2026 | A render that was cut off 3 times fails instead of starting again | Otherwise a video that always stops the laptop would block all later ones |
+| 26 Dec 2026 | The live status also asks every 30 seconds, besides Supabase's live messages | Some networks block open connections, and "offline" is something nobody can send a message about |
 | 25 Dec 2026 | The render laptop has its own storage key | It can be shut out without changing the website, and the other way round |
 | 23 Dec 2026 | Skills made by others stay out of Git; `skills-lock.json` lists them | Keeps the public repo to our own work |

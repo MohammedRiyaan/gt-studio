@@ -5,11 +5,14 @@ Run it inside backend/worker/, and stop it with Ctrl+C. It needs the values in b
 
 For each render: download the photos and clips -> make the video (pipeline.py) -> upload it -> save what was kept and
 removed. Everything it downloads is in backend/output/worker/ and is deleted after each video, also after an error.
+
+Everything it says is also in backend/logs/worker.log (log.py).
 """
 
 import json
 import re
 import sys
+import threading
 import time
 import traceback
 from datetime import datetime
@@ -17,11 +20,14 @@ from pathlib import Path
 
 from dotenv import dotenv_values
 
+from log import keep_log
 from pipeline import BACKEND, OUTPUT, VideoProblem, check_programs, make_video, name_order, working_folder
 from services import Jobs, NoConnection, ServiceProblem, Storage
 
 LOOK_EVERY = 10  # seconds between two looks into the queue
 TRY_AGAIN_AFTER = 15  # seconds, while there is no internet
+SHOW_ONLINE_EVERY = 60  # seconds. The website shows "offline" after 2.5 minutes without a sign (frontend renders.ts).
+MOST_ATTEMPTS = 3  # A video that was cut off this often may be the reason itself, so the next one gets its turn
 
 SETTINGS = [
     *("SUPABASE_URL", "SUPABASE_SECRET_KEY"),
@@ -41,6 +47,7 @@ def main() -> None:
     # Show every line at once. A Windows window can't show every letter: print "?" for those.
     sys.stdout.reconfigure(errors="replace", line_buffering=True)
     sys.stderr.reconfigure(errors="replace")
+    keep_log()
     try:
         check_programs()
         settings = read_settings()
@@ -51,6 +58,12 @@ def main() -> None:
         # This folder also makes sure that only one worker runs, and removes what a power cut left behind.
         with working_folder(OUTPUT / "worker") as folder:
             patiently(storage.check)
+            # Nothing is being made yet, so these were cut off, for example by a power cut or a closed window
+            unfinished = patiently(jobs.requeue_unfinished)
+            if unfinished:
+                say(f"Back in the queue after they were cut off: {unfinished}")
+            # At the same time as everything else, because one video can take many minutes
+            threading.Thread(target=keep_online, args=[Jobs(*settings[:2])], daemon=True).start()
             say("Ready. Waiting for renders from the website. Stop with Ctrl+C.")
             while True:
                 if not work_on_next(jobs, storage, folder / "job"):
@@ -74,6 +87,20 @@ def read_settings() -> list[str]:
     return [values[name].strip() for name in SETTINGS]
 
 
+def keep_online(jobs: Jobs) -> None:
+    """Tells the website every minute that this laptop is running. It ends together with the worker."""
+    is_working = True
+    while True:
+        try:
+            jobs.show_online()
+            is_working = True
+        except (NoConnection, ServiceProblem) as problem:
+            if is_working:  # Say it once, not every minute
+                say(f"The website may show this laptop as offline. {problem}")
+            is_working = False
+        time.sleep(SHOW_ONLINE_EVERY)
+
+
 # ---------- One render ----------
 
 
@@ -82,16 +109,21 @@ def work_on_next(jobs: Jobs, storage: Storage, folder: Path) -> bool:
     job = patiently(jobs.find_next)
     if not job:
         return False
+    if job["attempts"] >= MOST_ATTEMPTS:
+        error = f"The render laptop was cut off {MOST_ATTEMPTS} times while making this video. Try a preview first."
+        patiently(jobs.update, job["id"], {"status": "failed", "error": error, "finished_at": "now"})
+        say(f'Given up: "{job["videos"]["title"]}". {error}\n')
+        return True
     started = time.monotonic()
     try:
         with working_folder(folder):
-            if not patiently(jobs.take, job["id"]):
+            if not patiently(jobs.take, job):
                 return False
             say(f'Started: {job["quality"]} of the {job["videos"]["type"]} video "{job["videos"]["title"]}"')
             result = render(job, jobs, storage, folder)
         exists = patiently(jobs.update, job["id"], result | {"finished_at": "now"})
     except KeyboardInterrupt:
-        give_back(jobs, job["id"])
+        give_back(jobs, job)
         raise
     if not exists and "result_key" in result:
         # The event was deleted in the meantime, so nobody could ever find this video
@@ -119,7 +151,10 @@ def render(job: dict, jobs: Jobs, storage: Storage, folder: Path) -> dict:
         result = {"status": "failed", "error": use_real_names(str(problem), files)}
     except Exception:
         traceback.print_exc()
-        result = {"status": "failed", "error": "Something unexpected went wrong on the render laptop."}
+        result = {
+            "status": "failed",
+            "error": "Something unexpected went wrong on the render laptop. Its log says more.",
+        }
     # The report is also there if no file could be used
     report = output.with_suffix(".json")
     return result | {"summary": summarize(report, files) if report.exists() else None}
@@ -173,13 +208,14 @@ def use_real_names(text: str, files: dict[Path, dict]) -> str:
     return re.sub(r"\b\d{3}\.\w+", lambda found: names.get(found[0], found[0]), text)
 
 
-def give_back(jobs: Jobs, job_id: str) -> None:
+def give_back(jobs: Jobs, job: dict) -> None:
     """After Ctrl+C in the middle of a video: puts it back into the queue, for the next start."""
     try:
-        jobs.update(job_id, {"status": "queued", "started_at": None})
+        # Stopping on purpose doesn't count as an attempt
+        jobs.update(job["id"], {"status": "queued", "started_at": None, "attempts": job["attempts"]})
         say("The unfinished video is back in the queue.")
     except (NoConnection, ServiceProblem) as problem:
-        say(f"The unfinished video could not be put back into the queue. {problem}")
+        say(f"The unfinished video goes back into the queue at the next start. {problem}")
 
 
 # ---------- Small helpers ----------

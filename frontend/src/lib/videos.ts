@@ -1,7 +1,7 @@
 import "server-only";
 import { notFound } from "next/navigation";
 import { isId, type VideoType } from "./event-rules";
-import type { Quality, RenderStatus } from "./render-rules";
+import { RENDER_COLUMNS, toRender } from "./renders";
 import { viewLink } from "./storage";
 import { createClient } from "./supabase/server";
 
@@ -26,9 +26,6 @@ export type Media = {
   isRemoved: boolean;
 };
 
-/** One press of "Start render". "startedAt" is when that was. */
-export type Render = { status: RenderStatus; quality: Quality; startedAt: string };
-
 type Row = {
   id: string;
   kind: "photo" | "clip";
@@ -48,7 +45,7 @@ export async function getVideo(eventId: string, videoId: string) {
   const { data, error } = await supabase
     .from("videos")
     .select(
-      `type, title, events(name, event_date), jobs(status, quality, created_at),
+      `type, title, events(name, event_date), jobs(${RENDER_COLUMNS}),
        video_media(is_removed, media(id, kind, file_name, file_type, size_bytes, duration_seconds, storage_key,
          thumbnail_key, created_at))`,
     )
@@ -80,13 +77,8 @@ export async function getVideo(eventId: string, videoId: string) {
       isRemoved: row.isRemoved,
     }));
   const [job] = data.jobs;
-  const render: Render | undefined = job && {
-    status: job.status,
-    quality: job.quality,
-    startedAt: job.created_at,
-  };
   return {
-    render,
+    render: job && toRender(job),
     type: data.type as VideoType,
     title: data.title as string,
     event: { name: event.name, day: event.event_date },

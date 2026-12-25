@@ -13,6 +13,9 @@ export const MUSIC_NAMES = {
 /** The database uses the same words. */
 export type RenderStatus = "queued" | "rendering" | "done" | "failed";
 
+/** Files that are still on their way would be missing in the video. */
+export const STILL_UPLOADING = "Photos or clips are still uploading. Wait until they have arrived.";
+
 export function checkQuality(quality: string) {
   if (!Object.hasOwn(QUALITY_NAMES, quality)) return "Choose Preview or Final video.";
 }

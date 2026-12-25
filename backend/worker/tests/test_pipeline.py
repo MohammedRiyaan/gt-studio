@@ -134,7 +134,7 @@ def test_blurry_reel_clip(tmp_path, output):
 def test_only_bad_media(tmp_path, output):
     files = [make_blurry_clip(tmp_path / "blurry.mp4"), DEMO / "demo-problem-blurry.jpg"]
     message = problem(output, "youtube", files, "Sports Day", "2026-12-20")
-    assert message.startswith("None of the 2 files can be used.") and "Too blurry" in message
+    assert message.startswith("None of the photos and clips can be used.") and "Too blurry" in message
 
 
 def test_too_little_good_media(output):
@@ -168,6 +168,23 @@ def test_failed_render(output, monkeypatch, tmp_path):
     monkeypatch.setenv("HYPERFRAMES_BROWSER_PATH", str(tmp_path / "no-browser.exe"))
     message = problem(output, "reel", [REEL_CLIP], "Sports Day", "2026-12-20")
     assert message.startswith("The render failed")
+
+
+def test_a_render_that_hangs_is_stopped(tmp_path, monkeypatch):
+    """Together with the programs it started. This one says its number, and then both wait forever."""
+    hanging = tmp_path / "hangs.mjs"
+    hanging.write_text(
+        "import { spawn } from 'node:child_process'; import { writeFileSync } from 'node:fs';"
+        "const child = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)']);"
+        "writeFileSync(process.argv[2], String(child.pid)); setInterval(() => {}, 1000);"
+    )
+    monkeypatch.setattr(pipeline, "MAKE_VIDEO", hanging)
+    monkeypatch.setattr(pipeline, "LONGEST_RENDER", 3 / 3600)
+    with pytest.raises(VideoProblem, match="was not finished after"):
+        pipeline.run_make_video(tmp_path / "child.txt")
+    child = (tmp_path / "child.txt").read_text()
+    found = subprocess.run(["tasklist", "/FI", f"PID eq {child}", "/NH"], capture_output=True, text=True).stdout
+    assert child and child not in found
 
 
 # --- Temporary files ---

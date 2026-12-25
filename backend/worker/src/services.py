@@ -32,15 +32,25 @@ class Jobs:
 
     def find_next(self) -> dict | None:
         """The render that has waited longest, with the details of its video."""
-        columns = "id, quality, music, videos(id, type, title, event_id, events(event_date))"
+        columns = "id, quality, music, attempts, videos(id, type, title, event_id, events(event_date))"
         rows = self.ask("GET", "jobs", {"select": columns, "status": "eq.queued", "order": "created_at", "limit": 1})
         return rows[0] if rows else None
 
-    def take(self, job_id: str) -> bool:
+    def take(self, job: dict) -> bool:
         """Marks a job as "rendering". False if it is no longer waiting, for example because its event was deleted."""
         # The database replaces "now" by its own time, so a wrong clock on this laptop doesn't matter.
-        changes = {"status": "rendering", "started_at": "now"}
-        return bool(self.ask("PATCH", "jobs", {"id": f"eq.{job_id}", "status": "eq.queued", "select": "id"}, changes))
+        changes = {"status": "rendering", "started_at": "now", "attempts": job["attempts"] + 1}
+        query = {"id": f"eq.{job['id']}", "status": "eq.queued", "select": "id"}
+        return bool(self.ask("PATCH", "jobs", query, changes))
+
+    def requeue_unfinished(self) -> int:
+        """Puts all renders that are marked as "rendering" back into the queue. Gives back how many there were."""
+        changes = {"status": "queued", "started_at": None}
+        return len(self.ask("PATCH", "jobs", {"status": "eq.rendering", "select": "id"}, changes))
+
+    def show_online(self) -> None:
+        """Saves the time, so the website knows that this laptop is running."""
+        self.ask("PATCH", "worker_status", {"id": "eq.1", "select": "id"}, {"last_seen_at": "now"})
 
     def update(self, job_id: str, changes: dict) -> bool:
         """False if the job no longer exists."""

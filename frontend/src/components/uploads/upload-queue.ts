@@ -90,6 +90,9 @@ export const useUploads = () =>
 
 export const isActive = ({ state }: Upload) => state === "waiting" || state === "sending";
 
+export const useIsUploading = (videoId: string) =>
+  useUploads().some((upload) => upload.videoId === videoId && isActive(upload));
+
 /** Checks the chosen files and starts uploading the good ones. "present" is what the video already has. */
 export async function addFiles(
   video: { id: string; type: VideoType },

@@ -165,6 +165,12 @@ def test_no_function_can_be_called_from_the_internet(world):
     assert callable_functions == []
 
 
+def test_live_messages_are_only_about_renders(world):
+    """Supabase sends changes of these tables to open pages. The rules decide who gets them."""
+    tables = world.db.execute("select tablename from pg_publication_tables where pubname = 'supabase_realtime'")
+    assert tables.fetchall() == [("jobs",)]
+
+
 # ---------- Signed-out visitor ----------
 
 

@@ -2,9 +2,9 @@
 
 import { useForm } from "@/components/use-form";
 import { ChoiceField, SelectField } from "@/components/ui/field";
-import { isActive, useUploads } from "@/components/uploads/upload-queue";
+import { useIsUploading } from "@/components/uploads/upload-queue";
 import { startRender } from "@/lib/event-actions";
-import { checkQuality, MUSIC_NAMES, QUALITY_NAMES } from "@/lib/render-rules";
+import { checkQuality, MUSIC_NAMES, QUALITY_NAMES, STILL_UPLOADING } from "@/lib/render-rules";
 import { FormBody } from "./form-body";
 import { useLeave } from "./use-leave";
 
@@ -28,14 +28,10 @@ function checkField({ name, form }: HTMLInputElement) {
 
 export function RenderForm({ videoId, videoPage }: { videoId: string; videoPage: string }) {
   const leave = useLeave();
-  const isUploading = useUploads().some((upload) => upload.videoId === videoId && isActive(upload));
+  const isUploading = useIsUploading(videoId);
   const form = useForm(
     checkField,
-    // Files that are still on their way would be missing in the video.
-    async (data) =>
-      isUploading
-        ? { problem: "Photos or clips are still uploading. Wait until they have arrived." }
-        : startRender(videoId, data),
+    async (data) => (isUploading ? { problem: STILL_UPLOADING } : startRender(videoId, data)),
     () => leave(videoPage, "Sent to the render laptop"),
   );
 

@@ -87,7 +87,9 @@ function render(manifest, work, output, isPreview) {
       },
     },
   );
-  if (result.status !== 0 || !existsSync(output)) throw new Error("The render failed. The messages above say why.");
+  if (result.status !== 0 || !existsSync(output)) {
+    throw new Error("The render failed: the program that draws the video stopped with an error. Its messages say why.");
+  }
 
   const megabytes = (statSync(output).size / 1024 ** 2).toFixed(1);
   console.log(`\nDone: ${output}`);
