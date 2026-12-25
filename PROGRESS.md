@@ -460,7 +460,8 @@ Done when
 - Database tests: 59, all pass, also with the real admin in the database. They now take about a minute.
 - Good to know: the reset link works once, and only in the browser that asked for it. Supabase sends 2 emails an hour. After a password change, a device that is already logged in can stay in for up to an hour.
 - For now the reset link only leads to this laptop (`localhost:3000`). Day 23 has a new task to change it to the live address.
-- Not tested: logging in on a real phone, and Safari.
+- You logged in on your phone over the same Wi-Fi, and it worked properly.
+- Not tested: Safari (iPhone and iPad).
 
 ### 25 Dec 2026: Day 9, database and security rules
 - Built: the new main folder `database/` with the tables, the access rules, the setup script and the tests. The guide is `database/README.md`. The tables now exist in your Supabase project (Mumbai).
