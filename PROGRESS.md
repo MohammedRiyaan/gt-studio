@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 7** (not started, waiting for "Start Day 7"). Day 6 still needs one check with a blurry photo of yours.
+**Current Day: Day 7** (not started, waiting for "Start Day 7").
 
 - The plan has 23 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -135,7 +135,7 @@ Tasks
 
 Done when
 - [x] One command on `demo/` gives a folder of kept photos and a list of removed ones with reasons
-- [ ] A blurry photo of your own (kept in `media/`, which Git ignores) is removed as "blurry"
+- [x] A blurry photo of your own (kept in `media/`, which Git ignores) is removed as "blurry"
 - [x] All tests pass
 
 ### Day 7: Clip processing
@@ -449,17 +449,18 @@ Done when
 ### 25 Dec 2026: Day 6, photo filter
 - Built: `backend/worker/src/filters.py`. It turns photos the right way up, reads HEIC, resizes to 2160 px, removes blurry photos, near-duplicates and damaged files, and writes a report with a reason for every photo.
 - Command, inside `backend/worker/`: `.venv\Scripts\python src\filters.py ..\demo`. The result is in `backend/output/photos-demo/`: the folder `kept` and `report.json`.
-- Tests: `.venv\Scripts\python -m pytest` (19 tests, about 7 seconds). Code check: `.venv\Scripts\ruff check .`
+- Tests: `.venv\Scripts\python -m pytest` (31 tests, about 15 seconds). Code check: `.venv\Scripts\ruff check .`
 - To set up Python on another laptop, inside `backend/worker/`: `py -m venv .venv`, then `.venv\Scripts\python -m pip install -r requirements.txt`.
-- Two limits can be changed: `--blur-limit` (now 38, higher is stricter) and `--duplicate-limit` (now 8, higher removes more look-alikes).
-- Sharpness is measured in the sharpest parts of a photo, after light noise removal and brightening. Measuring the whole photo rejected sharp photos with a lot of sky, and accepted dark, grainy, blurry ones.
+- Two limits can be changed: `--blur-limit` (now 10, higher is stricter) and `--duplicate-limit` (now 8, higher removes more look-alikes).
+- Sharpness is measured in the sharpest parts of a photo, after light noise removal and brightening, and in 8 directions separately. The weakest direction counts.
+- **Fixed after your test:** your shaken phone photo was kept at first (score 321, the limit was 38). Shake leaves crisp streaks, which looked like detail. Now it is removed as "Blurred by movement". Of 28 sharp test photos none was removed, and all of them were caught when blurred by strong movement.
 - The limits were chosen with Windows' wallpapers and the demo pictures, blurred and darkened on purpose. They are not tuned on real event photos yet (Day 21).
-- Known limits: slightly soft photos stay in, and so can photos blurred by movement in one direction. Photos of the same scene from a clearly different angle count as different.
+- Known limits: slightly soft photos can stay in, and about a quarter of very dark, grainy, blurry ones did in the test. If only one person moved and the rest is sharp, the photo stays. Photos of the same scene from a clearly different angle count as different.
 - Kept photos lose their hidden notes, such as the GPS place. iPhone colours are converted, so they don't look pale.
 - Speed on this laptop: about 0.2 s for a 12-megapixel JPG and 0.5 s for a HEIC, so 200 photos take 1-2 minutes. Memory stayed near 1.1 GB, even with a 200-megapixel photo.
 - Checked: the tests also pass with Python 3.11, and six deliberate mistakes in the code were each caught by a test. Website lint and start are fine; the website was not changed.
 - Added four demo photos: blurry, duplicate, damaged and a sideways HEIC.
-- **Not tested: a real phone photo.** Put a blurry photo of your own (no students) in `backend/media/` and run the command with `..\media`.
+- Tested with only one real phone photo so far, a blurry one. Sharp phone photos and a real iPhone HEIC are not tested yet.
 
 ### 25 Dec 2026: Day 5, YouTube template
 - Built: the landscape logo intro, title card and ending; four scene layouts; the length worked out from the media; music for the whole video; the quick preview. The layouts are described in `DESIGN.md`.

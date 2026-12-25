@@ -5,6 +5,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import cv2
+import numpy as np
 import pytest
 from PIL import Image, ImageCms, ImageEnhance, ImageFilter, ImageStat
 
@@ -69,6 +71,18 @@ def test_grain_does_not_hide_blur(folder):
     grain = Image.effect_noise(dark.size, 8).convert("RGB")  # grey with small random differences
     Image.blend(dark, grain, 0.5).save(folder / "a.png")
     assert run(folder)["a.png"].code == "blurry"
+
+
+@pytest.mark.parametrize("angle", [0, 30, 90, 135])
+@pytest.mark.parametrize("name", ["library", "science", "sports"])
+def test_camera_shake_is_blurry(folder, name, angle):
+    """Shake leaves sharp edges along the movement, so it needs its own check. All directions must be found."""
+    streak = np.zeros((41, 41), np.float32)
+    streak[20] = 1
+    streak = cv2.warpAffine(streak, cv2.getRotationMatrix2D((20, 20), angle, 1), (41, 41))
+    shaken = cv2.filter2D(np.asarray(demo(name)), -1, streak / streak.sum())
+    Image.fromarray(shaken).save(folder / "a.jpg")
+    assert run(folder)["a.jpg"].code == "blurry"
 
 
 def test_blur_limit_can_be_changed(folder):

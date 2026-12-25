@@ -35,7 +35,11 @@ PHOTO_TYPES = {".jpg", ".jpeg", ".png", ".heic", ".heif"}
 LONG_EDGE = 2160
 
 # A photo with a lower sharpness than this is removed as blurry. Raise it to be stricter.
-BLUR_LIMIT = 38
+BLUR_LIMIT = 10
+
+# Camera shake wipes out the detail in one direction only. If the weakest direction has less than this share
+# of the strongest one's detail, the photo is blurred by movement. Sharp test photos had 0.2 or more.
+SHAKE_LIMIT = 0.13
 
 # Two photos are "nearly the same" if their fingerprints differ in at most this many of 64 points.
 # Raise it to remove more look-alikes. From about 10, different photos of similar places get mixed up.
@@ -86,10 +90,12 @@ def to_normal_colours(photo: Image.Image) -> Image.Image:
     return photo.convert("RGB")
 
 
-def measure_sharpness(photo: Image.Image) -> float:
-    """Gives a number for how sharp a photo is: below about 40 is blurry, a clear photo has 100 or more.
+def measure_sharpness(photo: Image.Image) -> tuple[float, float]:
+    """Gives two numbers: how sharp the photo is, and how evenly the detail is spread over all directions (0 to 1).
 
-    It uses the "variance of the Laplacian": how strongly the brightness jumps from one pixel to the next.
+    It works like the well-known "variance of the Laplacian": how strongly the brightness jumps from one pixel to
+    the next. The Laplacian adds up all directions, so it misses camera shake: a phone that moves sideways turns
+    a lamp into a streak with sharp edges above and below. That's why every direction is measured on its own here.
     """
     grey = np.asarray(photo.convert("L"))
 
@@ -104,11 +110,22 @@ def measure_sharpness(photo: Image.Image) -> float:
     darkest, brightest = np.percentile(grey, (1, 99))
     grey *= np.float32(min(3, 255 / max(brightest - darkest, 1)))
 
-    # Measure 8 x 8 parts, and use one of the sharpest. A clear person in front of a smooth sky
-    # or a soft background is a good photo.
-    detail = cv2.Laplacian(grey, cv2.CV_32F)
-    parts = [part.var() for row in np.array_split(detail, 8) for part in np.array_split(row, 8, axis=1)]
-    return round(float(np.percentile(parts, 90)), 1)
+    # The jumps in brightness across, down and diagonally. Any other direction is a mix of these three.
+    across = cv2.filter2D(grey, cv2.CV_32F, np.float32([[1, -2, 1]]))
+    down = cv2.filter2D(grey, cv2.CV_32F, np.float32([[1], [-2], [1]]))
+    diagonal = cv2.filter2D(grey, cv2.CV_32F, np.float32([[1, 0, -1], [0, 0, 0], [-1, 0, 1]]) / 4)
+
+    strengths = []
+    for angle in np.arange(8) * np.pi / 8:
+        x, y = np.cos(angle), np.sin(angle)
+        detail = x * x * across + 2 * x * y * diagonal + y * y * down
+        # Measure 8 x 8 parts, and use one of the sharpest. A clear person in front of a smooth sky
+        # or a soft background is a good photo.
+        parts = [part.var() for row in np.array_split(detail, 8) for part in np.array_split(row, 8, axis=1)]
+        strengths.append(float(np.percentile(parts, 95)))
+
+    weakest, strongest = min(strengths), max(strengths)
+    return round(weakest, 1), round(weakest / max(strongest, 1), 2)
 
 
 def filter_photos(
@@ -129,9 +146,14 @@ def filter_photos(
             results.append(PhotoResult(file.name, "removed", "unreadable", reason))
             continue
 
-        sharpness = measure_sharpness(photo)
+        sharpness, evenness = measure_sharpness(photo)
         if sharpness < blur_limit:
             reason = f"Too blurry (sharpness {sharpness:g}, at least {blur_limit:g} is needed)"
+            results.append(PhotoResult(file.name, "removed", "blurry", reason, sharpness))
+            continue
+
+        if evenness < SHAKE_LIMIT:
+            reason = "Blurred by movement (the camera shook, or everything in the photo moved)"
             results.append(PhotoResult(file.name, "removed", "blurry", reason, sharpness))
             continue
 
@@ -173,7 +195,7 @@ def write_report(results: list[PhotoResult], file: Path, blur_limit: float, dupl
     report = {
         "kept": kept,
         "removed": len(results) - kept,
-        "limits": {"blur": blur_limit, "duplicate": duplicate_limit},
+        "limits": {"blur": blur_limit, "shake": SHAKE_LIMIT, "duplicate": duplicate_limit},
         "photos": [asdict(result) for result in results],
     }
     file.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
