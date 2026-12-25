@@ -466,6 +466,7 @@ Done when
 - Fixed in the reel too: a thin empty strip above the picture while the doorway opened, and sideways clips that were shown a few pixels too small. The reel's sound is exactly as before.
 - Privacy: HyperFrames kept copies of clip pictures in Windows' temporary folder. That is now off for the video commands. The old copies in `%TEMP%\hyperframes-extract-cache-u` (560 MB, from Days 3 and 4) are still there.
 - Not tested: real photos and clips, and HEIC photos (Days 6 and 7).
+- You watched the YouTube video and approved how it looks.
 
 ### 24 Dec 2026: Project split into frontend and backend
 - You asked for a professional folder structure. The website is now in `frontend/`, and everything the office laptop needs is in `backend/`. The full picture is in `CLAUDE.md`.
