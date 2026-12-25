@@ -457,7 +457,7 @@ Done when
 - The limits were chosen with Windows' wallpapers and the demo pictures, blurred and darkened on purpose. They are not tuned on real event photos yet (Day 21).
 - Known limits: slightly soft photos can stay in, and about a quarter of very dark, grainy, blurry ones did in the test. If only one person moved and the rest is sharp, the photo stays. Photos of the same scene from a clearly different angle count as different.
 - Kept photos lose their hidden notes, such as the GPS place. iPhone colours are converted, so they don't look pale.
-- Speed on this laptop: about 0.2 s for a 12-megapixel JPG and 0.5 s for a HEIC, so 200 photos take 1-2 minutes. Memory stayed near 1.1 GB, even with a 200-megapixel photo.
+- Speed on this laptop: about 0.3 s for a 12-megapixel JPG and 0.3-0.5 s for a HEIC, so 200 photos take 1-2 minutes. Memory stayed near 1.1 GB, even with a 200-megapixel photo.
 - Checked: the tests also pass with Python 3.11, and six deliberate mistakes in the code were each caught by a test. Website lint and start are fine; the website was not changed.
 - Added four demo photos: blurry, duplicate, damaged and a sideways HEIC.
 - Tested with only one real phone photo so far, a blurry one. Sharp phone photos and a real iPhone HEIC are not tested yet.
