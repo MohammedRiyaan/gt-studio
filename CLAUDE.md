@@ -153,7 +153,7 @@ school-video-maker/
     src/components/       # parts of the pages; ui/ holds the design system
   backend/                # everything the office laptop needs. Settings: .env.example -> .env
     worker/               # Python render worker
-      src/                # worker.py, filters.py, clips.py, report.py, backup.py
+      src/                # pipeline.py, filters.py, clips.py, choose.py, report.py, worker.py, backup.py
       tests/
       requirements.txt
     video/                # makes videos with HyperFrames (Node.js)
@@ -194,6 +194,8 @@ The frontend and the backend never import each other's files. They only share da
 - Private B2 bucket; short-lived signed links only.
 - Row Level Security on every Supabase table.
 - No face recognition; no automatic naming or identifying of students.
+- HyperFrames keeps copies of photos in a history in the Windows user folder. `make-video.mjs` sends that history to its
+  working folder, which is deleted after every run. Never render school media in another way.
 - HyperFrames runs on our own laptops only. Turn its usage tracking off (`npx hyperframes telemetry disable`) and
   never run its `share`, `publish`, `cloud`, `feedback` or `auth login` commands: they send data to outside servers.
 - The admin reviews and approves every video before it can be downloaded. Only the admin can download it.

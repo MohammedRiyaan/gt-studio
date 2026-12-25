@@ -14,6 +14,8 @@ import io
 import shutil
 import sys
 from dataclasses import dataclass
+from functools import lru_cache
+from itertools import combinations_with_replacement
 from pathlib import Path
 
 import cv2
@@ -119,25 +121,41 @@ def measure_sharpness(photo: Image.Image) -> tuple[float, float]:
     diagonal = cv2.filter2D(grey, cv2.CV_32F, np.float32([[1, 0, -1], [0, 0, 0], [-1, 0, 1]]) / 4)
 
     # Measure 8 x 8 parts of the photo. "average" gives the average of every part.
+    rows, columns = part_weights(grey.shape[0]), part_weights(grey.shape[1])
+
     def average(picture):
-        return cv2.resize(picture, (8, 8), interpolation=cv2.INTER_AREA)
+        return rows @ picture @ columns.T
 
     # How much each kind of jump varies, alone and together with the others (the "covariance").
     # From these few numbers the variance in any direction follows, without going through all pixels again.
     jumps = [across, 2 * diagonal, down]
     averages = [average(jump) for jump in jumps]
-    together = [[average(a * b) - averages[i] * averages[j] for j, b in enumerate(jumps)] for i, a in enumerate(jumps)]
+    together = {}
+    for i, j in combinations_with_replacement(range(3), 2):
+        together[i, j] = together[j, i] = average(jumps[i] * jumps[j]) - averages[i] * averages[j]
 
     strengths = []
     for angle in np.arange(8) * np.pi / 8:
         x, y = np.cos(angle), np.sin(angle)
         mix = (x * x, x * y, y * y)
-        parts = sum(mix[i] * mix[j] * together[i][j] for i in range(3) for j in range(3))
+        parts = sum(mix[i] * mix[j] * together[i, j] for i in range(3) for j in range(3))
         # Use one of the sharpest parts. A clear person in front of a smooth sky or a soft background is a good photo.
         strengths.append(float(np.percentile(parts, 95)))
 
     weakest, strongest = min(strengths), max(strengths)
     return round(weakest, 1), round(weakest / max(strongest, 1), 2)
+
+
+@lru_cache
+def part_weights(size: int) -> np.ndarray:
+    """How much each of "size" pixels in a line counts for the average of each of 8 equal parts.
+
+    Averages made with these weights are the same as OpenCV's cv2.INTER_AREA gives, but several times faster.
+    """
+    edges = np.linspace(0, size, 9)
+    pixels = np.arange(size)
+    inside = np.minimum(edges[1:, None], pixels + 1) - np.maximum(edges[:-1, None], pixels)
+    return (np.clip(inside, 0, 1) / (size / 8)).astype(np.float32)
 
 
 def find_blur(sharpness: float, evenness: float, blur_limit: float = BLUR_LIMIT) -> str | None:

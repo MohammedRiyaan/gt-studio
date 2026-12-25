@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 8** (not started, waiting for "Start Day 8").
+**Current Day: Day 9** (not started, waiting for "Start Day 9").
 
 - The plan has 23 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -161,18 +161,18 @@ Done when
 **Goal:** One clip goes in and a reel comes out, or a folder goes in and a YouTube video comes out.
 
 Tasks
-- [ ] Join the steps for both types: photo filter, clips, manifest, template, render
-- [ ] Choose how many items to use so that a YouTube video stays between 2 and 5 minutes
-- [ ] Give clear messages when a reel's clip is too blurry, there is too little good media for 2 minutes, FFmpeg is missing or a render fails
-- [ ] Delete temporary files after every run
-- [ ] Time a full run of each type and tune it for an 8 GB laptop
+- [x] Join the steps for both types: photo filter, clips, manifest, template, render
+- [x] Choose how many items to use so that a YouTube video stays between 2 and 5 minutes
+- [x] Give clear messages when a reel's clip is too blurry, there is too little good media for 2 minutes, FFmpeg is missing or a render fails
+- [x] Delete temporary files after every run
+- [x] Time a full run of each type and tune it for an 8 GB laptop
 
 Done when
-- [ ] One command makes a reel from one demo clip, and the same command makes a YouTube video from a demo folder
-- [ ] Each run gives a summary of what was kept and removed
-- [ ] An empty folder gives a clear message, not a crash
-- [ ] No temporary files are left behind
-- [ ] The time for each type is in the Daily Log
+- [x] One command makes a reel from one demo clip, and the same command makes a YouTube video from a demo folder
+- [x] Each run gives a summary of what was kept and removed
+- [x] An empty folder gives a clear message, not a crash
+- [x] No temporary files are left behind
+- [x] The time for each type is in the Daily Log
 
 ### Day 9: Database and security rules
 **Goal:** The database exists, and only the admin can reach the school's events and media.
@@ -446,6 +446,31 @@ Done when
 
 ## Daily Log
 
+### 25 Dec 2026: Day 8, the whole pipeline in one command
+- Built: `backend/worker/src/pipeline.py` joins all the steps, and `choose.py` picks the media for a YouTube video.
+- Commands, inside `backend/worker/`. One clip becomes a reel, a folder becomes a YouTube video:
+  - `.venv\Scripts\python src\pipeline.py ..\demo\demo-clip-upright.mp4 --title "Sports Day" --date 2026-12-20`
+  - `.venv\Scripts\python src\pipeline.py ..\demo --title "Sports Day" --date 2026-12-20`
+  - Add `--preview` for a quick, rough video. The video and a report (`.json`) go to `backend/output/`.
+- Choosing: if everything good fits into 5 minutes, all of it is used. Otherwise photos and clips get about half of the time each, spread over the whole event, and every clip gets one piece before any gets two. If a video would be shorter than 2 minutes, more pieces of the clips are used.
+- Order: by the numbers in the file names. Phones put the date and time there, so photos and clips of the same moment stay together.
+- Clear messages for: an empty folder, a blurry reel clip, only bad media, too little for 2 minutes, a wrong title or date (found before the slow work), missing FFmpeg or Node.js, a failed render, a second run at the same time, and a video that is still open in a player.
+- **Privacy, fixed:** HyperFrames kept copies of photos and clip pictures in a history in the Windows user folder. Now nothing is kept there. With your OK, the old copies were deleted, and also those in `%TEMP%\hyperframes-extract-cache-u` (644 MB together).
+- Temporary files are deleted after every run, also after an error or Ctrl+C. After a crash, the next run deletes them. All of this was tried with real renders.
+- **Time on this laptop, in the low-memory mode that 8 GB laptops use:**
+
+| Video | Filter | Make the video | Most memory |
+|---|---|---|---|
+| Reel from a 30 s clip (Full HD, 60 fps, HEVC), full quality | 9 s | 1 min 47 s | 1.8 GB |
+| YouTube from the demo folder (2:01), full quality | 18 s | 4 min 41 s | 2.4 GB |
+| YouTube from 200 photos and 50 clips (4:57), **preview** | 6 min 57 s | 6 min 1 s | 2.1 GB |
+
+- Estimate for the largest event in full quality: about 20 minutes here. The office laptop is still not measured and will probably be slower.
+- Tuned: the blur check gives exactly the same numbers in about half the time. A 30 s clip takes 7.6 s instead of 10.8 s.
+- Tests: 91 in total. One compares the choice for 300 random events with the real planner of the video maker.
+- Your phone clip works as a reel preview. The website still starts, without browser errors; it was not changed.
+- Not tested: photos of a real event, and an original file from the S24.
+
 ### 25 Dec 2026: Day 7, clip processing
 - Built: `backend/worker/src/clips.py`. It checks each clip, converts phone formats, cuts blurry parts out of a reel clip and picks the sharpest short pieces for a YouTube video. `report.py` writes one report for photos and clips.
 - Command, inside `backend/worker/`: `.venv\Scripts\python src\clips.py ..\demo` (a folder or one clip). The result is in `backend/output/clips-demo/`: `reel`, `youtube` and `report.json`. Add `--type reel` or `--type youtube` to make only one.
@@ -601,4 +626,5 @@ None yet.
 | 25 Dec 2026 | The preview is 720p at 15 frames a second; final videos stay at 30 | Drawing a small frame takes almost as long as a large one, so only fewer frames make it clearly faster |
 | 25 Dec 2026 | In YouTube videos, scenes fade into each other, and only every sixth one uses the doorway | A doorway at every change would become tiring |
 | 25 Dec 2026 | The photo filter keeps a photo when in doubt | A soft photo can still be removed on the review screen, but a good photo that was removed is easily missed |
+| 25 Dec 2026 | In a YouTube video that is full, photos and clips get about half of the time each | It keeps variety. The review screen (Day 14) lets you remove media yourself |
 | 23 Dec 2026 | Skills made by others stay out of Git; `skills-lock.json` lists them | Keeps the public repo to our own work |

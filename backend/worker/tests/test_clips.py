@@ -210,6 +210,8 @@ def test_long_piece_beats_a_slightly_sharper_short_one():
 
 def test_short_clip_gives_one_piece():
     assert len(clips.sharpest_pieces([Part(0, 360)], [Part(0, 360)], [50.0] * 72)) == 1
+    # More pieces only if they are asked for
+    assert len(clips.sharpest_pieces([Part(0, 900)], [Part(0, 900)], [50.0] * 180, most=4)) == 3
 
 
 # --- Phone formats ---

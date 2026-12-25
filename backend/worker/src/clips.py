@@ -201,12 +201,14 @@ def find_scenes(copy: Path, count: int) -> list[Part]:
     return scenes or [Part(0, count)]
 
 
-def sharpest_pieces(parts: list[Part], scenes: list[Part], sharpness: list[float]) -> list[Part]:
-    """Picks the sharpest short pieces of a clip. Gives them back in the order of the clip."""
+def sharpest_pieces(
+    parts: list[Part], scenes: list[Part], sharpness: list[float], most: int = PIECES_PER_CLIP
+) -> list[Part]:
+    """Picks the sharpest short pieces of a clip, "most" of them at most. Gives them back in the order of the clip."""
     # Every stretch that is sharp and inside one scene
     free = [Part(max(part.start, scene.start), min(part.end, scene.end)) for part in parts for scene in scenes]
     pieces = []
-    while len(pieces) < PIECES_PER_CLIP:
+    while len(pieces) < most:
         # Try a piece at every possible place, half a second apart
         places = []
         for stretch in free:
@@ -320,12 +322,19 @@ def save_parts(file: Path, info: ClipInfo, parts: list[Part], output: Path) -> N
 # ---------- Everything together ----------
 
 
-def process_clip(file: Path, output: Path, video_types=VIDEO_TYPES, used_names: set[str] | None = None):
+def process_clip(
+    file: Path,
+    output: Path,
+    video_types=VIDEO_TYPES,
+    used_names: set[str] | None = None,
+    most_pieces: int = PIECES_PER_CLIP,
+) -> list[ClipResult]:
     """Makes the clips for the wanted video types in output/reel and output/youtube. Gives one ClipResult per type."""
     used_names = set() if used_names is None else used_names
+    output.mkdir(parents=True, exist_ok=True)
     try:
         info = read_info(file)
-        with tempfile.TemporaryDirectory(prefix="school-clip-") as folder:
+        with tempfile.TemporaryDirectory(dir=output) as folder:
             copy = Path(folder) / "small.mp4"
             make_small_copy(file, info, copy)
             sharpness, blurry, count = look_for_blur(copy)
@@ -346,7 +355,7 @@ def process_clip(file: Path, output: Path, video_types=VIDEO_TYPES, used_names: 
             cut = count / FPS - sharp_seconds
             reason = f"{cut:.1f} seconds of blurry parts were cut out" if cut else "Sharp from start to end"
         else:
-            wanted = [[piece] for piece in sharpest_pieces(parts, scenes, sharpness)]
+            wanted = [[piece] for piece in sharpest_pieces(parts, scenes, sharpness, most_pieces)]
             reason = (
                 f"The {len(wanted)} sharpest pieces were taken" if len(wanted) > 1 else "The sharpest piece was taken"
             )
