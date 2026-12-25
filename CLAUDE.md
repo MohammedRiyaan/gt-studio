@@ -153,7 +153,7 @@ school-video-maker/
     src/components/       # parts of the pages; ui/ holds the design system
   backend/                # everything the office laptop needs. Settings: .env.example -> .env
     worker/               # Python render worker
-      src/                # worker.py, filters.py, clips.py, backup.py
+      src/                # worker.py, filters.py, clips.py, report.py, backup.py
       tests/
       requirements.txt
     video/                # makes videos with HyperFrames (Node.js)

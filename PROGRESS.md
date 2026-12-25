@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 7** (not started, waiting for "Start Day 7").
+**Current Day: Day 8** (not started, waiting for "Start Day 8").
 
 - The plan has 23 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -144,18 +144,18 @@ Done when
 **Needed from you:** One short clip from your phone, without students in it.
 
 Tasks
-- [ ] Read each clip's length, size, rotation and format, and refuse unusable clips with a clear reason
-- [ ] Convert phone formats (HEVC, .mov, uneven frame rates) to standard H.264 at 30 fps
-- [ ] For a reel: cut the blurry parts out of the one clip and keep the rest in order
-- [ ] For a YouTube video: detect scenes and pick the sharpest short pieces from all clips
-- [ ] Add clips to the report from Day 6
-- [ ] Write tests with generated clips, including HEVC and .mov
+- [x] Read each clip's length, size, rotation and format, and refuse unusable clips with a clear reason
+- [x] Convert phone formats (HEVC, .mov, uneven frame rates) to standard H.264 at 30 fps
+- [x] For a reel: cut the blurry parts out of the one clip and keep the rest in order
+- [x] For a YouTube video: detect scenes and pick the sharpest short pieces from all clips
+- [x] Add clips to the report from Day 6
+- [x] Write tests with generated clips, including HEVC and .mov
 
 Done when
-- [ ] One command on the demo clips gives a cleaned reel clip and short YouTube pieces, all the right way up
-- [ ] Your own phone clip works
-- [ ] A clip longer than 60 seconds is refused with a clear message
-- [ ] All tests pass
+- [x] One command on the demo clips gives a cleaned reel clip and short YouTube pieces, all the right way up
+- [x] Your own phone clip works
+- [x] A clip longer than 60 seconds is refused with a clear message
+- [x] All tests pass
 
 ### Day 8: The whole pipeline in one command
 **Goal:** One clip goes in and a reel comes out, or a folder goes in and a YouTube video comes out.
@@ -445,6 +445,20 @@ Done when
 ---
 
 ## Daily Log
+
+### 25 Dec 2026: Day 7, clip processing
+- Built: `backend/worker/src/clips.py`. It checks each clip, converts phone formats, cuts blurry parts out of a reel clip and picks the sharpest short pieces for a YouTube video. `report.py` writes one report for photos and clips.
+- Command, inside `backend/worker/`: `.venv\Scripts\python src\clips.py ..\demo` (a folder or one clip). The result is in `backend/output/clips-demo/`: `reel`, `youtube` and `report.json`. Add `--type reel` or `--type youtube` to make only one.
+- Refused, with a reason: clips over 60 s, under 3 s, smaller than 360 pixels, damaged, or without 3 sharp seconds.
+- Reel: the clip is checked 6 times a second. Blur shorter than about 0.3 s stays in, because a cut would be more visible.
+- YouTube: up to 2 pieces per clip, each 3-8 s long, at least 2 s apart, never across a scene change. Day 8 chooses which pieces go into the video.
+- New clips are H.264, 30 fps, upright, at most 1920 px, keep their sound, and lose hidden notes such as the GPS place. HDR clips get normal colours; without that step they looked grey.
+- Tests: 61 in total, about 1 minute. They also pass with Python 3.11. The clip tests write a number into every picture and a beep into every second, so they check the exact cuts and that the sound still fits.
+- Fixed while testing: cuts were one picture off, the colour labels were missing, and normal white in HDR clips came out too dim.
+- The blur measurement from Day 6 is 2.5 times faster now, with nearly the same numbers. Shake only counts if the photo is also soft in its weakest direction.
+- Speed on this laptop, with a 30 s Full HD 60 fps HEVC clip: 16 s for a reel, 11 s for YouTube pieces. 50 such clips would take about 10 minutes.
+- Your phone clip works, also as a reel preview from the Day 4 template. It came through WhatsApp (478x850, H.264), so **an original file from the S24 is not tested yet**. HEVC, .mov and HDR were tested with clips made here.
+- Added a demo clip with a shaky middle: `demo-problem-clip.mp4`.
 
 ### 25 Dec 2026: Day 6, photo filter
 - Built: `backend/worker/src/filters.py`. It turns photos the right way up, reads HEIC, resizes to 2160 px, removes blurry photos, near-duplicates and damaged files, and writes a report with a reason for every photo.

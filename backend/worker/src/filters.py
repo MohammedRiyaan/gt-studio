@@ -11,10 +11,9 @@ The original photos are never changed.
 
 import argparse
 import io
-import json
 import shutil
 import sys
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from pathlib import Path
 
 import cv2
@@ -22,6 +21,8 @@ import imagehash
 import numpy as np
 from PIL import Image, ImageCms, ImageOps
 from pillow_heif import register_heif_opener
+
+from report import write_report
 
 # From here on, Pillow can also open iPhone photos
 register_heif_opener()
@@ -40,6 +41,8 @@ BLUR_LIMIT = 10
 # Camera shake wipes out the detail in one direction only. If the weakest direction has less than this share
 # of the strongest one's detail, the photo is blurred by movement. Sharp test photos had 0.2 or more.
 SHAKE_LIMIT = 0.13
+# ...unless even the weakest direction is this sharp. Some sharp pictures simply have more lines one way.
+SHAKE_SHARPNESS = 30
 
 # Two photos are "nearly the same" if their fingerprints differ in at most this many of 64 points.
 # Raise it to remove more look-alikes. From about 10, different photos of similar places get mixed up.
@@ -115,17 +118,35 @@ def measure_sharpness(photo: Image.Image) -> tuple[float, float]:
     down = cv2.filter2D(grey, cv2.CV_32F, np.float32([[1], [-2], [1]]))
     diagonal = cv2.filter2D(grey, cv2.CV_32F, np.float32([[1, 0, -1], [0, 0, 0], [-1, 0, 1]]) / 4)
 
+    # Measure 8 x 8 parts of the photo. "average" gives the average of every part.
+    def average(picture):
+        return cv2.resize(picture, (8, 8), interpolation=cv2.INTER_AREA)
+
+    # How much each kind of jump varies, alone and together with the others (the "covariance").
+    # From these few numbers the variance in any direction follows, without going through all pixels again.
+    jumps = [across, 2 * diagonal, down]
+    averages = [average(jump) for jump in jumps]
+    together = [[average(a * b) - averages[i] * averages[j] for j, b in enumerate(jumps)] for i, a in enumerate(jumps)]
+
     strengths = []
     for angle in np.arange(8) * np.pi / 8:
         x, y = np.cos(angle), np.sin(angle)
-        detail = x * x * across + 2 * x * y * diagonal + y * y * down
-        # Measure 8 x 8 parts, and use one of the sharpest. A clear person in front of a smooth sky
-        # or a soft background is a good photo.
-        parts = [part.var() for row in np.array_split(detail, 8) for part in np.array_split(row, 8, axis=1)]
+        mix = (x * x, x * y, y * y)
+        parts = sum(mix[i] * mix[j] * together[i][j] for i in range(3) for j in range(3))
+        # Use one of the sharpest parts. A clear person in front of a smooth sky or a soft background is a good photo.
         strengths.append(float(np.percentile(parts, 95)))
 
     weakest, strongest = min(strengths), max(strengths)
     return round(weakest, 1), round(weakest / max(strongest, 1), 2)
+
+
+def find_blur(sharpness: float, evenness: float, blur_limit: float = BLUR_LIMIT) -> str | None:
+    """Says in words why a picture is blurry, or gives None if it is sharp enough."""
+    if sharpness < blur_limit:
+        return f"Too blurry (sharpness {sharpness:g}, at least {blur_limit:g} is needed)"
+    if evenness < SHAKE_LIMIT and sharpness < SHAKE_SHARPNESS:
+        return "Blurred by movement (the camera shook, or everything in the photo moved)"
+    return None
 
 
 def filter_photos(
@@ -147,14 +168,9 @@ def filter_photos(
             continue
 
         sharpness, evenness = measure_sharpness(photo)
-        if sharpness < blur_limit:
-            reason = f"Too blurry (sharpness {sharpness:g}, at least {blur_limit:g} is needed)"
-            results.append(PhotoResult(file.name, "removed", "blurry", reason, sharpness))
-            continue
-
-        if evenness < SHAKE_LIMIT:
-            reason = "Blurred by movement (the camera shook, or everything in the photo moved)"
-            results.append(PhotoResult(file.name, "removed", "blurry", reason, sharpness))
+        blur = find_blur(sharpness, evenness, blur_limit)
+        if blur:
+            results.append(PhotoResult(file.name, "removed", "blurry", blur, sharpness))
             continue
 
         # Save it now, so that only one photo at a time is in memory. Duplicates are deleted again below.
@@ -181,24 +197,13 @@ def filter_photos(
     return results
 
 
-def free_name(stem: str, used: set[str]) -> str:
+def free_name(stem: str, used: set[str], ending: str = ".jpg") -> str:
     """a.heic and a.png would both become a.jpg, so the second one becomes a-2.jpg."""
-    name, number = f"{stem}.jpg", 2
+    name, number = f"{stem}{ending}", 2
     while name.lower() in used:  # Windows sees A.jpg and a.jpg as the same file
-        name, number = f"{stem}-{number}.jpg", number + 1
+        name, number = f"{stem}-{number}{ending}", number + 1
     used.add(name.lower())
     return name
-
-
-def write_report(results: list[PhotoResult], file: Path, blur_limit: float, duplicate_limit: int) -> None:
-    kept = sum(result.result == "kept" for result in results)
-    report = {
-        "kept": kept,
-        "removed": len(results) - kept,
-        "limits": {"blur": blur_limit, "shake": SHAKE_LIMIT, "duplicate": duplicate_limit},
-        "photos": [asdict(result) for result in results],
-    }
-    file.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
 def main() -> None:
@@ -226,7 +231,8 @@ def main() -> None:
         shutil.rmtree(output)
 
     results = filter_photos(files, output / "kept", options.blur_limit, options.duplicate_limit)
-    write_report(results, output / "report.json", options.blur_limit, options.duplicate_limit)
+    limits = {"blur": options.blur_limit, "shake": SHAKE_LIMIT, "duplicate": options.duplicate_limit}
+    write_report(output / "report.json", limits, photos=results)
 
     removed = [result for result in results if result.result == "removed"]
     print(f"Kept {len(results) - len(removed)} of {len(results)} photos.")
