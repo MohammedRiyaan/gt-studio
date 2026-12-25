@@ -4,7 +4,10 @@ import { CalendarDays, LoaderCircle, LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import { useMessage } from "@/components/ui/messages";
+import { isUploading, setUploading } from "@/components/uploads/while-uploading";
 import { logOut } from "@/lib/login-actions";
 
 // Add new pages here; they then show up in both the phone and the side menu.
@@ -63,12 +66,21 @@ function MenuLink({ page, isCurrent = false }: { page: Page; isCurrent?: boolean
 function LogOutButton() {
   const showMessage = useMessage();
   const [isBusy, setIsBusy] = useState(false);
+  const [isAsking, setIsAsking] = useState(false);
+  const stopAsking = () => setIsAsking(false);
 
-  async function handleClick() {
+  function handleClick() {
     if (isBusy) return;
+    if (isUploading()) setIsAsking(true);
+    else void leave();
+  }
+
+  async function leave() {
+    stopAsking();
     setIsBusy(true);
     try {
       await logOut();
+      setUploading(false); // The question was already answered, so the browser shouldn't ask again.
       // A full page load, so nothing private is kept in the browser's memory.
       window.location.replace("/login");
     } catch {
@@ -79,14 +91,33 @@ function LogOutButton() {
 
   const Icon = isBusy ? LoaderCircle : LogOut;
   return (
-    <button
-      type="button"
-      aria-disabled={isBusy || undefined}
-      onClick={handleClick}
-      className={`${itemClass} ${otherItemClass}`}
-    >
-      <Icon aria-hidden="true" className={`size-6 ${isBusy ? "motion-safe:animate-spin" : ""}`} />
-      {isBusy ? "Logging out" : "Log out"}
-    </button>
+    <>
+      <button
+        type="button"
+        aria-disabled={isBusy || undefined}
+        onClick={handleClick}
+        className={`${itemClass} ${otherItemClass}`}
+      >
+        <Icon aria-hidden="true" className={`size-6 ${isBusy ? "motion-safe:animate-spin" : ""}`} />
+        {isBusy ? "Logging out" : "Log out"}
+      </button>
+      <Dialog
+        open={isAsking}
+        onClose={stopAsking}
+        title="Log out during an upload?"
+        actions={
+          <>
+            <Button variant="secondary" data-autofocus onClick={stopAsking}>
+              Keep uploading
+            </Button>
+            <Button variant="danger" onClick={leave}>
+              Log out
+            </Button>
+          </>
+        }
+      >
+        <p>Files that haven&apos;t arrived yet won&apos;t be added.</p>
+      </Dialog>
+    </>
   );
 }

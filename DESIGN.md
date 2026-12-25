@@ -162,9 +162,11 @@ nowhere else. In the videos it is the main shape (see Videos).
 - **Dialog:** only for decisions that can't be undone, or that need full attention. The safe choice is selected first.
 - **Short message:** confirms something that worked and leaves after 6 seconds. Problems stay until closed.
 - **Notice:** a message that stays on the page, on the soft tint of its status. In a form it sits right above the button.
-- **Uploads:** one bar for all photos together, then a row with a small picture and its own bar for each photo that is being
-  sent right now. Files that didn't work are listed below by reason, with "Try again" if that can help.
-- **Photo grid:** square small pictures, 3 in a row on phones. They are cut to a square only here, never in a video.
+- **Uploads:** one button for photos and clips. One bar for all files together (it counts bytes, because clips are much
+  larger), then a row with a small picture and its own bar for each file that is being sent right now, then "Cancel
+  upload", which asks first. Files that didn't work are listed below by reason, with "Try again" if that can help.
+- **Media grid:** square small pictures, 3 in a row on phones. They are cut to a square only here, never in a video.
+  A clip has a play sign and its length in the corner, and plays in a dialog. A reel's one clip is shown upright and larger.
 - **Loading placeholder:** the shape of what is coming. It fades gently and never slides.
 - **Empty state:** says what will be here and how to begin.
 - **Error state:** says what happened, then offers the way forward.

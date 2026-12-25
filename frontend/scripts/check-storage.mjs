@@ -1,7 +1,15 @@
 // Checks that the storage works and is private, with the values in frontend/.env.local. Run: npm run check:storage
-// It uses the website's own code (src/lib/storage.ts) and one tiny text file, which is deleted after 30 days.
+// It uses the website's own code (src/lib/storage.ts), one tiny text file and one of 5 MB. They are deleted after 30 days.
 import { AwsV4Signer } from "aws4fetch";
-import { readStart, uploadLink, viewLink } from "../src/lib/storage.ts";
+import {
+  deleteParts,
+  joinParts,
+  partLink,
+  readStart,
+  startParts,
+  uploadLink,
+  viewLink,
+} from "../src/lib/storage.ts";
 
 const key = `uploads/check/${Date.now()}.txt`;
 const content = "Only a test";
@@ -39,6 +47,31 @@ report(
 report(
   "The server notices a file that isn't there",
   (await readStart(`${key}.missing`, 4)) === undefined,
+);
+
+// A clip is uploaded in parts. The second part is sent first, because they can arrive in any order.
+const large = `${key}.parts`;
+const parts = ["a".repeat(5 * 1024 * 1024), "The end"];
+const size = parts[0].length + parts[1].length;
+const uploadId = await startParts(large, "text/plain");
+const sendPart = async (number) => {
+  const body = parts[number - 1];
+  return fetch(await partLink(large, uploadId, number, body.length), { method: "PUT", body });
+};
+await sendPart(2);
+report("A file with a missing part is refused", !(await joinParts(large, uploadId, size)));
+await sendPart(1);
+await joinParts(large, uploadId, size);
+const joined = await readStart(large, 4);
+const end = await fetch(await viewLink(large), { headers: { Range: "bytes=-7" } });
+report("Parts become one file", joined?.size === size && (await end.text()) === parts[1]);
+
+const cancelled = await startParts(`${key}.cancelled`, "text/plain");
+await deleteParts(`${key}.cancelled`, cancelled);
+report(
+  "A cancelled upload is gone",
+  !(await joinParts(`${key}.cancelled`, cancelled, 1)) &&
+    (await readStart(`${key}.cancelled`, 4)) === undefined,
 );
 
 const view = await viewLink(key);

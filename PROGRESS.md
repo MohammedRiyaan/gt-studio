@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 13** (not started, waiting for "Start Day 13").
+**Current Day: Day 13** (built and tested here; the test on your phone is still open).
 
 - The plan has 23 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -248,17 +248,17 @@ Done when
 **Goal:** Large clips upload reliably on a weak phone connection.
 
 Tasks
-- [ ] Check length (60 seconds) and size (200 MB) before the upload begins
-- [ ] Upload in small parts and repeat only the part that failed
-- [ ] Add a cancel button, and a warning before closing the page during an upload
-- [ ] Keep the phone's screen on while uploading (phones allow this only on the live https site, so it is confirmed on Day 23)
-- [ ] Show a still picture for each clip, and enforce the limits: exactly 1 clip for a reel, up to 200 photos and 50 clips for a YouTube video
+- [x] Check length (60 seconds) and size (200 MB) before the upload begins
+- [x] Upload in small parts and repeat only the part that failed
+- [x] Add a cancel button, and a warning before closing the page during an upload
+- [x] Keep the phone's screen on while uploading (phones allow this only on the live https site, so it is confirmed on Day 23)
+- [x] Show a still picture for each clip, and enforce the limits: exactly 1 clip for a reel, up to 200 photos and 50 clips for a YouTube video
 
 Done when
 - [ ] A 100 MB clip uploads from your phone, and 20 seconds of airplane mode only repeats a small part
 - [ ] A Full HD 60 fps clip from your Galaxy S24 uploads and plays
-- [ ] A 90-second clip is refused before uploading
-- [ ] A second clip for a reel, and the 51st clip for a YouTube video, are refused with a clear reason
+- [x] A 90-second clip is refused before uploading
+- [x] A second clip for a reel, and the 51st clip for a YouTube video, are refused with a clear reason
 
 ### Day 14: Review screen
 **Goal:** The admin checks the uploads for a YouTube video quickly and removes what shouldn't be used. A reel only needs a look at its one clip.
@@ -363,6 +363,7 @@ Done when
 **Goal:** Every screen feels finished, fast and safe on phones, tablets and laptops.
 
 Tasks
+- [ ] Make the website look premium and attractive: show you two or three design directions first, then apply the one you pick to every screen
 - [ ] Go through every screen at phone, tablet and laptop size and fix what looks or feels wrong
 - [ ] Accessibility: contrast, labels, keyboard, reduced motion
 - [ ] Speed on a slow phone connection
@@ -370,6 +371,7 @@ Tasks
 - [ ] One automatic test for the full path: log in, upload, render, approve, download
 
 Done when
+- [ ] You like the new look on your phone and on a laptop
 - [ ] Lighthouse (mobile) gives at least 90 for performance and accessibility on the login, events and upload pages
 - [ ] You can do everything on a phone and on a tablet without sideways scrolling
 - [ ] The full-path test passes with one command
@@ -446,6 +448,24 @@ Done when
 ---
 
 ## Daily Log
+
+### 25 Dec 2026: Day 13, clip uploads
+- **Still open: your test on the phone.** It covers a clip of about 100 MB with 20 seconds of airplane mode, and an original Full HD 60 fps clip from the S24.
+- Built: a reel's page takes one clip, and a YouTube video's page takes photos and clips together, with one button. Tapping a clip plays it.
+- How a clip is sent: in parts of 5 MB, three at a time, straight to the storage. Only a part that failed is sent again. The server then puts the parts together, checks the file, and only then adds it to the video. After a longer problem, "Try again" sends only what is missing.
+- Refused before uploading, with a reason: clips over 60 seconds, under 3 seconds or over 200 MB, damaged files, and other file types. The 3 seconds are the render laptop's rule from Day 7. The length is read from the file itself, so it also works in browsers that can't open HEVC.
+- Limits: exactly 1 clip for a reel, 50 clips and 200 photos for a YouTube video. The server checks them again at the end, for example when two phones upload to the same reel.
+- "Cancel upload" asks first. What has already arrived stays, and the parts of the unfinished clip are deleted.
+- Closing or reloading the page during an upload gives a warning, and so does "Log out". iPhones don't show the first one: Safari has no such warning.
+- The screen stays on during an upload. Checked on this laptop; phones allow it only on the live https site (Day 23).
+- Tested with stand-ins for B2 and Supabase on this laptop: 105 MB with 20 seconds without internet (nothing sent twice), connections cut in the middle of the parts (4.6 MB of 127 MB sent again), and a failure of more than a minute (it went on at 30%).
+- Tested on the real storage with `npm run check:storage` (now 12 checks): parts become one file, a missing part is noticed, and a cancelled upload is gone. The bucket already allows uploads in parts, so its setup doesn't have to be repeated.
+- Wrong requests past the screen, and requests as the demo account and signed out, were all refused.
+- **Fixed while testing:** (1) If the connection broke in the middle of an answer from our server, a file could count as sent although it wasn't. The last check noticed it, so nothing wrong was saved, but the upload failed. Day 12's photo uploads had the same mistake. (2) The first clip after opening the page got a white picture.
+- Checked at 360 to 1440 px, in development mode and as a finished build: no sideways scrolling, everything to tap is at least 44 px, no browser errors.
+- The folder `components/photos` is now `components/uploads`.
+- Known gap: a wrong clip in a reel can't be replaced yet. Removing comes on Day 14; until then, create another reel.
+- Not tested: Safari (iPhone and iPad), and a browser that can't play HEVC (it should show the clip's name instead of a picture).
 
 ### 25 Dec 2026: Day 12, photo uploads
 - The private test bucket on Backblaze B2 exists, with its rules. The steps are in `docs/storage.md`. `npm run check:storage` inside `frontend/` passes all nine checks on it: for example, a link stops working after its time, and other websites may not upload.
@@ -696,4 +716,6 @@ None yet.
 | 25 Dec 2026 | A new password is typed twice, and saving it opens the website | You asked for it. Each field also has a "Show password" button |
 | 25 Dec 2026 | Photos and clips are added to a video, not to the event | The limits (1 clip for a reel, 200 photos for a YouTube video) and the review belong to a video |
 | 25 Dec 2026 | The website's storage key works for one bucket only. The bucket's rules are set with a second key that is deleted right away | If the website's key ever leaks, the rules and other buckets are safe |
+| 25 Dec 2026 | The website gets a premium look after the main work is done (Day 20) | You asked for it. All screens exist by then, so they can be designed together |
+| 25 Dec 2026 | Photos and clips are chosen with one button and shown in one grid | On a phone you can select everything of an event at once |
 | 23 Dec 2026 | Skills made by others stay out of Git; `skills-lock.json` lists them | Keeps the public repo to our own work |

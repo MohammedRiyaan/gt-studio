@@ -22,12 +22,10 @@ const wifi = Object.values(networkInterfaces())
 const sites = process.argv.slice(2);
 if (sites.length === 0) sites.push(...["localhost", ...wifi].map((name) => `http://${name}:3000`));
 
-// Uploading in parts (Day 13) needs to read the "ETag" of each part.
 const cors = `<CORSConfiguration><CORSRule>
   ${sites.map((site) => `<AllowedOrigin>${new URL(site).origin}</AllowedOrigin>`).join("")}
   <AllowedMethod>PUT</AllowedMethod>
   <AllowedHeader>content-type</AllowedHeader>
-  <ExposeHeader>ETag</ExposeHeader>
   <MaxAgeSeconds>3600</MaxAgeSeconds>
 </CORSRule></CORSConfiguration>`;
 

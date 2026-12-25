@@ -7,15 +7,12 @@ import { AwsV4Signer } from "aws4fetch";
 
 const UPLOAD_SECONDS = 10 * 60;
 const VIEW_SECONDS = 60 * 60;
-const LONGEST_WAIT = 5000; // milliseconds
+const LONGEST_WAIT = 10_000; // milliseconds. Joining the parts of a clip can take a few seconds.
 
 /** Everything below "uploads/" is deleted after 30 days. scripts/setup-storage.mjs sets that rule. */
-export function photoKeys(
-  ids: { eventId: string; videoId: string; photoId: string },
-  ending: string,
-) {
-  const start = `uploads/${ids.eventId}/${ids.videoId}/${ids.photoId}`;
-  return { photo: `${start}.${ending}`, thumbnail: `${start}-small.jpg` };
+export function mediaKeys(video: { id: string; eventId: string }, mediaId: string, ending: string) {
+  const start = `uploads/${video.eventId}/${video.id}/${mediaId}`;
+  return { file: `${start}.${ending}`, thumbnail: `${start}-small.jpg` };
 }
 
 /** Allows sending one file of exactly this type and size to this place. */
@@ -39,10 +36,8 @@ export function viewLink(key: string) {
 
 /** The size and the first bytes of a stored file, or undefined if it isn't there. */
 export async function readStart(key: string, bytes: number) {
-  const answer = await fetch(await sign("GET", key, 60), {
+  const answer = await askStorage(await sign("GET", key, 60), {
     headers: { Range: `bytes=0-${bytes - 1}` },
-    cache: "no-store",
-    signal: AbortSignal.timeout(LONGEST_WAIT),
   });
   if (answer.status === 404) return undefined;
   if (!answer.ok) throw new Error(`The storage answered ${answer.status}: ${await answer.text()}`);
@@ -51,14 +46,84 @@ export async function readStart(key: string, bytes: number) {
   return { size, start: new Uint8Array(await answer.arrayBuffer()) };
 }
 
+// ---------- Large files, sent in parts ----------
+// The storage keeps the parts until joinParts() makes one file of them. Parts that are never joined cost nothing for
+// long: scripts/setup-storage.mjs sets a rule that deletes them after a day.
+
+/** Prepares an upload in parts, and gives back its id. */
+export async function startParts(key: string, type: string) {
+  const link = await sign("POST", key, 60, {
+    headers: { "Content-Type": type },
+    allHeaders: true,
+    query: { uploads: "" },
+  });
+  const answer = await askStorage(link, { method: "POST", headers: { "Content-Type": type } });
+  const uploadId = /<UploadId>(.+?)<\/UploadId>/.exec(await answer.text())?.[1];
+  if (!answer.ok || !uploadId) throw new Error(`Starting an upload failed (${answer.status}).`);
+  return uploadId;
+}
+
+/** Allows sending one part of exactly this size. */
+export function partLink(key: string, uploadId: string, part: number, bytes: number) {
+  return sign("PUT", key, UPLOAD_SECONDS, {
+    headers: { "Content-Length": String(bytes) },
+    allHeaders: true,
+    query: { uploadId, partNumber: String(part) },
+  });
+}
+
+/** Makes one file of the parts. Gives back false if they are gone, or don't add up to this size. */
+export async function joinParts(key: string, uploadId: string, bytes: number) {
+  const list = await askStorage(await sign("GET", key, 60, { query: { uploadId } }));
+  if (list.status === 404) return false;
+  const text = await list.text();
+  if (!list.ok) throw new Error(`The parts can't be listed (${list.status}): ${text}`);
+
+  const read = (part: string, name: string) =>
+    new RegExp(`<${name}>(.+?)</${name}>`).exec(part)?.[1] ?? "";
+  const parts = text.match(/<Part>[\s\S]+?<\/Part>/g) ?? [];
+  const total = parts.reduce((sum, part) => sum + Number(read(part, "Size")), 0);
+  if (total !== bytes) return false;
+
+  const names = ["PartNumber", "ETag"];
+  const wanted = parts.map(
+    (part) =>
+      `<Part>${names.map((name) => `<${name}>${read(part, name)}</${name}>`).join("")}</Part>`,
+  );
+  const joined = await askStorage(await sign("POST", key, 60, { query: { uploadId } }), {
+    method: "POST",
+    body: `<CompleteMultipartUpload>${wanted.join("")}</CompleteMultipartUpload>`,
+  });
+  // The storage can begin with "200 OK" and still report a problem in the text.
+  const answer = await joined.text();
+  if (!joined.ok || answer.includes("<Error>")) {
+    throw new Error(`The parts can't be joined (${joined.status}): ${answer}`);
+  }
+  return true;
+}
+
+/** Throws the parts of a cancelled upload away. */
+export async function deleteParts(key: string, uploadId: string) {
+  const link = await sign("DELETE", key, 60, { query: { uploadId } });
+  const answer = await askStorage(link, { method: "DELETE" });
+  if (!answer.ok && answer.status !== 404) {
+    throw new Error(`The parts can't be deleted (${answer.status}): ${await answer.text()}`);
+  }
+}
+
+const askStorage = (link: string, init?: RequestInit) =>
+  fetch(link, { ...init, cache: "no-store", signal: AbortSignal.timeout(LONGEST_WAIT) });
+
+type SignOptions = Pick<
+  ConstructorParameters<typeof AwsV4Signer>[0],
+  "headers" | "allHeaders" | "datetime"
+> & { query?: Record<string, string> };
+
 async function sign(
-  method: "GET" | "PUT",
+  method: "GET" | "PUT" | "POST" | "DELETE",
   key: string,
   seconds: number,
-  options?: Pick<
-    ConstructorParameters<typeof AwsV4Signer>[0],
-    "headers" | "allHeaders" | "datetime"
-  >,
+  { query = {}, ...options }: SignOptions = {},
 ) {
   const { S3_ENDPOINT, S3_REGION, S3_BUCKET, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY } = process.env;
   if (!S3_ENDPOINT || !S3_REGION || !S3_BUCKET || !S3_ACCESS_KEY_ID || !S3_SECRET_ACCESS_KEY) {
@@ -67,6 +132,7 @@ async function sign(
   // Backblaze shows the endpoint without "https://".
   const endpoint = S3_ENDPOINT.includes("://") ? S3_ENDPOINT : `https://${S3_ENDPOINT}`;
   const url = new URL(`/${S3_BUCKET}/${key}`, endpoint);
+  for (const [name, value] of Object.entries(query)) url.searchParams.set(name, value);
   url.searchParams.set("X-Amz-Expires", String(seconds));
   const signed = await new AwsV4Signer({
     ...options,

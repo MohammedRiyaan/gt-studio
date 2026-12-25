@@ -3,6 +3,9 @@
 Photos, clips and finished videos are in a private bucket on Backblaze B2. The browser sends files straight to it with
 a link that the website's server makes. Such a link works for one file, for a short time.
 
+A clip is sent in parts of 5 MB, each with its own link. When all parts have arrived, the server asks Backblaze to make
+one file of them. Parts of a cancelled upload are deleted right away, and forgotten ones after a day.
+
 | Folder in the bucket | What is in it | How long it stays |
 |---|---|---|
 | `uploads/` | Photos and clips from the phone, with their small pictures | 30 days (Backblaze can take a day longer) |

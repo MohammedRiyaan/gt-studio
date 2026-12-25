@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BackLink } from "@/components/events/back-link";
 import { VideoShape } from "@/components/events/video-shape";
-import { PhotoSection } from "@/components/photos/photo-section";
-import { Card } from "@/components/ui/card";
 import { LoadingArea, Placeholder } from "@/components/ui/placeholder";
+import { MediaSection } from "@/components/uploads/media-section";
 import { requireAccount } from "@/lib/account";
 import { formatDay } from "@/lib/dates";
 import { VIDEO_TYPE_NAMES } from "@/lib/event-rules";
@@ -36,7 +35,7 @@ export default function VideoPage({ params }: Props) {
 async function VideoDetails({ params }: Pick<Props, "params">) {
   const { role } = await requireAccount();
   const { id, videoId } = await params;
-  const { type, title, event, photos } = await getVideo(id, videoId);
+  const { type, title, event, media } = await getVideo(id, videoId);
 
   return (
     <>
@@ -46,17 +45,7 @@ async function VideoDetails({ params }: Pick<Props, "params">) {
         <VideoShape type={type} />
         {VIDEO_TYPE_NAMES[type]}, {formatDay(event.day)}
       </p>
-      {type === "youtube" ? (
-        <PhotoSection videoId={videoId} photos={photos} canAdd={role === "admin"} />
-      ) : (
-        // Clips are built on Day 13.
-        <Card className="mt-6 px-4! sm:px-6!">
-          <h2 className="mb-3 heading">Clip</h2>
-          <p className="text-muted">
-            A reel is made from one clip. Clips can&apos;t be added yet. That comes next.
-          </p>
-        </Card>
-      )}
+      <MediaSection video={{ id: videoId, type }} media={media} canAdd={role === "admin"} />
     </>
   );
 }
