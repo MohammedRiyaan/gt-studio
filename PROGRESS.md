@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 9** (not started, waiting for "Start Day 9").
+**Current Day: Day 10** (not started, waiting for "Start Day 10").
 
 - The plan has 23 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -180,17 +180,17 @@ Done when
 **Needed from you:** A free Supabase account and a project in the Mumbai region. You paste the keys into the local `.env` files yourself, never into the chat.
 
 Tasks
-- [ ] Add the Supabase skills to the project
-- [ ] Write the tables as saved SQL files: accounts (admin or read-only demo), events, media, videos (with their type, title and media), jobs, worker status, health
-- [ ] Switch on Row Level Security for every table and write the access rules
-- [ ] Connect the website to the database
-- [ ] Write tests with an admin, a read-only demo account and a signed-out visitor
+- [x] Add the Supabase skills to the project
+- [x] Write the tables as saved SQL files: accounts (admin or read-only demo), events, media, videos (with their type, title and media), jobs, worker status, health
+- [x] Switch on Row Level Security for every table and write the access rules
+- [x] Connect the website to the database
+- [x] Write tests with an admin, a read-only demo account and a signed-out visitor
 
 Done when
-- [ ] In the Supabase dashboard, every table shows that Row Level Security is on
-- [ ] Supabase's Security Advisor shows no errors
-- [ ] Tests pass: only the admin can add or change anything, the demo account sees only demo data, and a signed-out visitor can only read `health`
-- [ ] `/api/health` on the website says that the database is connected
+- [x] In the Supabase dashboard, every table shows that Row Level Security is on (checked by a test; please look once yourself)
+- [x] Supabase's Security Advisor shows no errors (checked with Supabase's own advisor script; please look once yourself)
+- [x] Tests pass: only the admin can add or change anything, the demo account sees only demo data, and a signed-out visitor can only read `health`
+- [x] `/api/health` on the website says that the database is connected
 
 ### Day 10: Admin login
 **Goal:** One private admin login. Nobody else can get in.
@@ -439,12 +439,25 @@ Done when
 | `systematic-debugging` | Finding the real cause of a bug | When needed | Installed |
 | Playwright | Checking every task in a real browser | Every day | Installed and tested |
 | HyperFrames skills | Video templates and rendering | 3-5 | I add them to the project on Day 3 |
-| Supabase skills | Database, login and access rules | 9-10 | I add them to the project on Day 9 |
+| Supabase skills | Database, login and access rules | 9-10 | Added to the project |
 | FFmpeg | Rendering and clip processing | From Day 3 | Installed (9.1) on this laptop |
 
 ---
 
 ## Daily Log
+
+### 25 Dec 2026: Day 9, database and security rules
+- Built: the new main folder `database/` with the tables, the access rules, the setup script and the tests. The guide is `database/README.md`. The tables now exist in your Supabase project (Mumbai).
+- Commands, inside `database/`: `.venv\Scripts\python migrate.py` sets up or updates the database, and `.venv\Scripts\python -m pytest` runs the access tests (about 1 minute). They need `SUPABASE_DB_URL` in `database/.env`.
+- Eight tables: accounts, events, media, videos, video_media (which media is in which video), jobs, worker_status and health.
+- One clip can be used in a reel and in a YouTube video without a second upload. A video can't use media of another event.
+- Tests: 57, all pass on the real database. The test data is never saved. Nine deliberate mistakes in the rules were each caught on a temporary copy.
+- Also tried from outside, with the website's key: a signed-out visitor can read only `health`.
+- Fixed while testing: Supabase's setting "Automatic RLS" adds a helper function that anybody may call. It is closed now, and the setting still works.
+- Supabase's own advisor script gives no security errors or warnings. It gives five speed warnings, because the admin and the demo account have separate rules. That is on purpose: they are easier to read, and it makes no difference with this little data.
+- Website: `/api/health` says "connected". Without a connection it says "not connected", and only the server's log has the reason.
+- The 91 worker tests still pass. No page of the website was changed.
+- Still open until Day 10: public sign-up is on in Supabase. Somebody who signs up now would see no school data.
 
 ### 25 Dec 2026: Day 8, the whole pipeline in one command
 - Built: `backend/worker/src/pipeline.py` joins all the steps, and `choose.py` picks the media for a YouTube video.
@@ -623,6 +636,7 @@ None yet.
 | 23 Dec 2026 | Music: Fresh Lift by Shane Ivers, for now the only track | You picked it from four tracks. CC BY 4.0 allows keeping it in the public repo, with credit |
 | 23 Dec 2026 | A reel plays the clip's own sound, with the music low under it | You asked for it, so speeches and songs can be heard. A clip with no sound, or almost none, gets the music at full volume |
 | 24 Dec 2026 | Two main folders, `frontend/` and `backend/`, that never import each other's files | You asked for it. It is the common structure, and the office laptop needs only the backend |
+| 25 Dec 2026 | The database gets its own main folder, `database/`, next to `frontend/` and `backend/` | You asked for it. Both sides use the database, so it belongs to neither |
 | 25 Dec 2026 | The preview is 720p at 15 frames a second; final videos stay at 30 | Drawing a small frame takes almost as long as a large one, so only fewer frames make it clearly faster |
 | 25 Dec 2026 | In YouTube videos, scenes fade into each other, and only every sixth one uses the doorway | A doorway at every change would become tiring |
 | 25 Dec 2026 | The photo filter keeps a photo when in doubt | A soft photo can still be removed on the review screen, but a good photo that was removed is easily missed |

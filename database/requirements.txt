@@ -1,0 +1,8 @@
+# Packages for setting up and testing the database. Exact versions, so every laptop gets the same ones.
+# Install: .venv\Scripts\python -m pip install -r requirements.txt
+
+psycopg[binary]==3.3.11
+python-dotenv==1.2.4
+tzdata==2026.6  # psycopg needs it on Windows
+pytest==9.2.0
+ruff==0.17.8

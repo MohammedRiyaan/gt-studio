@@ -162,19 +162,25 @@ school-video-maker/
     assets/               # used in the videos: logo/ fonts/ music/LICENSES.md
     demo/                 # SAFE demo media only (stock/placeholder, no students)
     output/               # finished videos (never in Git)
+  database/               # the Supabase database. Settings: .env.example -> .env. Guide: README.md
+    migrations/           # tables and access rules, one numbered SQL file per step
+    migrate.py            # runs the new migrations
+    tests/                # who can read and change what
   docs/                   # guides
   .github/workflows/      # keep-alive (and other scheduled jobs)
   CLAUDE.md
   PROGRESS.md             # day plan, daily log, bugs, decisions
   PRODUCT.md, DESIGN.md   # who the app is for; colours, type, components, videos
 ```
-The frontend and the backend never import each other's files. They only share data through Supabase and B2.
+The frontend, the backend and the database folder never import each other's files. The frontend and the backend only
+share data through Supabase and B2.
 
 ### Environment variables (names only — values never committed)
 - Frontend (`frontend/.env.local` and Vercel): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
   `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`
 - Backend (`backend/.env` on the laptop): `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_DB_URL`,
   `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`
+- Database (`database/.env`, only on the laptop that changes the tables): `SUPABASE_DB_URL`
 - The `S3_` names hold the Backblaze B2 values. They are neutral so that a move to R2 only changes the values.
 - GitHub Secrets (keep-alive): `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`
 - Supabase is retiring its old key names in early 2027. The "publishable key" replaces the anon key, and the
