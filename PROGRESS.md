@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 18** (not started, waiting for "Start Day 18"). Two checks of Day 17 are still open: your test on the phone, and WhatsApp.
+**Current Day: Day 18** (not started, waiting for "Start Day 18"). One check of Day 17 is still open: a YouTube video on the phone.
 
 - The plan has 23 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -319,7 +319,7 @@ Tasks
 
 Done when
 - [ ] After approval, you download a reel and a YouTube video on your phone, and both play
-- [ ] The reel plays in WhatsApp
+- [x] The reel plays in WhatsApp
 - [x] A signed-out visitor can't open or download the video, even with its page address
 - [x] A copied download link stops working after it expires
 
@@ -450,7 +450,8 @@ Done when
 ## Daily Log
 
 ### 26 Dec 2026: Day 17, approve and download
-- **Still open: your test on the phone** with the real services: approve and download a reel and a YouTube video, play both, and play the reel in WhatsApp. So far the real storage has only previews, so each video first needs "Make final video".
+- **You tested it on your phone** with the real storage and database, and confirmed that it works, also in WhatsApp. I checked: the final video of a reel (15 s, 17.6 MB) was done 72 seconds after the worker took it, and it is approved.
+- **Still open: the same with a YouTube video.** The database has no finished one yet, only the one from Day 16 that failed because it had too little media. The 200 demo photos in `media/demo-200/` are enough for one.
 - Built: a finished video plays at the top of its page. Below it is what was used, and what was not, with small pictures and the reasons.
 - Built: "Approve video" asks first whether you watched it to the end. Only a final video can be approved, not a preview; the database refuses anything else. Every new render has to be approved again.
 - Built: under a preview, "Make final video" starts the full quality with the same music, in one tap.
@@ -462,7 +463,7 @@ Done when
 - On the real services: the database has the new migration, and its 65 tests pass. `npm run check:storage` has a new check for the download's name, and all 13 are fine. There, a download link still worked 14 minutes after it was made, and was refused after 16 (tested with links dated back).
 - Signed out, the page, the video's state, the download, the list and the file in the storage were all refused, although the exact addresses of a real video were used. The demo account can watch videos of demo events, but can't approve or download.
 - **Fixed while testing:** (1) If the storage failed while the page was still loading, no message appeared. (2) After getting a new link, the video stood still instead of going on. (3) On tablets, the text beside a reel was squeezed and stuck out of its card.
-- The format fits WhatsApp: H.264 (High), AAC sound, 30 frames a second, and about 4 MB for a reel of 16 seconds.
+- The format fits WhatsApp: H.264 (High), AAC sound, 30 frames a second, and 4 to 18 MB for a reel of 15 seconds.
 - Checked at 360 to 1440 px, in development mode and as a finished build: no sideways scrolling, everything to tap is at least 44 px, no browser errors.
 - For Day 18: every render keeps its video in the storage, also previews and videos that were replaced. The plan has no task yet that deletes them.
 - Not tested: Safari (iPhone and iPad), and downloading a large YouTube video over a slow phone network.
