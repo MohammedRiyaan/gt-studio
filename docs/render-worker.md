@@ -1,0 +1,66 @@
+# The render worker
+
+The website can't make videos itself. "Start render" only adds a line to a queue in the database. The render worker is
+a program on a laptop that looks into this queue every 10 seconds and makes the videos, one after another:
+
+1. It takes the render that has waited longest and marks it as "rendering".
+2. It downloads the photos and clips of that video. Files that were removed on the website are left out.
+3. It filters them, makes the video and uploads it to the folder `videos/` of the storage.
+4. It saves "done" or "failed" (with the reason), and what was kept and removed.
+5. It deletes everything it downloaded, also after an error.
+
+The code is in `backend/worker/src/`: `worker.py` (these steps), `services.py` (the database and the storage) and
+`pipeline.py` (filtering and making the video).
+
+## First-time setup
+
+This laptop needs Python, Node.js and FFmpeg.
+
+### 1. Packages
+
+Inside `backend/worker/` (`py -m venv .venv` first, if there is no folder `.venv`):
+
+```powershell
+.venv\Scripts\python -m pip install -r requirements.txt
+```
+
+Inside `backend/video/`:
+
+```powershell
+npm ci
+```
+
+### 2. The settings in `backend/.env`
+
+Copy `backend/.env.example` to `backend/.env` if it isn't there yet, and fill in:
+
+| Name | Where to find it |
+|---|---|
+| `SUPABASE_URL` | The same value as `NEXT_PUBLIC_SUPABASE_URL` in `frontend/.env.local` |
+| `SUPABASE_SECRET_KEY` | Supabase: **Project Settings > API Keys > Secret keys**. It starts with `sb_secret_` |
+| `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET` | The same values as in `frontend/.env.local` |
+| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | A new key from Backblaze, see below |
+
+`SUPABASE_DB_URL` can stay empty for now.
+
+**The Backblaze key:** open **Application Keys > Add a New Application Key**. Name it `worker-test`, allow access **only to
+the bucket**, and choose **Read and Write**. `S3_ACCESS_KEY_ID` is the **keyID**, and `S3_SECRET_ACCESS_KEY` is the
+**applicationKey**. With a key of its own, the laptop can be shut out without changing the website.
+
+The secret key skips all access rules of the database. It belongs only in this file: never in the website, a chat, an
+email or a file that Git saves.
+
+## Start and stop
+
+Inside `backend/worker/`:
+
+```powershell
+.venv\Scripts\python src\worker.py
+```
+
+It says "Ready" when it can reach the storage and waits for renders. Stop it with **Ctrl+C**. A video that isn't
+finished then goes back into the queue, and is made again from the beginning at the next start.
+
+- Only one worker can run on a laptop. A second one says so and stops.
+- Without internet it waits, and goes on by itself when the connection is back.
+- While it works, everything is in `backend/output/worker/`. After a power cut, the next start deletes what is left there.

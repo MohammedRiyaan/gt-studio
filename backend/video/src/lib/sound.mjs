@@ -11,7 +11,7 @@ const SHORT_BREAK = 2.5; //   between clips closer together than this (seconds),
 const REPEAT_BLEND = 0.08; // when the music repeats, the end and the new beginning overlap this long (seconds)
 
 /**
- * Writes one sound file with the length of the whole video.
+ * Writes one sound file with the length of the whole video. "music" is null for a video without music.
  *
  * "clips" lists the clips in the video, in order:
  *   file, from   the clip, and where in it to begin
@@ -23,11 +23,10 @@ const REPEAT_BLEND = 0.08; // when the music repeats, the end and the new beginn
 export function makeSoundtrack(music, clips, total, output) {
   const folder = dirname(output);
 
+  // Without music, silence takes its place, so the rest works in the same way.
+  const track = music ? longEnoughMusic(music, total, folder) : ["-f", "lavfi", "-t", String(total), "-i", "anullsrc=r=48000:cl=stereo"];
   // Tracks and clips differ a lot in loudness, so each is measured first, then turned up or down as a whole.
-  const track = longEnoughMusic(music, total, folder);
-  const musicSound = measure(track);
-  if (!musicSound) throw new Error(`This part of the music is silent: ${music.file}`);
-  const musicGain = Math.min(LOUDNESS - musicSound.loudness, -1.5 - musicSound.peak);
+  const musicGain = music ? findMusicGain(track, music.file) : 0;
   const musicFilters = [
     "aformat=sample_rates=48000:channel_layouts=stereo",
     `volume=${musicGain.toFixed(2)}dB`,
@@ -71,6 +70,13 @@ export function makeSoundtrack(music, clips, total, output) {
   const inputs = heard.flatMap(({ name }) => ["-i", name]);
   run("ffmpeg", ["-y", "-v", "error", ...track, ...inputs, "-filter_complex", filter, "-map", "[out]", output], folder);
   return heard.length;
+}
+
+/** By how many dB the music is turned up or down. */
+function findMusicGain(track, file) {
+  const sound = measure(track);
+  if (!sound) throw new Error(`This part of the music is silent: ${file}`);
+  return Math.min(LOUDNESS - sound.loudness, -1.5 - sound.peak);
 }
 
 /** FFmpeg's volume formula for the music: down once a clip is in view, and back up while the next scene arrives. */

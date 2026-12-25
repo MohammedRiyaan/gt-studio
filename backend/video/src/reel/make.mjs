@@ -21,6 +21,6 @@ export function makeReel(manifest, work, scale) {
   writeFileSync(join(work, "index.html"), buildReel(manifest, clip, scale));
   return {
     total,
-    summary: `Clip ${clip.duration.toFixed(1)} s. ${heard ? "Music and the clip's own sound." : "Music only (the clip has no sound, or almost none)."}`,
+    summary: `Clip ${clip.duration.toFixed(1)} s. Music: ${manifest.music ? "yes" : "no"}. The clip's own sound: ${heard ? "yes" : "no, it has none or almost none"}.`,
   };
 }

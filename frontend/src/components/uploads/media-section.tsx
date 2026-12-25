@@ -163,6 +163,8 @@ function ChooseFiles({ video, media }: { video: { id: string; type: VideoType };
         className="hidden"
       />
       <Button
+        // Once something is there, "Start render" is the main button of the page.
+        variant={media.length > 0 ? "secondary" : "primary"}
         icon={<ImagePlus aria-hidden="true" />}
         busyLabel={isChecking ? "Checking" : undefined}
         onClick={() => input.current?.click()}

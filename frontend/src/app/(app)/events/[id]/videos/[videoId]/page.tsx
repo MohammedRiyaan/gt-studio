@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BackLink } from "@/components/events/back-link";
+import { RenderCard } from "@/components/events/render-card";
 import { VideoShape } from "@/components/events/video-shape";
 import { LoadingArea, Placeholder } from "@/components/ui/placeholder";
 import { MediaSection } from "@/components/uploads/media-section";
@@ -35,7 +36,8 @@ export default function VideoPage({ params }: Props) {
 async function VideoDetails({ params }: Pick<Props, "params">) {
   const { role } = await requireAccount();
   const { id, videoId } = await params;
-  const { type, title, event, media } = await getVideo(id, videoId);
+  const canEdit = role === "admin";
+  const { type, title, event, media, render } = await getVideo(id, videoId);
 
   return (
     <>
@@ -45,7 +47,13 @@ async function VideoDetails({ params }: Pick<Props, "params">) {
         <VideoShape type={type} />
         {VIDEO_TYPE_NAMES[type]}, {formatDay(event.day)}
       </p>
-      <MediaSection video={{ id: videoId, type }} media={media} canEdit={role === "admin"} />
+      <RenderCard
+        render={render}
+        startPage={`/events/${id}/videos/${videoId}/render`}
+        hasMedia={media.some(({ isRemoved }) => !isRemoved)}
+        canEdit={canEdit}
+      />
+      <MediaSection video={{ id: videoId, type }} media={media} canEdit={canEdit} />
     </>
   );
 }

@@ -32,13 +32,17 @@ BACKEND = Path(__file__).resolve().parents[2]
 OUTPUT = BACKEND / "output"
 MAKE_VIDEO = BACKEND / "video" / "src" / "make-video.mjs"
 
+# The website offers the same short names (frontend/src/lib/render-rules.ts).
 # The times are explained in assets/music/LICENSES.md
 MUSIC = {
-    "file": str(BACKEND / "assets" / "music" / "fresh-lift.mp3"),
-    "start": 11.8,
-    "repeatFrom": 15.36,
-    "repeatTo": 215.04,
-    "credit": "Fresh Lift by Shane Ivers",
+    "fresh-lift": {
+        "file": str(BACKEND / "assets" / "music" / "fresh-lift.mp3"),
+        "start": 11.8,
+        "repeatFrom": 15.36,
+        "repeatTo": 215.04,
+        "credit": "Fresh Lift by Shane Ivers",
+    },
+    "none": None,
 }
 
 LIMITS = {"blur": BLUR_LIMIT, "shake": SHAKE_LIMIT, "duplicate": DUPLICATE_LIMIT}
@@ -48,12 +52,22 @@ class VideoProblem(Exception):
     """The video can't be made. The message is for the admin."""
 
 
-def make_video(video_type: str, files: list[Path], title: str, day: str, output: Path, preview: bool = False) -> None:
+def make_video(
+    video_type: str,
+    files: list[Path],
+    title: str,
+    day: str,
+    output: Path,
+    preview: bool = False,
+    music: str = "fresh-lift",
+) -> None:
     """Makes one video ("reel" or "youtube") and a report beside it. "files" are shown in the given order."""
     check_programs()
     if video_type == "reel" and (len(files) != 1 or not is_clip(files[0])):
         raise VideoProblem("A reel is made from exactly 1 clip (MP4 or MOV).")
-    manifest = {"type": video_type, "title": title, "date": day, "music": MUSIC}
+    if music not in MUSIC:
+        raise VideoProblem(f'The render laptop doesn\'t have the music "{music}".')
+    manifest = {"type": video_type, "title": title, "date": day, "music": MUSIC[music]}
 
     with working_folder(output.parent / "work") as work:
         # Find a mistake in the title or the date now, not after ten minutes of filtering
@@ -257,6 +271,7 @@ def main() -> None:
     parser.add_argument("source", type=Path, help="one clip, or a folder with photos and clips")
     parser.add_argument("--title", required=True, help='the title in the video, for example "Sports Day"')
     parser.add_argument("--date", default=date.today().isoformat(), help="the event's date, like 2026-12-20 (or today)")
+    parser.add_argument("--music", choices=MUSIC, default="fresh-lift", help="the track, or none")
     parser.add_argument("--preview", action="store_true", help="make a rough video that is ready much sooner")
     options = parser.parse_args()
     # Show every line at once. File names can have letters that a Windows window can't show: print "?" for those.
@@ -277,7 +292,7 @@ def main() -> None:
 
     output = OUTPUT / f"{name}-{video_type}{'-preview' if options.preview else ''}.mp4"
     try:
-        make_video(video_type, files, options.title, options.date, output, options.preview)
+        make_video(video_type, files, options.title, options.date, output, options.preview, options.music)
     except VideoProblem as problem:
         sys.exit(f"\nNo video was made. {problem}")
     except KeyboardInterrupt:

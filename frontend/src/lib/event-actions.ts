@@ -12,6 +12,7 @@ import {
   type VideoType,
 } from "./event-rules";
 import { MAX_PHOTOS, TOO_MANY_PHOTOS } from "./photo-rules";
+import { checkMusic, checkQuality } from "./render-rules";
 import type { Result } from "./result";
 import { createClient } from "./supabase/server";
 
@@ -23,6 +24,7 @@ const NO_ANSWER =
   "The database didn't answer in time. Check in Events whether it worked, then try again.";
 const EVENT_IS_GONE = "This event no longer exists. Go back to Events to see the current list.";
 const TRY_AGAIN = "The database didn't answer. Try again in a moment.";
+const VIDEO_IS_GONE = "This video no longer exists. Go back to Events to see the current list.";
 const FILES_ARE_GONE = "These files are no longer in this video. Reload the page to see what is.";
 
 /** "id" is the new event. */
@@ -122,6 +124,37 @@ export async function setRemoved(
     return changeError ? explain(changeError) : {};
   });
   return result.problem === NO_ANSWER ? { problem: TRY_AGAIN } : result;
+}
+
+/** Puts a video into the queue of the render laptop. */
+export async function startRender(videoId: string, form: FormData): Promise<Result> {
+  if (typeof videoId !== "string" || !isId(videoId)) return { problem: VIDEO_IS_GONE };
+  const quality = text(form, "quality");
+  const music = text(form, "music");
+  const problem = checkQuality(quality) ?? checkMusic(music);
+  if (problem) return { problem };
+  return asAdmin(async (supabase) => {
+    const { data: video, error } = await supabase
+      .from("videos")
+      .select("type, video_media(is_removed)")
+      .eq("id", videoId)
+      .maybeSingle();
+    if (error) return explain(error);
+    if (!video) return { problem: VIDEO_IS_GONE };
+    if (video.video_media.every(({ is_removed }) => is_removed)) {
+      const what = video.type === "reel" ? "a clip" : "photos or clips";
+      return { problem: `This video is still empty. Go back and add ${what} first.` };
+    }
+
+    const { error: jobError } = await supabase
+      .from("jobs")
+      .insert({ video_id: videoId, quality, music });
+    // 23505: the database allows only one unfinished render for each video
+    if (jobError?.code === "23505") {
+      return { problem: "This video is already waiting or being rendered. Let that finish first." };
+    }
+    return jobError ? explain(jobError) : {};
+  });
 }
 
 type VideoFile = { media_id: string; is_removed: boolean; media: { kind: "photo" | "clip" } };

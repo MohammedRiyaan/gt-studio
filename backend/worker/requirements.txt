@@ -12,6 +12,11 @@ ImageHash==5.0.3
 # Finding the scenes in a clip
 scenedetect-headless==0.7.4
 
+# The database (Supabase), the storage (Backblaze B2) and the settings in backend/.env
+requests==2.34.2
+boto3==1.45.8
+python-dotenv==1.2.4
+
 # Needed by the packages above
 numpy==2.4.6
 scipy==1.17.1
@@ -19,3 +24,11 @@ PyWavelets==1.9.0
 click==8.5.1
 platformdirs==4.16.0
 tqdm==4.70.2
+botocore==1.45.8
+s3transfer==0.19.5
+jmespath==1.1.0
+python-dateutil==4.0.0
+urllib3==2.8.1
+certifi==2026.11.20
+charset-normalizer==3.5.3
+idna==3.22

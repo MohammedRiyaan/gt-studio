@@ -41,7 +41,7 @@ export function makeYoutube(manifest, work, scale) {
   const count = (type) => manifest.media.filter((item) => item.type === type).length;
   return {
     total: plan.total,
-    summary: `${count("photo")} photos and ${count("clip")} clips in ${plan.scenes.length} scenes. ${heard} clips are heard over the music.`,
+    summary: `${count("photo")} photos and ${count("clip")} clips in ${plan.scenes.length} scenes. Music: ${manifest.music ? "yes" : "no"}. ${heard} clips are heard.`,
   };
 }
 

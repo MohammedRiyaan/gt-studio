@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 15** (not started, waiting for "Start Day 15").
+**Current Day: Day 15** (built; waiting for the two values in `backend/.env` and your test on the phone).
 
 - The plan has 23 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -278,18 +278,18 @@ Done when
 **Goal:** Pressing "Start render" on the website makes the laptop produce the video.
 
 Tasks
-- [ ] "Start render" with a choice of preview or final, and music (the video type sets the shape and length)
-- [ ] The worker takes one job at a time from the queue
-- [ ] The worker downloads the media, runs the Day 8 pipeline and uploads the video
-- [ ] Save the summary of kept and removed media with the job
-- [ ] Delete the worker's local copies after the job
+- [x] "Start render" with a choice of preview or final, and music (the video type sets the shape and length)
+- [x] The worker takes one job at a time from the queue
+- [x] The worker downloads the media, runs the Day 8 pipeline and uploads the video
+- [x] Save the summary of kept and removed media with the job
+- [x] Delete the worker's local copies after the job
 
 Done when
 - [ ] You press "Start render" on your phone, and the worker starts within about 30 seconds
 - [ ] The finished video is in storage and the job says "done"
-- [ ] Three reels started together render one by one and give three separate videos
-- [ ] A YouTube video of 2-5 minutes also finishes
-- [ ] No event media is left on the laptop afterwards
+- [x] Three reels started together render one by one and give three separate videos
+- [x] A YouTube video of 2-5 minutes also finishes
+- [x] No event media is left on the laptop afterwards
 
 ### Day 16: Live status and failures
 **Goal:** You always know what the render laptop is doing, and one failure never blocks the next job.
@@ -328,7 +328,7 @@ Done when
 
 Tasks
 - [ ] Confirm that raw uploads are deleted automatically after 30 days, and update the website when they are gone
-- [ ] Delete an event's files when the event is deleted
+- [ ] Delete an event's files when the event is deleted (all versions of a file, or Backblaze only hides it)
 - [ ] Storage meter for the admin, with a warning near 8 GB
 - [ ] `backup.py`: save the database to the local `backups/` folder, and test restoring from it
 - [ ] Keep-alive workflow file for GitHub (switched on at Day 23)
@@ -448,6 +448,29 @@ Done when
 ---
 
 ## Daily Log
+
+### 25 Dec 2026: Day 15, render jobs
+- **Still open: your test with the real storage and database.** The render laptop needs its own keys in `backend/.env`; the steps are in `docs/render-worker.md`. Until then, two "Done when" items stay open: starting a render on your phone, and the finished video in the real storage.
+- Built: "Start render" on each video's page leads to a form with the quality (preview or final) and the music. The page then shows the newest render: waiting, rendering, done or failed. It changes after reloading the page; live status comes on Day 16.
+- Built: the render worker (`backend/worker/src/worker.py`). It looks into the queue every 10 seconds and makes one video after another. Start it inside `backend/worker/` with `.venv\Scripts\python src\worker.py`, and stop it with Ctrl+C.
+- Music: there is only one track, so the choice is Fresh Lift or no music. Without music, only the clips' own sound is heard, for example for a speech. A video with photos only is then silent.
+- The same video can't wait or render twice, even after a double tap. An empty video, and one whose files are still uploading, are refused with a reason.
+- With each render, the database keeps what was kept and removed, with the names from the phone and the reasons. Day 17 shows it.
+- Tested with real renders, started on the website, but with stand-ins for Supabase and B2 on this laptop:
+
+| Video | From taking the job to "done" |
+|---|---|
+| Three reel previews from a 10 s clip, started together | about 35 s each, one after another |
+| YouTube video from the demo folder (2:01), full quality | 4 min 30 s |
+
+- Also tried: no internet at the start, during the upload and while saving (it waits and goes on), Ctrl+C in the middle of a render (the video goes back into the queue and is finished after the next start), a second worker (it stops with a message), and an event that is deleted during its render (its video is deleted too). After each of them, no photos, clips or videos were left on the laptop.
+- On the real services: the database has the new column and rule, and its 60 tests pass. The worker's storage code sent, read and deleted a 12 MB test file in the real bucket. It has not yet used the real database, because that needs the secret key.
+- Requests past the screen, signed out and as the demo account, were refused, and so were made-up values.
+- **Found while testing:** Backblaze only hides a file when it is deleted in the usual way, and it still takes up space. The worker now really deletes it. Day 18 needs the same for deleted events.
+- Checked at 360 to 1440 px, in development mode and as a finished build: no sideways scrolling, everything to tap is at least 44 px, no browser errors.
+- Added three Python packages inside `backend/worker/`: `requests`, `boto3` (storage) and `python-dotenv` (settings).
+- Known gap: after a power cut or a closed window, a render stays on "rendering" and can't be started again. Day 16 has the task for it. Ctrl+C is fine.
+- Not tested: Safari (iPhone and iPad).
 
 ### 25 Dec 2026: Day 14, review screen
 - **You tested it on your phone** with the real storage and database, and confirmed that it works. The website's log shows three photos removed, one restored, then three removed and restored together, and no errors. The 200 numbered demo photos for it are in `media/demo-200/` on this laptop. Git ignores that folder.
@@ -736,4 +759,6 @@ None yet.
 | 25 Dec 2026 | Photos and clips are chosen with one button and shown in one grid | On a phone you can select everything of an event at once |
 | 25 Dec 2026 | Reviewing is part of the video's page, not a page of its own | The photos are already there, so it saves a step on the phone |
 | 25 Dec 2026 | Removing doesn't ask first, and removed files stay under "Removed" | It can be undone, and a question for each of 200 photos would be slow |
+| 25 Dec 2026 | "No music" is a choice besides Fresh Lift | The plan asks for a music choice and there is one track. For a speech, no music can be better. More tracks can be added later |
+| 25 Dec 2026 | The render laptop has its own storage key | It can be shut out without changing the website, and the other way round |
 | 23 Dec 2026 | Skills made by others stay out of Git; `skills-lock.json` lists them | Keeps the public repo to our own work |

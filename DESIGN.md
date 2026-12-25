@@ -172,6 +172,9 @@ nowhere else. In the videos it is the main shape (see Videos).
   with the number, "Select all" and "Remove" or "Restore". Removing doesn't ask first, because it can be undone.
 - **Large view:** one photo or clip on a navy screen, never cut. Swipe, arrow keys or the two round buttons go on. The
   small picture is there at once, and the full photo follows. A removed one turns pale, says "Removed" and can be restored.
+- **Render card:** above the photos and clips, so it is found without scrolling past 200 pictures. It shows the newest
+  render as a status label with its quality and time. "Start render" opens a form page, and is hidden while a render waits
+  or runs. The page's main button is "Start render" once there are files, and "Choose photos and clips" before that.
 - **Loading placeholder:** the shape of what is coming. It fades gently and never slides.
 - **Empty state:** says what will be here and how to begin.
 - **Error state:** says what happened, then offers the way forward.

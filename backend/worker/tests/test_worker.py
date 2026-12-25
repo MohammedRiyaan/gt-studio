@@ -1,0 +1,251 @@
+"""Tests for the render worker. The database, the storage and the video maker are replaced by simple stand-ins."""
+
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+
+import pipeline
+import worker
+from services import NoConnection, ServiceProblem
+
+DEMO = pipeline.BACKEND / "demo"
+REEL = {"id": "v1", "type": "reel", "title": "Sports Day", "event_id": "e1", "events": {"event_date": "2026-12-20"}}
+YOUTUBE = REEL | {"id": "v2", "type": "youtube"}
+
+
+class FakeJobs:
+    def __init__(self):
+        self.rows, self.media = [], []
+
+    def add(self, video, media, quality="final", music="fresh-lift"):
+        """ "media" lists (name on the phone, file in the storage)."""
+        types = {".mp4": "video/mp4", ".jpg": "image/jpeg", ".heic": "image/heic"}
+        self.media = [
+            {
+                "id": f"m{number}",
+                "kind": "clip" if key.endswith(".mp4") else "photo",
+                "file_name": name,
+                "file_type": types[Path(key).suffix],
+                "storage_key": key,
+            }
+            for number, (name, key) in enumerate(media)
+        ]
+        job = {"id": f"j{len(self.rows)}", "status": "queued", "quality": quality, "music": music, "videos": video}
+        self.rows.append(job)
+        return job
+
+    def find_next(self):
+        return next((job for job in self.rows if job["status"] == "queued"), None)
+
+    def take(self, job_id):
+        return self.update(job_id, {"status": "rendering"})
+
+    def update(self, job_id, changes):
+        found = [job for job in self.rows if job["id"] == job_id]
+        for job in found:
+            job.update(changes)
+        return bool(found)
+
+    def list_media(self, video_id):
+        return self.media
+
+
+class FakeStorage:
+    """Files come from the demo folder. Uploads are kept in a list."""
+
+    def __init__(self):
+        self.uploads = {}
+
+    def download(self, key, file):
+        if not (DEMO / key).exists():
+            return False
+        shutil.copy(DEMO / key, file)
+        return True
+
+    def upload(self, file, key):
+        self.uploads[key] = file.read_bytes()
+
+    def delete(self, key):
+        del self.uploads[key]
+
+
+@pytest.fixture
+def jobs():
+    return FakeJobs()
+
+
+@pytest.fixture
+def storage():
+    return FakeStorage()
+
+
+@pytest.fixture
+def folder(tmp_path):
+    return tmp_path / "job"
+
+
+@pytest.fixture(autouse=True)
+def quick(monkeypatch):
+    """No long waits, and an empty file instead of a rendered video. Gives the manifest of every "render"."""
+    manifests = []
+
+    def run(manifest, *words):
+        if "--check" not in words:
+            manifests.append(json.loads(Path(manifest).read_text(encoding="utf-8")) | {"words": words[1:]})
+            Path(words[0]).write_bytes(b"video")
+
+    monkeypatch.setattr(pipeline, "run_make_video", run)
+    monkeypatch.setattr(worker.time, "sleep", lambda seconds: None)
+    return manifests
+
+
+@pytest.fixture
+def no_filters(monkeypatch):
+    """Skips the whole pipeline, for tests that are only about the worker."""
+
+    def make(video_type, files, title, day, output, preview, music):
+        output.write_bytes(b"video")
+        results = [{"file": file.name, "result": "kept", "code": "good", "reason": "Sharp"} for file in files]
+        report = {"kept": len(files), "removed": 0, "photos": [], "clips": results}
+        output.with_suffix(".json").write_text(json.dumps(report), encoding="utf-8")
+
+    monkeypatch.setattr(worker, "make_video", make)
+
+
+def test_a_reel_is_made_and_uploaded(jobs, storage, folder, quick):
+    job = jobs.add(REEL, [("VID 1.mp4", "demo-clip-upright.mp4")], quality="preview", music="none")
+    assert worker.work_on_next(jobs, storage, folder)
+    assert (job["status"], job["result_key"]) == ("done", "videos/e1/v1/j0.mp4")
+    assert storage.uploads == {"videos/e1/v1/j0.mp4": b"video"}
+    assert (quick[0]["type"], quick[0]["music"], quick[0]["words"]) == ("reel", None, ("--preview",))
+    assert not folder.exists()
+    assert job["summary"]["files"] == [
+        {
+            "id": "m0",
+            "name": "VID 1.mp4",
+            "kind": "clip",
+            "result": "kept",
+            "code": "good",
+            "reason": job["summary"]["files"][0]["reason"],
+        }
+    ]
+
+
+def test_photos_are_shown_in_the_order_of_their_names(jobs, storage, folder):
+    names = [("IMG_20.jpg", "demo-art.jpg"), ("IMG_3.jpg", "demo-kites.jpg"), ("IMG_3.jpg", "demo-iphone.heic")]
+    jobs.add(YOUTUBE, names)
+    files = worker_download(jobs, storage, folder)
+    assert [one["storage_key"] for one in files.values()] == ["demo-kites.jpg", "demo-iphone.heic", "demo-art.jpg"]
+    assert [file.name for file in files] == ["001.jpg", "002.heic", "003.jpg"]
+
+
+def worker_download(jobs, storage, folder):
+    folder.mkdir()
+    return worker.download(jobs.media, storage, folder / "media")
+
+
+def test_the_summary_uses_the_names_from_the_phone(jobs, storage, folder):
+    names = [("Kites é.jpg", "demo-kites.jpg"), ("b.jpg", "demo-problem-duplicate.jpg"), ("c.jpg", "demo-kites.jpg")]
+    job = jobs.add(YOUTUBE, names)
+    worker.work_on_next(jobs, storage, folder)
+    reasons = [item["reason"] for item in job["summary"]["files"] if item["code"] == "duplicate"]
+    assert reasons
+    assert not any("00" in reason for reason in reasons)
+    assert job["summary"]["kept"] + job["summary"]["removed"] == 3
+
+
+def test_a_blurry_reel_fails_with_a_reason_and_a_summary(jobs, storage, folder):
+    job = jobs.add(YOUTUBE, [("dark.jpg", "demo-problem-blurry.jpg")])
+    worker.work_on_next(jobs, storage, folder)
+    assert job["status"] == "failed"
+    assert "dark.jpg" in job["error"]
+    assert job["summary"]["removed"] == 1
+    assert not storage.uploads and not folder.exists()
+
+
+@pytest.mark.parametrize(
+    ("media", "music", "message"),
+    [
+        ([], "none", "no photos or clips"),
+        ([("a.mp4", "demo-clip-upright.mp4")], "unknown", "doesn't have the music"),
+        ([("old.mp4", "deleted.mp4")], "none", "1 of 1 files are no longer in the storage: old.mp4"),
+    ],
+)
+def test_a_job_that_cannot_work_fails_with_a_reason(jobs, storage, folder, media, music, message):
+    job = jobs.add(REEL, media, music=music)
+    assert worker.work_on_next(jobs, storage, folder)
+    assert job["status"] == "failed" and message in job["error"]
+    assert job["summary"] is None and not folder.exists()
+
+
+def test_an_unexpected_error_does_not_stop_the_worker(jobs, storage, folder, no_filters, monkeypatch):
+    first = jobs.add(REEL, [("a.mp4", "demo-clip-upright.mp4")])
+    second = jobs.add(REEL, [("a.mp4", "demo-clip-upright.mp4")])
+    real, calls = worker.make_video, []
+
+    def break_once(*words):
+        calls.append(words)
+        if len(calls) == 1:
+            raise MemoryError
+        real(*words)
+
+    monkeypatch.setattr(worker, "make_video", break_once)
+    while worker.work_on_next(jobs, storage, folder):
+        pass
+    assert (first["status"], second["status"]) == ("failed", "done")
+    assert "unexpected" in first["error"]
+
+
+def test_a_refused_upload_fails_the_job(jobs, storage, folder, no_filters, monkeypatch):
+    def refuse(file, key):
+        raise ServiceProblem("The storage refused the render laptop: cap exceeded")
+
+    monkeypatch.setattr(storage, "upload", refuse)
+    job = jobs.add(REEL, [("a.mp4", "demo-clip-upright.mp4")])
+    worker.work_on_next(jobs, storage, folder)
+    assert job["status"] == "failed" and "cap exceeded" in job["error"]
+    assert job["summary"]["kept"] == 1
+
+
+def test_the_worker_waits_for_the_internet(capsys):
+    answers = [NoConnection("Offline."), NoConnection("Offline."), "done"]
+
+    def ask():
+        answer = answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    assert worker.patiently(ask) == "done"
+    assert capsys.readouterr().out.count("Offline.") == 1
+
+
+def test_a_stopped_video_goes_back_into_the_queue(jobs, storage, folder, monkeypatch):
+    def stop(*words):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(worker, "make_video", stop)
+    job = jobs.add(REEL, [("a.mp4", "demo-clip-upright.mp4")])
+    with pytest.raises(KeyboardInterrupt):
+        worker.work_on_next(jobs, storage, folder)
+    assert job["status"] == "queued" and not folder.exists()
+
+
+def test_the_video_of_a_deleted_event_is_not_kept(jobs, storage, folder, monkeypatch):
+    monkeypatch.setattr(worker, "make_video", lambda *words: (words[4].write_bytes(b"video"), jobs.rows.clear()))
+    jobs.add(REEL, [("a.mp4", "demo-clip-upright.mp4")])
+    worker.work_on_next(jobs, storage, folder)
+    assert storage.uploads == {}
+
+
+def test_nothing_to_do(jobs, storage, folder):
+    assert not worker.work_on_next(jobs, storage, folder)
+    assert not folder.exists()
+
+
+def test_missing_settings_are_named(monkeypatch):
+    monkeypatch.setattr(worker, "dotenv_values", lambda file: {"SUPABASE_URL": "https://example.com"})
+    with pytest.raises(ServiceProblem, match="SUPABASE_SECRET_KEY, S3_ENDPOINT"):
+        worker.read_settings()

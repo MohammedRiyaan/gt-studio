@@ -17,6 +17,7 @@ They run in the order of their numbers, and each one runs only once.
 | `0005_grants.sql` | Lock 1: which visitor may use which table |
 | `0006_row_level_security.sql` | Lock 2: which rows they may see and change |
 | `0007_close_automatic_rls_function.sql` | Closes a helper function that Supabase adds by itself |
+| `0008_render_choices.sql` | The music of a render, and only one unfinished render for each video |
 
 ## How the tables belong together
 
@@ -91,7 +92,7 @@ Supabase and do steps 1 and 2 again. Events and videos stay.
 
 ## Changing the database
 
-1. Add a file with the next number, for example `0008_music.sql`. Never edit a file that already ran.
+1. Add a file with the next number, for example `0009_new_table.sql`. Never edit a file that already ran.
 2. For a new table: switch on Row Level Security, then add its grants and rules in the same file.
    Without them, nobody can reach the table.
 3. Add the table to `tests/test_access.py`, then run both commands above.

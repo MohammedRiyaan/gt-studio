@@ -1,0 +1,22 @@
+// What the admin can choose when starting a render. The form uses these rules to show an error right away,
+// and the server uses them again, because a request can also be sent without our form.
+
+export type Quality = "preview" | "final";
+export const QUALITY_NAMES: Record<Quality, string> = { preview: "Preview", final: "Final video" };
+
+/** The short names are saved with the render. backend/worker/src/pipeline.py has the file for each of them. */
+export const MUSIC_NAMES = {
+  "fresh-lift": "Fresh Lift by Shane Ivers",
+  none: "No music, only the clips' own sound",
+};
+
+/** The database uses the same words. */
+export type RenderStatus = "queued" | "rendering" | "done" | "failed";
+
+export function checkQuality(quality: string) {
+  if (!Object.hasOwn(QUALITY_NAMES, quality)) return "Choose Preview or Final video.";
+}
+
+export function checkMusic(music: string) {
+  if (!Object.hasOwn(MUSIC_NAMES, music)) return "Choose the music from the list.";
+}

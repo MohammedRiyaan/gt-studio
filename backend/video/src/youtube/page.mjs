@@ -23,7 +23,7 @@ export function buildPage(manifest, { scenes, endingStart, endingLength, total }
     endingStart,
     endingLength,
     endingLayer: scenes.length + 2,
-    credit: manifest.music.credit ? `Music: ${escape(manifest.music.credit)}` : "",
+    credit: manifest.music?.credit ? `Music: ${escape(manifest.music.credit)}` : "",
   });
 }
 

@@ -44,7 +44,7 @@ export function buildReel(manifest, clip, scale) {
     pictureStart: 1360 + (clip.layout === "fit" ? -clip.top + 40 : -600),
 
     ...label(manifest, clip, endingStart),
-    credit: manifest.music.credit ? `Music: ${escape(manifest.music.credit)}` : "",
+    credit: manifest.music?.credit ? `Music: ${escape(manifest.music.credit)}` : "",
   });
 }
 

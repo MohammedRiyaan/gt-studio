@@ -9,7 +9,7 @@ one file of them. Parts of a cancelled upload are deleted right away, and forgot
 | Folder in the bucket | What is in it | How long it stays |
 |---|---|---|
 | `uploads/` | Photos and clips from the phone, with their small pictures | 30 days (Backblaze can take a day longer) |
-| `videos/` | Finished videos (from Day 15) | Until somebody deletes them |
+| `videos/` | Finished videos from the render laptop | Until somebody deletes them |
 
 ## What is free
 
@@ -61,5 +61,7 @@ the Wi-Fi, uploading from the phone stops working until this step is repeated. `
    ```
 
 4. Restart the website, because it reads `.env.local` only when it starts.
+
+The render laptop gets a key of its own: see [render-worker.md](render-worker.md).
 
 Never paste a key into a chat, an email or a file that Git saves.

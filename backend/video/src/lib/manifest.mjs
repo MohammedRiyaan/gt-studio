@@ -9,7 +9,7 @@
 //       { "type": "clip", "file": "b.mp4", "start": 4, "length": 6 }
 //     ],                                 "start" and "length" (seconds) are optional, for YouTube videos only:
 //                                        they pick one piece of a clip
-//     "music": {
+//     "music": {                         leave it out for a video without music
 //       "file": "track.mp3",
 //       "start": 0,                      optional: skip this many seconds of the track
 //       "repeatFrom": 15.36,             optional: a video longer than the track jumps from "repeatTo" back to
@@ -87,7 +87,7 @@ export function readManifest(manifestPath) {
       if (item.type === "photo" || manifest.type === "reel") return { type: item.type, file };
       return { type: "clip", file, start: seconds(item.start, `"start" of number ${i + 1}`) ?? 0, length: seconds(item.length, `"length" of number ${i + 1}`) };
     }),
-    music: { file: findFile(music.file, "The music"), start: musicStart, repeatFrom, repeatTo, credit },
+    music: manifest.music ? { file: findFile(music.file, "The music"), start: musicStart, repeatFrom, repeatTo, credit } : null,
   };
 }
 

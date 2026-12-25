@@ -9,7 +9,7 @@ import uuid
 
 import psycopg
 import pytest
-from psycopg.errors import CheckViolation, ForeignKeyViolation, InsufficientPrivilege
+from psycopg.errors import CheckViolation, ForeignKeyViolation, InsufficientPrivilege, UniqueViolation
 
 from make_admin import make_admin
 from migrate import DatabaseProblem, connect
@@ -59,7 +59,7 @@ class World:
             "values (%(media)s, %(event)s, 'clip', 'a.mp4', 'video/mp4', 1, 'test/' || %(media)s)",
             "videos": "(id, event_id, type, title) values (%(video)s, %(event)s, 'reel', 'Test')",
             "video_media": "(video_id, media_id, event_id) values (%(video)s, %(media)s, %(event)s)",
-            "jobs": "(id, video_id, quality) values (%(job)s, %(video)s, 'final')",
+            "jobs": "(id, video_id, quality, music) values (%(job)s, %(video)s, 'final', 'none')",
         }
         return f"insert into public.{table} {columns[table]}"
 
@@ -328,6 +328,14 @@ def test_a_video_cannot_use_media_of_another_event(world):
 def test_an_event_needs_a_sensible_name(world, name):
     with pytest.raises(CheckViolation):
         world.db.execute("insert into public.events (name, event_date) values (%s, '2026-12-20')", (name,))
+
+
+def test_a_video_is_rendered_only_once_at_a_time(world):
+    again = world.private_event | {"job": uuid.uuid4()}
+    with world.db.transaction(force_rollback=True), pytest.raises(UniqueViolation):
+        world.db.execute(world.insert("jobs"), again)
+    world.db.execute("update public.jobs set status = 'done' where id = %s", (world.private_event["job"],))
+    world.db.execute(world.insert("jobs"), again)
 
 
 def test_deleting_an_event_deletes_what_belongs_to_it(world):

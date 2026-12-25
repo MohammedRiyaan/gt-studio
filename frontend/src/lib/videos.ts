@@ -1,6 +1,7 @@
 import "server-only";
 import { notFound } from "next/navigation";
 import { isId, type VideoType } from "./event-rules";
+import type { Quality, RenderStatus } from "./render-rules";
 import { viewLink } from "./storage";
 import { createClient } from "./supabase/server";
 
@@ -25,6 +26,9 @@ export type Media = {
   isRemoved: boolean;
 };
 
+/** One press of "Start render". "startedAt" is when that was. */
+export type Render = { status: RenderStatus; quality: Quality; startedAt: string };
+
 type Row = {
   id: string;
   kind: "photo" | "clip";
@@ -37,19 +41,21 @@ type Row = {
   created_at: string;
 };
 
-/** One video with its photos and clips, the newest first, also the removed ones. Shows the "not found" page if there is no such video. */
+/** One video with its newest render and its photos and clips, the newest first, also the removed ones. Shows the "not found" page if there is no such video. */
 export async function getVideo(eventId: string, videoId: string) {
   if (!isId(eventId) || !isId(videoId)) notFound();
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("videos")
     .select(
-      `type, title, events(name, event_date),
+      `type, title, events(name, event_date), jobs(status, quality, created_at),
        video_media(is_removed, media(id, kind, file_name, file_type, size_bytes, duration_seconds, storage_key,
          thumbnail_key, created_at))`,
     )
     .eq("id", videoId)
     .eq("event_id", eventId)
+    .order("created_at", { referencedTable: "jobs", ascending: false })
+    .limit(1, { referencedTable: "jobs" })
     .maybeSingle();
   if (error) throw new Error(`The video can't be read: ${error.message}`);
   if (!data) notFound();
@@ -73,7 +79,14 @@ export async function getVideo(eventId: string, videoId: string) {
       seconds: row.kind === "clip" ? Number(row.duration_seconds) : undefined,
       isRemoved: row.isRemoved,
     }));
+  const [job] = data.jobs;
+  const render: Render | undefined = job && {
+    status: job.status,
+    quality: job.quality,
+    startedAt: job.created_at,
+  };
   return {
+    render,
     type: data.type as VideoType,
     title: data.title as string,
     event: { name: event.name, day: event.event_date },
