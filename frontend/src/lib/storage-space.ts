@@ -1,41 +1,51 @@
 import "server-only";
 import { cache } from "react";
+import { formatSize, GB } from "./file-size";
 import { measureStorage } from "./storage";
-import { createClient } from "./supabase/server";
-import { findUsed } from "./used-uploads";
 
 // How full the storage is, for the admin. Backblaze stores 10 GB for free (docs/storage.md).
 
-const GB = 1_000_000_000; // bytes
 const FREE = 10 * GB;
 const WARN_FROM = 8 * GB;
 
 /**
- * Undefined if the storage doesn't answer. Then only the meter is missing, not the whole page.
+ * Undefined if the storage doesn't answer. Then only the sizes are missing, not the whole page.
  * ("cache" means: ask only once, even if several parts of a page call it.)
  */
-export const getStorageSpace = cache(async () => {
+export const readStorage = cache(async () => {
   try {
-    const { bytes, uploads } = await measureStorage();
-    const used = await findUsed(await createClient(), uploads);
-    return {
-      used: formatSize(bytes),
-      free: formatSize(FREE),
-      percent: Math.min(100, (bytes / FREE) * 100),
-      isNearlyFull: bytes >= WARN_FROM,
-      /** What the admin can delete early */
-      canBeDeleted: {
-        videos: used.map(({ id, title }) => ({ id, title })),
-        size: formatSize(used.reduce((sum, one) => sum + one.bytes, 0)),
-      },
-    };
+    return await measureStorage();
   } catch (error) {
     console.error("The storage can't be measured:", error);
   }
 });
 
-/** "366 MB" or "1.2 GB" */
-const formatSize = (bytes: number) =>
-  bytes < GB
-    ? `${Math.ceil(bytes / 1_000_000)} MB`
-    : `${(bytes / GB).toFixed(1).replace(".0", "")} GB`;
+/** All files together, ready to show */
+export async function getStorageSpace() {
+  const storage = await readStorage();
+  if (!storage) return;
+  return {
+    used: formatSize(storage.bytes),
+    free: formatSize(FREE),
+    percent: Math.min(100, (storage.bytes / FREE) * 100),
+    isNearlyFull: storage.bytes >= WARN_FROM,
+  };
+}
+
+/** What one event or one video takes up, ready to show: { size: "367 MB", share: "3.7%" } */
+export async function getSpaceOf({ eventId, videoId }: { eventId: string; videoId?: string }) {
+  const storage = await readStorage();
+  if (!storage) return;
+  const video = videoId ? storage.videos.get(videoId) : undefined;
+  const bytes = videoId
+    ? (video?.uploads ?? 0) + (video?.finished ?? 0)
+    : (storage.events.get(eventId) ?? 0);
+  return { size: formatSize(bytes), share: formatShare(bytes), free: formatSize(FREE) };
+}
+
+/** How much that is of the free storage */
+function formatShare(bytes: number) {
+  const percent = (bytes / FREE) * 100;
+  if (percent > 0 && percent < 0.1) return "under 0.1%";
+  return `${percent.toFixed(1).replace(".0", "")}%`;
+}

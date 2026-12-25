@@ -33,8 +33,9 @@ Checked on 25 December 2026 on [backblaze.com/cloud-storage/pricing](https://www
 - **Downloads:** each month up to 3 times the average amount that was stored.
 - **Requests:** uploading, reading, listing and deleting are free.
 
-The Events page shows the admin how much is used, and gives a warning from 8 GB on. A button
-there deletes the photos and clips of approved videos before the 30 days are over. It is hidden if there are none. The numbers for both are in
+The Events page shows the admin how much is used, and gives a warning from 8 GB on. "Free up
+space" there opens a page that shows the photos and clips of approved videos, and deletes the ones you choose before the
+30 days are over. Each event's page shows what its videos take up. The numbers for both are in
 `frontend/src/lib/storage-space.ts`.
 
 ## First-time setup

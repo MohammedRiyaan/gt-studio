@@ -133,21 +133,29 @@ export async function deleteParts(key: string, uploadId: string) {
 // The storage keeps older versions of a file, and a normal delete only hides it. Both still take up space, so these
 // functions work with versions.
 
-/** How many bytes are stored in total, and in the uploads of each video. Asks once for every 1000 files. */
+/** The bytes of one video: its uploads (also small pictures and previews), and its finished versions */
+export type VideoBytes = { uploads: number; finished: number };
+
+/** How many bytes are stored in total, for each event and for each video. Asks once for every 1000 files. */
 export async function measureStorage() {
   let bytes = 0;
-  const uploads = new Map<string, number>(); // the video's id, and its bytes
+  const events = new Map<string, number>(); // the event's id, and its bytes
+  const videos = new Map<string, VideoBytes>(); // the same for the videos
   let next: Record<string, string> | undefined = {};
   while (next) {
     const page = await listVersions("", next);
     for (const { key, size } of page.versions) {
       bytes += size;
-      const videoId = /^uploads\/[^/]+\/([^/]+)\//.exec(key)?.[1]; // see mediaKeys()
-      if (videoId) uploads.set(videoId, (uploads.get(videoId) ?? 0) + size);
+      const [folder, eventId, videoId, file] = key.split("/"); // see mediaKeys()
+      if (!file) continue;
+      const video = videos.get(videoId) ?? { uploads: 0, finished: 0 };
+      video[folder === "uploads" ? "uploads" : "finished"] += size;
+      videos.set(videoId, video);
+      events.set(eventId, (events.get(eventId) ?? 0) + size);
     }
     next = page.next;
   }
-  return { bytes, uploads };
+  return { bytes, events, videos };
 }
 
 /** Deletes all files of an event for good: photos, clips and finished videos. Doing this twice is harmless. */

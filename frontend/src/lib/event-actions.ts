@@ -28,6 +28,8 @@ const NO_ANSWER =
 const EVENT_IS_GONE = "This event no longer exists. Go back to Events to see the current list.";
 const SOME_FILES_ARE_LEFT =
   "Not all files could be deleted from the storage. Try again in a moment to delete the rest.";
+const NOTHING_TO_DELETE =
+  "Nothing was deleted. These files are already gone, or their video has changed. Reload the page.";
 const TRY_AGAIN = "The database didn't answer. Try again in a moment.";
 const VIDEO_IS_GONE = "This video no longer exists. Go back to Events to see the current list.";
 const FILES_ARE_GONE = "These files are no longer in this video. Reload the page to see what is.";
@@ -89,8 +91,8 @@ export async function deleteUsedUploads(videoIds: string[]): Promise<Result> {
   if (!Array.isArray(videoIds)) return { problem: VIDEO_IS_GONE };
   return asAdmin(async (supabase) => {
     try {
-      await deleteUsed(supabase, videoIds);
-      return {};
+      const deleted = await deleteUsed(supabase, videoIds);
+      return deleted === 0 ? { problem: NOTHING_TO_DELETE } : {};
     } catch (error) {
       console.error("Used uploads can't be deleted:", error);
       return { problem: SOME_FILES_ARE_LEFT };

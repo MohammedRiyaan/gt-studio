@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, ImageOff, RotateCw, VideoOff } from "lucide-react";
+import { ChevronRight, RotateCw } from "lucide-react";
 import { type SyntheticEvent, useState } from "react";
 import type { ReportFile } from "@/app/api/videos/[videoId]/renders/[renderId]/report/route";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import { Notice } from "@/components/ui/notice";
 import { LoadingArea, Placeholder } from "@/components/ui/placeholder";
 import type { Counts } from "@/lib/renders";
 import type { Media } from "@/lib/videos";
+import { FilePicture } from "./file-picture";
 
 type Answer = { files?: ReportFile[]; problem?: string };
 
@@ -123,7 +124,7 @@ function FileList({
     <ul className="space-y-3 pt-1 pb-4">
       {sorted.map(({ id, name, kind, reason }) => (
         <li key={id} className="flex items-center gap-3">
-          <SmallPicture src={pictures.get(id)} kind={kind} />
+          <FilePicture src={pictures.get(id)} kind={kind} />
           <div className="min-w-0 flex-1">
             <p className="truncate font-medium">{name}</p>
             <p className="text-sm wrap-anywhere text-muted">{reason}</p>
@@ -131,27 +132,5 @@ function FileList({
         </li>
       ))}
     </ul>
-  );
-}
-
-function SmallPicture({ src, kind }: { src?: string; kind: Media["kind"] }) {
-  const [failedSrc, setFailedSrc] = useState<string>();
-  const Icon = kind === "clip" ? VideoOff : ImageOff;
-  return (
-    <div className="flex size-14 shrink-0 items-center justify-center overflow-clip rounded-lg bg-line text-muted">
-      {src && failedSrc !== src ? (
-        // eslint-disable-next-line @next/next/no-img-element -- already small, and its link is private
-        <img
-          src={src}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          onError={() => setFailedSrc(src)}
-          className="size-full object-cover"
-        />
-      ) : (
-        <Icon aria-hidden="true" className="size-5" />
-      )}
-    </div>
   );
 }
