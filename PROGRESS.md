@@ -471,7 +471,8 @@ Done when
 - **Found while testing:** Supabase's library could connect before it had read the login. The page then never got any news, without an error. It now reads the login first.
 - Checked at 360 to 1440 px, in development mode and as a finished build: no sideways scrolling, everything to tap is at least 44 px, no browser errors. The live part adds 63 KB, only while a render waits or runs.
 - Run the worker on one laptop at a time: at its start it takes over every unfinished render.
-- Not tested: Safari (iPhone and iPad), a real power cut, and the 2-hour limit in real time (tested with 3 seconds).
+- You also tested it on iOS, and confirmed that it works.
+- Not tested: a real power cut, and the 2-hour limit in real time (tested with 3 seconds).
 
 ### 25 Dec 2026: Day 15, render jobs
 - **You tested it on your phone** with the real storage and database. The worker started 5 seconds after you pressed "Start render", and the preview of a reel (17 s, 4 MB) was done 84 seconds later. I checked: the job says "done", the video is in the storage, and no media is left on the laptop.
