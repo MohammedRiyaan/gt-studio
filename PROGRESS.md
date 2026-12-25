@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 15** (built; waiting for the two values in `backend/.env` and your test on the phone).
+**Current Day: Day 16** (not started, waiting for "Start Day 16").
 
 - The plan has 23 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -285,8 +285,8 @@ Tasks
 - [x] Delete the worker's local copies after the job
 
 Done when
-- [ ] You press "Start render" on your phone, and the worker starts within about 30 seconds
-- [ ] The finished video is in storage and the job says "done"
+- [x] You press "Start render" on your phone, and the worker starts within about 30 seconds
+- [x] The finished video is in storage and the job says "done"
 - [x] Three reels started together render one by one and give three separate videos
 - [x] A YouTube video of 2-5 minutes also finishes
 - [x] No event media is left on the laptop afterwards
@@ -450,7 +450,8 @@ Done when
 ## Daily Log
 
 ### 25 Dec 2026: Day 15, render jobs
-- **Still open: your test with the real storage and database.** The render laptop needs its own keys in `backend/.env`; the steps are in `docs/render-worker.md`. Until then, two "Done when" items stay open: starting a render on your phone, and the finished video in the real storage.
+- **You tested it on your phone** with the real storage and database. The worker started 5 seconds after you pressed "Start render", and the preview of a reel (17 s, 4 MB) was done 84 seconds later. I checked: the job says "done", the video is in the storage, and no media is left on the laptop.
+- The render laptop has its own keys in `backend/.env`; the steps are in `docs/render-worker.md`.
 - Built: "Start render" on each video's page leads to a form with the quality (preview or final) and the music. The page then shows the newest render: waiting, rendering, done or failed. It changes after reloading the page; live status comes on Day 16.
 - Built: the render worker (`backend/worker/src/worker.py`). It looks into the queue every 10 seconds and makes one video after another. Start it inside `backend/worker/` with `.venv\Scripts\python src\worker.py`, and stop it with Ctrl+C.
 - Music: there is only one track, so the choice is Fresh Lift or no music. Without music, only the clips' own sound is heard, for example for a speech. A video with photos only is then silent.
@@ -464,13 +465,13 @@ Done when
 | YouTube video from the demo folder (2:01), full quality | 4 min 30 s |
 
 - Also tried: no internet at the start, during the upload and while saving (it waits and goes on), Ctrl+C in the middle of a render (the video goes back into the queue and is finished after the next start), a second worker (it stops with a message), and an event that is deleted during its render (its video is deleted too). After each of them, no photos, clips or videos were left on the laptop.
-- On the real services: the database has the new column and rule, and its 60 tests pass. The worker's storage code sent, read and deleted a 12 MB test file in the real bucket. It has not yet used the real database, because that needs the secret key.
+- On the real services: the database has the new column and rule, and its 60 tests pass. The worker's storage code sent, read and deleted a 12 MB test file in the real bucket.
 - Requests past the screen, signed out and as the demo account, were refused, and so were made-up values.
 - **Found while testing:** Backblaze only hides a file when it is deleted in the usual way, and it still takes up space. The worker now really deletes it. Day 18 needs the same for deleted events.
 - Checked at 360 to 1440 px, in development mode and as a finished build: no sideways scrolling, everything to tap is at least 44 px, no browser errors.
 - Added three Python packages inside `backend/worker/`: `requests`, `boto3` (storage) and `python-dotenv` (settings).
 - Known gap: after a power cut or a closed window, a render stays on "rendering" and can't be started again. Day 16 has the task for it. Ctrl+C is fine.
-- Not tested: Safari (iPhone and iPad).
+- Not tested: Safari (iPhone and iPad), and a YouTube video or several renders in a row with the real storage and database.
 
 ### 25 Dec 2026: Day 14, review screen
 - **You tested it on your phone** with the real storage and database, and confirmed that it works. The website's log shows three photos removed, one restored, then three removed and restored together, and no errors. The 200 numbered demo photos for it are in `media/demo-200/` on this laptop. Git ignores that folder.
