@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 14** (built, waiting for your test on the phone).
+**Current Day: Day 15** (not started, waiting for "Start Day 15").
 
 - The plan has 23 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -270,8 +270,8 @@ Tasks
 - [x] Filter by photos and clips
 
 Done when
-- [ ] 200 demo photos scroll smoothly on your phone
-- [ ] You remove three, restore one, and the counts are right
+- [x] 200 demo photos scroll smoothly on your phone
+- [x] You remove three, restore one, and the counts are right
 - [x] A signed-out visitor can't open the review screen
 
 ### Day 15: Render jobs
@@ -450,7 +450,7 @@ Done when
 ## Daily Log
 
 ### 25 Dec 2026: Day 14, review screen
-- **Still open: your test on the phone** (200 photos scroll smoothly; remove three, restore one). 200 numbered demo photos for it are in `media/demo-200/` on this laptop. Git ignores that folder.
+- **You tested it on your phone** with the real storage and database, and confirmed that it works. The website's log shows three photos removed, one restored, then three removed and restored together, and no errors. The 200 numbered demo photos for it are in `media/demo-200/` on this laptop. Git ignores that folder.
 - Built: reviewing happens on the video's own page, where the photos and clips already are. Buttons with counts show all, photos, clips or removed ones.
 - Tapping a picture opens it on the whole screen. Swipe, arrow keys or the two round buttons go to the next one. Clips play there too. The small picture shows at once; the full photo loads only when you stop at it, which saves mobile data.
 - Remove and restore one in the large view, or several with "Select" and "Select all". Nothing is deleted: removed files stay in the storage until the 30 days are over, and wait under "Removed".
@@ -463,7 +463,7 @@ Done when
 - Checked at 360 to 1440 px: no sideways scrolling, everything to tap is at least 44 px, no browser errors.
 - Good to know: the numbers on the events pages count everything that was uploaded, also removed files, because those are still stored.
 - Known gap: only Safari can show a HEIC photo in full. Other browsers show the small picture, with a note.
-- Not tested: Safari (iPhone and iPad), and removing with the real database.
+- Not tested: Safari (iPhone and iPad).
 
 ### 25 Dec 2026: Day 13, clip uploads
 - **You tested it on your phone** with the real storage and database, and confirmed that both checks work: the large clip with airplane mode, and playing a clip from the S24. The website's log shows one clip upload in that test (18 requests for parts, so at most 90 MB) and no errors.
