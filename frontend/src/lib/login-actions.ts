@@ -3,13 +3,11 @@
 import { type AuthError, isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { headers } from "next/headers";
 import { MIN_PASSWORD_LENGTH } from "./password-rule";
+import type { Result } from "./result";
 import { connectForResetEmail } from "./supabase/connect";
 import { createClient } from "./supabase/server";
 
 // What the login forms do on the server. Anybody on the internet can call these, so each one checks its input itself.
-
-/** Empty when it worked. Otherwise a message that says what happened and what to do. */
-export type Result = { problem?: string };
 
 const NO_ANSWER = "The login service isn't answering right now. Wait a minute, then try again.";
 const NO_ACCESS = "This login has no access to School Video Maker. Use the school's admin login.";

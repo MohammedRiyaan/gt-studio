@@ -13,7 +13,7 @@ type FieldTextProps = {
 const controlClass =
   "mt-2 block h-12 w-full rounded-control border border-field bg-white px-4 text-base text-navy transition-colors hover:border-navy focus-visible:outline-navy aria-invalid:border-danger aria-invalid:bg-danger-soft/40 aria-invalid:focus-visible:outline-danger disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted";
 
-/** The label above and the hint or error below. Shared by TextField and SelectField. */
+/** The label above and the hint or error below. Shared by all fields with one box. */
 function Field({
   id,
   label,
@@ -27,19 +27,25 @@ function Field({
         {label}
       </label>
       {children}
-      {error ? (
-        <p id={`${id}-note`} className="mt-2 flex gap-2 text-sm font-medium text-danger">
-          <CircleAlert aria-hidden="true" className="mt-px size-4.5 shrink-0" />
-          {error}
-        </p>
-      ) : (
-        hint && (
-          <p id={`${id}-note`} className="mt-2 text-sm text-muted">
-            {hint}
-          </p>
-        )
-      )}
+      <FieldNote id={id} hint={hint} error={error} />
     </div>
+  );
+}
+
+function FieldNote({ id, hint, error }: Partial<FieldTextProps> & { id: string }) {
+  if (error) {
+    return (
+      <p id={`${id}-note`} className="mt-2 flex gap-2 text-sm font-medium text-danger">
+        <CircleAlert aria-hidden="true" className="mt-px size-4.5 shrink-0" />
+        {error}
+      </p>
+    );
+  }
+  if (!hint) return null;
+  return (
+    <p id={`${id}-note`} className="mt-2 text-sm text-muted">
+      {hint}
+    </p>
   );
 }
 
@@ -126,5 +132,47 @@ export function SelectField({
         />
       </div>
     </Field>
+  );
+}
+
+/** Two or three choices that are all visible at once. The whole box of a choice can be tapped. */
+export function ChoiceField({
+  label,
+  hint,
+  error,
+  options,
+  ...props
+}: FieldTextProps & {
+  options: { value: string; label: string; description: string; picture?: ReactNode }[];
+} & Omit<ComponentProps<"input">, "id" | "className" | "type" | "value" | "defaultValue">) {
+  const id = useId();
+  return (
+    <fieldset aria-describedby={error || hint ? `${id}-note` : undefined}>
+      <legend className="font-medium">{label}</legend>
+      <div className="mt-2 grid gap-3 lg:grid-cols-2">
+        {options.map((option) => (
+          <label
+            key={option.value}
+            className={`flex cursor-pointer gap-3 rounded-control border bg-white p-4 transition-colors hover:border-navy has-checked:border-navy has-checked:bg-info-soft has-checked:ring-1 has-checked:ring-navy has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-navy ${error ? "border-danger" : "border-field"}`}
+          >
+            <input
+              {...props}
+              type="radio"
+              value={option.value}
+              aria-describedby={`${id}-${option.value}`}
+              className="mt-0.5 size-5 shrink-0 outline-none"
+            />
+            <span className="min-w-0 flex-1">
+              <span className="block font-medium">{option.label}</span>
+              <span id={`${id}-${option.value}`} className="mt-1 block text-sm text-muted">
+                {option.description}
+              </span>
+            </span>
+            {option.picture}
+          </label>
+        ))}
+      </div>
+      <FieldNote id={id} hint={hint} error={error} />
+    </fieldset>
   );
 }

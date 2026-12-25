@@ -1,4 +1,5 @@
 import { LoaderCircle } from "lucide-react";
+import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
 const styles = {
@@ -12,6 +13,9 @@ const styles = {
   // Deleting things
   danger: "bg-danger text-white hover:bg-danger-strong active:bg-danger-strong",
 };
+
+const buttonClass =
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-control px-5 py-2 font-semibold transition-colors disabled:cursor-not-allowed disabled:border-transparent disabled:bg-line disabled:text-muted disabled:no-underline aria-disabled:cursor-progress [&_svg]:size-5 [&_svg]:shrink-0";
 
 type ButtonProps = ComponentProps<"button"> & {
   variant?: keyof typeof styles;
@@ -39,7 +43,7 @@ export function Button({
       // aria-disabled (not disabled) keeps the keyboard's place on the button while it works.
       aria-disabled={isBusy || undefined}
       onClick={(event) => (isBusy ? event.preventDefault() : onClick?.(event))}
-      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-control px-5 py-2 font-semibold transition-colors disabled:cursor-not-allowed disabled:border-transparent disabled:bg-line disabled:text-muted disabled:no-underline aria-disabled:cursor-progress [&_svg]:size-5 [&_svg]:shrink-0 ${styles[variant]} ${className}`}
+      className={`${buttonClass} ${styles[variant]} ${className}`}
     >
       {isBusy ? (
         <LoaderCircle
@@ -51,5 +55,21 @@ export function Button({
       )}
       {busyLabel ?? children}
     </button>
+  );
+}
+
+/** Looks like a button, but opens another page. */
+export function ButtonLink({
+  variant = "primary",
+  icon,
+  className = "",
+  children,
+  ...props
+}: ComponentProps<typeof Link> & Pick<ButtonProps, "variant" | "icon">) {
+  return (
+    <Link {...props} className={`${buttonClass} ${styles[variant]} ${className}`}>
+      {icon}
+      {children}
+    </Link>
   );
 }

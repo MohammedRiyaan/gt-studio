@@ -3,7 +3,7 @@
 import { CalendarDays, LoaderCircle, LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useMessage } from "@/components/ui/messages";
 import { logOut } from "@/lib/login-actions";
 
@@ -15,8 +15,6 @@ const itemClass =
 const otherItemClass = "text-on-navy hover:text-white active:text-white";
 
 export function MainMenu() {
-  const pathname = usePathname();
-
   return (
     <nav
       aria-label="Main menu"
@@ -24,26 +22,41 @@ export function MainMenu() {
     >
       {/* The last item, "Log out", sits at the bottom of the side column. */}
       <ul className="flex md:h-full md:flex-col md:gap-1 md:[&>li:last-child]:mt-auto">
-        {pages.map(({ href, label, icon: Icon }) => {
-          const isCurrent = pathname.startsWith(href);
-          return (
-            <li key={href} className="flex-1 md:flex-none">
-              <Link
-                href={href}
-                aria-current={isCurrent ? "page" : undefined}
-                className={`${itemClass} ${isCurrent ? "text-white md:bg-navy-soft" : otherItemClass}`}
-              >
-                <Icon aria-hidden="true" className={`size-6 ${isCurrent ? "text-gold" : ""}`} />
-                {label}
-              </Link>
-            </li>
-          );
-        })}
+        {pages.map((page) => (
+          <li key={page.href} className="flex-1 md:flex-none">
+            {/* The menu is prepared before anybody opens a page. At that moment the address of a page about
+                one event isn't known yet, so the link is shown unmarked until it is. */}
+            <Suspense fallback={<MenuLink page={page} />}>
+              <MarkedMenuLink page={page} />
+            </Suspense>
+          </li>
+        ))}
         <li className="flex-1 md:flex-none">
           <LogOutButton />
         </li>
       </ul>
     </nav>
+  );
+}
+
+type Page = (typeof pages)[number];
+
+/** A link that is marked while its page, or a page below it, is open. */
+function MarkedMenuLink({ page }: { page: Page }) {
+  return <MenuLink page={page} isCurrent={usePathname().startsWith(page.href)} />;
+}
+
+function MenuLink({ page, isCurrent = false }: { page: Page; isCurrent?: boolean }) {
+  const { href, label, icon: Icon } = page;
+  return (
+    <Link
+      href={href}
+      aria-current={isCurrent ? "page" : undefined}
+      className={`${itemClass} ${isCurrent ? "text-white md:bg-navy-soft" : otherItemClass}`}
+    >
+      <Icon aria-hidden="true" className={`size-6 ${isCurrent ? "text-gold" : ""}`} />
+      {label}
+    </Link>
   );
 }
 

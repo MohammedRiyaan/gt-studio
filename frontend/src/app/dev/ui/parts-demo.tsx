@@ -14,7 +14,7 @@ import { type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
-import { PasswordField, SelectField, TextField } from "@/components/ui/field";
+import { ChoiceField, PasswordField, SelectField, TextField } from "@/components/ui/field";
 import { useMessage } from "@/components/ui/messages";
 import { Notice } from "@/components/ui/notice";
 import { EmptyState, ErrorState } from "@/components/ui/page-states";
@@ -32,6 +32,11 @@ const colors = [
   ["Success", "bg-success"],
   ["Warning", "bg-warning"],
   ["Danger", "bg-danger"],
+];
+
+const videoTypes = [
+  { value: "reel", label: "Reel", description: "Tall, from 1 clip." },
+  { value: "youtube", label: "YouTube video", description: "Wide, from many photos and clips." },
 ];
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -122,6 +127,23 @@ export function PartsDemo() {
             <option value="reel">Reel</option>
             <option value="youtube">YouTube video</option>
           </SelectField>
+        </div>
+      </Section>
+
+      <Section title="Choices">
+        <div className="max-w-xl space-y-6">
+          <ChoiceField
+            label="Video type"
+            name="demo-type"
+            options={videoTypes}
+            hint="Tap anywhere in a box."
+          />
+          <ChoiceField
+            label="Video type"
+            name="demo-type-error"
+            options={videoTypes}
+            error="Choose Reel or YouTube video."
+          />
         </div>
       </Section>
 

@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 11** (not started, waiting for "Start Day 11").
+**Current Day: Day 12** (not started, waiting for "Start Day 12").
 
 - The plan has 23 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -214,16 +214,16 @@ Done when
 **Goal:** The admin creates events and starts new videos in them.
 
 Tasks
-- [ ] Events list with name, date, status and counts
-- [ ] Create, edit and delete an event (delete asks first)
-- [ ] Event page with places for Upload, Review and Videos
-- [ ] "Create video": choose Reel or YouTube video, and give it a title
-- [ ] Loading, empty and error states, with all dates in Indian time
+- [x] Events list with name, date, status and counts
+- [x] Create, edit and delete an event (delete asks first)
+- [x] Event page with places for Upload, Review and Videos
+- [x] "Create video": choose Reel or YouTube video, and give it a title
+- [x] Loading, empty and error states, with all dates in Indian time
 
 Done when
-- [ ] You create an event on your phone, and its date shows like "22 Dec 2026"
-- [ ] You create one reel and one YouTube video, and each shows its type and title
-- [ ] With no events yet, the page shows a helpful message, not a blank page
+- [ ] You create an event on your phone, and its date shows like "22 Dec 2026" (works in my tests; please try it yourself)
+- [ ] You create one reel and one YouTube video, and each shows its type and title (works in my tests; please try it yourself)
+- [x] With no events yet, the page shows a helpful message, not a blank page
 
 ### Day 12: Photo uploads
 **Goal:** Many photos for a YouTube video upload from a phone, straight to private storage.
@@ -446,6 +446,21 @@ Done when
 ---
 
 ## Daily Log
+
+### 25 Dec 2026: Day 11, events
+- Built: the events list, forms to create and edit an event, deleting (it asks first), the event page with places for Videos, Upload and Review, and "Create video" with the type and a title.
+- An event's status is worked out from what is in it: "New" while it is empty, then "In progress". Queued, rendering and done are added with the render jobs (Days 15 and 16).
+- Dates are written like "22 Dec 2026". A new event starts with today's date in India.
+- A video's title starts with the event's name and can be changed. It follows the same limits as the video maker: 60 characters, and at most 18 letters in one word.
+- The rules are in `frontend/src/lib/event-rules.ts`. The form uses them for quick messages, and the server checks them again. Reading events is in `events.ts`, changing them in `event-actions.ts`.
+- Every change checks on the server that the admin is logged in. The demo account sees demo events without any buttons to change them. I also copied the admin's requests and sent them as the demo account and signed out: all were refused.
+- Tested in development mode and as a finished build, with a small stand-in for Supabase on this laptop, because I must not type your password: the back button, double taps, no internet, a database that doesn't answer, an expired login, and an event that was deleted meanwhile. What you typed stays in the form after a problem.
+- The real database was only asked whether it understands the new requests for reading events (it does). **Creating, editing and deleting with the real database is not tested yet.** Your phone test does that.
+- Checked at 360 to 1440 px: no sideways scrolling, and everything to tap is at least 44 px. The database tests (59) still pass.
+- Fixed while testing: text typed before the page had fully loaded was lost, and the rule in `.gitignore` for private `events/` folders hid new website code (as on Day 1).
+- The three login forms now share their logic with the new forms. I tested them again.
+- Known gap: a video can't be renamed or deleted yet. The plan has no task for it.
+- Not tested: Safari (iPhone and iPad).
 
 ### 25 Dec 2026: Day 10, admin login
 - Built: real login and log out, "Forgot password?" by email, a page to choose a new password, and clear messages for everything that can go wrong.
