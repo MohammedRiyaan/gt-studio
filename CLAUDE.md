@@ -100,7 +100,7 @@ npx skills add greensock/gsap-skills   # only if we use GSAP
 - Raw uploads (photos and clips) stay in B2 for 30 days, then are deleted automatically. Approving a video does
   not delete them: B2's free downloads depend on the average stored, so early deletion shrinks that allowance.
 - Only final videos are kept in B2 long-term. Warn the admin when storage nears 8 GB; never delete raw files early
-  without the admin's decision (a button in the warning, only for approved videos).
+  without the admin's decision (a button on the Events page, only for approved videos).
 
 ## Devices and UI quality
 - The app must run smoothly on phones, tablets and computers: Chrome on Android, Safari on iPhone and iPad,

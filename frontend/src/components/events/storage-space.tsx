@@ -36,11 +36,17 @@ export async function StorageMeter() {
     <Card className="mt-6 px-4! sm:px-6!">
       <h2 className="mb-3 heading">Storage</h2>
       {space ? (
-        <ProgressBar
-          label={`${space.used} of ${space.free} used`}
-          value={space.percent}
-          note={`Photos and clips are deleted ${KEPT_DAYS} days after the upload. Finished videos stay.`}
-        />
+        <>
+          <ProgressBar
+            label={`${space.used} of ${space.free} used`}
+            value={space.percent}
+            note={`Photos and clips are deleted ${KEPT_DAYS} days after the upload. Finished videos stay.`}
+          />
+          {/* When the storage is nearly full, the button is in the warning above. */}
+          {!space.isNearlyFull && space.canBeDeleted.videos.length > 0 && (
+            <DeleteUsed {...space.canBeDeleted} />
+          )}
+        </>
       ) : (
         <p className="text-muted">
           The storage doesn&apos;t answer right now. Reload the page to try again.

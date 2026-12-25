@@ -456,7 +456,7 @@ Done when
 - Built: previews now go into the folder that is emptied after 30 days, so only final videos are kept. Previews from before today stay until their event is deleted.
 - Built: deleting an event also deletes its photos, clips and videos in the storage, with hidden versions. If that breaks off, the event stays, and "Delete event" can be pressed again. The question now says that finished videos are lost too.
 - Built: a storage meter on the Events page, only for the admin. From 8 GB on, a warning stands at the top of the page. If the storage doesn't answer, only the meter is missing.
-- Built, after your answer to question 6: the warning has a button, such as "Free up 2.1 GB". It lists the approved videos and asks first, then deletes their uploaded photos and clips. The finished videos stay. Left out are videos that aren't approved, and ones with a newer render or newer files. For this, the database has a small new migration (`0011`), and its 65 tests pass.
+- Built, after your answer to question 6: the warning has a button, such as "Free up 2.1 GB". It lists the approved videos and asks first, then deletes their uploaded photos and clips. The finished videos stay. Left out are videos that aren't approved, and ones with a newer render or newer files. Later you asked to see the button all the time: below 8 GB it is in the Storage card. For this, the database has a small new migration (`0011`), and its 65 tests pass.
 - Built: `backup.py` saves the database into `backend/backups/`, and puts back what is missing after asking (`docs/backup.md`). It has no logins or passwords.
 - Built: `.github/workflows/keep-alive.yml` asks the database three small questions, twice a day (`docs/keep-alive.md`). Nothing is on GitHub yet, so it doesn't run before Day 23.
 - On the real services: the bucket has the 30-day rule. Your approved reel is there, and so is its raw clip. The bucket holds about 400 MB, 4% of the free 10 GB. Deleting 900 tiny test files took 1.7 s, and measuring takes 0.5 to 2 s. `npm run check:storage` has five new checks. The script of the keep-alive got its answers, and failed as it should with a wrong key.
@@ -468,7 +468,8 @@ Done when
 - Added inside `backend/worker/`: the Python packages `psycopg` and `tzdata`, for the backup.
 - Built, after your answer to question 7: approving a final video deletes the older final versions of the same video. The question before it says so. If the storage doesn't answer, the approval still counts, and the next approval deletes the rest.
 - Good to know: a final video that is never approved stays until a newer one is approved or its event is deleted.
-- Not tested: Safari (iPhone and iPad), and the new screens with your real login.
+- **You tested the backup** with your own `backend/.env`: it saved 1 event, 226 photos and clips, 7 videos and 6 renders.
+- Not tested: Safari (iPhone and iPad). Your own tests of the storage meter, of approving a newer version and of deleting an event are still open.
 
 ### 26 Dec 2026: Day 17, approve and download
 - **You tested it on your phone** with the real storage and database, and confirmed that it works, also in WhatsApp. I checked: the final video of a reel (15 s, 17.6 MB) was done 72 seconds after the worker took it, and it is approved.
@@ -829,7 +830,7 @@ None right now.
 | 26 Dec 2026 | Only a final video can be approved, and only an approved one can be downloaded | A preview is rough (720p, 15 frames a second), so it should not be posted by mistake |
 | 26 Dec 2026 | A download link works for 15 minutes | Long enough to continue after a short break in the connection, and short if somebody copies it |
 | 25 Dec 2026 | The render laptop has its own storage key | It can be shut out without changing the website, and the other way round |
-| 26 Dec 2026 | When the storage nears 8 GB, the admin can delete the photos and clips of approved videos early, with a button in the warning | You chose it (question 6). Nothing is deleted early without you |
+| 26 Dec 2026 | The admin can delete the photos and clips of approved videos early, with a button in the Storage card, or in the warning from 8 GB on | You chose it (question 6, and later to show it all the time). Nothing is deleted early without you |
 | 26 Dec 2026 | Approving a final video deletes the older final versions of the same video | You chose it (question 7). Only the newest approved one is needed, and it saves space |
 | 26 Dec 2026 | The website works out from a file's age that it is gone | Backblaze sends no message, and this needs no extra program that could stop |
 | 26 Dec 2026 | Previews are deleted after 30 days, like uploads | Only final videos are kept long-term, and a preview can be made again |

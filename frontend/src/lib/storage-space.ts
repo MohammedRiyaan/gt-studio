@@ -17,14 +17,13 @@ const WARN_FROM = 8 * GB;
 export const getStorageSpace = cache(async () => {
   try {
     const { bytes, uploads } = await measureStorage();
-    const isNearlyFull = bytes >= WARN_FROM;
-    const used = isNearlyFull ? await findUsed(await createClient(), uploads) : [];
+    const used = await findUsed(await createClient(), uploads);
     return {
       used: formatSize(bytes),
       free: formatSize(FREE),
       percent: Math.min(100, (bytes / FREE) * 100),
-      isNearlyFull,
-      /** What the admin can delete early. Only looked up when it is needed. */
+      isNearlyFull: bytes >= WARN_FROM,
+      /** What the admin can delete early */
       canBeDeleted: {
         videos: used.map(({ id, title }) => ({ id, title })),
         size: formatSize(used.reduce((sum, one) => sum + one.bytes, 0)),
@@ -38,5 +37,5 @@ export const getStorageSpace = cache(async () => {
 /** "366 MB" or "1.2 GB" */
 const formatSize = (bytes: number) =>
   bytes < GB
-    ? `${Math.round(bytes / 1_000_000)} MB`
+    ? `${Math.ceil(bytes / 1_000_000)} MB`
     : `${(bytes / GB).toFixed(1).replace(".0", "")} GB`;
