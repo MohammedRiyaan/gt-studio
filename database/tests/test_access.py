@@ -344,6 +344,22 @@ def test_a_video_is_rendered_only_once_at_a_time(world):
     world.db.execute(world.insert("jobs"), again)
 
 
+@pytest.mark.parametrize(
+    ("status", "quality", "is_fine"),
+    [("done", "final", True), ("done", "preview", False), ("rendering", "final", False), ("failed", "final", False)],
+)
+def test_only_a_finished_final_video_can_be_approved(world, status, quality, is_fine):
+    world.become("admin")
+    job = world.private_event["job"]
+    world.db.execute("update public.jobs set status = %s, quality = %s where id = %s", (status, quality, job))
+    approve = "update public.jobs set approved_at = now() where id = %s"
+    if is_fine:
+        assert world.db.execute(approve, (job,)).rowcount == 1
+    else:
+        with pytest.raises(CheckViolation):
+            world.db.execute(approve, (job,))
+
+
 def test_deleting_an_event_deletes_what_belongs_to_it(world):
     world.db.execute("delete from public.events where id = %s", (world.private_event["event"],))
     assert [world.visible(table, world.private_event) for table in EVENT_TABLES] == [0] * 5

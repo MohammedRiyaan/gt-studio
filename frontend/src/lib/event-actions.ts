@@ -138,8 +138,11 @@ export async function startRender(videoId: string, form: FormData): Promise<Resu
   return asAdmin((supabase) => addRender(supabase, videoId, { quality, music }));
 }
 
-/** Starts the newest render of a video again, with the same quality and music, if it has failed. */
-export async function retryRender(videoId: string): Promise<Result> {
+/**
+ * Starts the newest render of a video again with the same music: one that failed as it was, or with "asFinal" a
+ * preview that is fine, now in full quality.
+ */
+export async function repeatRender(videoId: string, asFinal: boolean): Promise<Result> {
   if (typeof videoId !== "string" || !isId(videoId)) return { problem: VIDEO_IS_GONE };
   return asAdmin(async (supabase) => {
     const { data: job, error } = await supabase
@@ -151,8 +154,32 @@ export async function retryRender(videoId: string): Promise<Result> {
       .maybeSingle();
     if (error) return explain(error);
     if (!job) return { problem: VIDEO_IS_GONE };
-    if (job.status === "done") return { problem: "This video is already done." };
-    return addRender(supabase, videoId, { quality: job.quality, music: job.music });
+    if (job.status === "done" && !(asFinal === true && job.quality === "preview")) {
+      return { problem: "This video is already done. Reload the page to see it." };
+    }
+    const quality = asFinal === true ? "final" : job.quality;
+    return addRender(supabase, videoId, { quality, music: job.music });
+  });
+}
+
+/**
+ * Allows the download of one finished video. It names the render and not only the video, so nobody can approve a
+ * newer one that they haven't watched. Doing this twice is harmless.
+ */
+export async function approveVideo(videoId: string, renderId: string): Promise<Result> {
+  if (typeof videoId !== "string" || !isId(videoId)) return { problem: VIDEO_IS_GONE };
+  if (typeof renderId !== "string" || !isId(renderId)) return { problem: VIDEO_IS_GONE };
+  return asAdmin(async (supabase) => {
+    const { data, error } = await supabase
+      .from("jobs")
+      .update({ approved_at: "now" }) // The database replaces this by its own time.
+      .match({ id: renderId, video_id: videoId, status: "done", quality: "final" })
+      .select("id");
+    if (error) {
+      console.error("The database refused an approval:", error.code, error.message);
+      return { problem: TRY_AGAIN };
+    }
+    return data.length === 0 ? { problem: VIDEO_IS_GONE } : {};
   });
 }
 

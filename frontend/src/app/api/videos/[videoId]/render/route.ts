@@ -1,9 +1,9 @@
 import { explainIfNotAdmin } from "@/lib/account";
 import { isId } from "@/lib/event-rules";
-import { getLaptop, getRender } from "@/lib/renders";
+import { getLaptop, getRenders } from "@/lib/renders";
 import { createClient } from "@/lib/supabase/server";
 
-/** The state of a video's newest render and of the render laptop. An open video page asks this again and again. */
+/** The state of a video's renders and of the render laptop. An open video page asks this again and again. */
 export async function GET(
   _request: Request,
   { params }: RouteContext<"/api/videos/[videoId]/render">,
@@ -15,8 +15,11 @@ export async function GET(
     if (!isId(videoId)) return answer({ problem: "This video doesn't exist." }, 404);
 
     const supabase = await createClient();
-    const [render, laptop] = await Promise.all([getRender(supabase, videoId), getLaptop(supabase)]);
-    return answer({ render, laptop });
+    const [renders, laptop] = await Promise.all([
+      getRenders(supabase, videoId),
+      getLaptop(supabase),
+    ]);
+    return answer({ renders, laptop });
   } catch (error) {
     console.error("The live status can't be read:", error);
     return answer({ problem: "The website couldn't reach the database." }, 503);

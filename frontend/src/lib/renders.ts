@@ -1,19 +1,50 @@
 import "server-only";
 import { formatTime } from "./dates";
 import type { Quality, RenderStatus } from "./render-rules";
+import { viewLink } from "./storage";
 import type { createClient } from "./supabase/server";
 
-// Reads the state of a render and of the render laptop. The page and the live status both use it.
+// Reads the renders of a video and the state of the render laptop. The page and the live status both use it.
 
 type Database = Awaited<ReturnType<typeof createClient>>;
 
-/** One press of "Start render". "startedAt" is when that was, ready to show. */
+/** How many photos and clips a render used, and how many it left out */
+export type Counts = {
+  kept: number;
+  removed: number;
+  /** Only if there was one file, as in a reel: what happened to it */
+  reason?: string;
+};
+
+/** One press of "Start render". All times are ready to show. */
 export type Render = {
+  id: string;
   status: RenderStatus;
   quality: Quality;
   startedAt: string;
   /** Why it failed, in plain words */
   error?: string;
+  counts?: Counts;
+};
+
+/** A video that is ready to watch */
+export type Finished = {
+  id: string;
+  quality: Quality;
+  finishedAt: string;
+  /** Missing until the admin approves the video. Only then can it be downloaded. */
+  approvedAt?: string;
+  /** A private link for watching. It stops working after 30 to 60 minutes. */
+  link: string;
+  counts?: Counts;
+};
+
+export type Renders = {
+  newest?: Render;
+  /** The newest one that is ready. While a new render waits or runs, or if it failed, this is an earlier one. */
+  finished?: Finished;
+  /** An older approved video, if "finished" isn't approved. It must not get lost because of a new render. */
+  approvedBefore?: Pick<Finished, "id" | "finishedAt">;
 };
 
 /** "lastSeen" is ready to show. It is missing if the laptop was never online. */
@@ -22,27 +53,68 @@ export type Laptop = { isOnline: boolean; lastSeen?: string };
 // The render laptop saves the time every minute (worker.py). One late sign is no reason to worry.
 const OFFLINE_AFTER = 150_000; // milliseconds
 
-export const RENDER_COLUMNS = "status, quality, error, created_at";
-type Row = { status: RenderStatus; quality: Quality; error: string | null; created_at: string };
+// The whole summary can be long, so only the numbers in it are read here. report/route.ts reads the rest.
+const COLUMNS = `id, status, quality, error, created_at, finished_at, approved_at, result_key,
+  kept:summary->kept, removed:summary->removed, reason:summary->files->0->>reason`;
 
-export const toRender = (row: Row): Render => ({
+type Row = {
+  id: string;
+  status: RenderStatus;
+  quality: Quality;
+  error: string | null;
+  created_at: string;
+  finished_at: string | null;
+  approved_at: string | null;
+  result_key: string | null;
+  kept: number | null;
+  removed: number | null;
+  reason: string | null;
+};
+
+export async function getRenders(supabase: Database, videoId: string): Promise<Renders> {
+  const { data, error } = await supabase
+    .from("jobs")
+    .select(COLUMNS)
+    .eq("video_id", videoId)
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(`The renders can't be read: ${error.message}`);
+
+  const rows = data as unknown as Row[]; // Supabase's library can't read the names in COLUMNS
+  const finished = rows.find(({ result_key }) => result_key);
+  const approved = rows.find(({ approved_at }) => approved_at);
+  return {
+    newest: rows[0] && toRender(rows[0]),
+    finished: finished && (await toFinished(finished)),
+    approvedBefore:
+      approved && approved !== finished && !finished?.approved_at
+        ? { id: approved.id, finishedAt: finishTime(approved) }
+        : undefined,
+  };
+}
+
+const toRender = (row: Row): Render => ({
+  id: row.id,
   status: row.status,
   quality: row.quality,
   startedAt: formatTime(row.created_at),
   error: row.error ?? undefined,
+  counts: toCounts(row),
 });
 
-/** The newest render of a video, if there is one. */
-export async function getRender(supabase: Database, videoId: string) {
-  const { data, error } = await supabase
-    .from("jobs")
-    .select(RENDER_COLUMNS)
-    .eq("video_id", videoId)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (error) throw new Error(`The render can't be read: ${error.message}`);
-  return data ? toRender(data) : undefined;
+const toFinished = async (row: Row): Promise<Finished> => ({
+  id: row.id,
+  quality: row.quality,
+  finishedAt: finishTime(row),
+  approvedAt: row.approved_at ? formatTime(row.approved_at) : undefined,
+  link: await viewLink(row.result_key!),
+  counts: toCounts(row),
+});
+
+const finishTime = (row: Row) => formatTime(row.finished_at ?? row.created_at);
+
+function toCounts({ kept, removed, reason }: Row): Counts | undefined {
+  if (kept === null || removed === null) return;
+  return { kept, removed, reason: kept + removed === 1 && reason ? reason : undefined };
 }
 
 /** Only the admin can see this. For the demo account the database gives back nothing. */

@@ -7,6 +7,7 @@ import { AwsV4Signer } from "aws4fetch";
 
 const UPLOAD_SECONDS = 10 * 60;
 const VIEW_SECONDS = 60 * 60;
+const DOWNLOAD_SECONDS = 15 * 60; // to begin or continue a download. One that is running goes on.
 const LONGEST_WAIT = 10_000; // milliseconds. Joining the parts of a clip can take a few seconds.
 
 /** Everything below "uploads/" is deleted after 30 days. scripts/setup-storage.mjs sets that rule. */
@@ -32,6 +33,21 @@ export function viewLink(key: string) {
   const start = new Date(Math.floor(Date.now() / halfHour) * halfHour);
   const datetime = start.toISOString().replace(/[:-]|\.\d{3}/g, ""); // like 20261225T103000Z
   return sign("GET", key, VIEW_SECONDS, { datetime });
+}
+
+/** Saves one file on the phone or laptop under this name, instead of showing it. The link stops working after 15 minutes. */
+export function downloadLink(key: string, fileName: string) {
+  // Old programs only understand plain letters, so they get a simpler name.
+  const plain = fileName.replace(/[^\x20-\x7e]|["\\%]/g, "_");
+  const full = encodeURIComponent(fileName).replace(
+    /['()*]/g,
+    (letter) => `%${letter.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+  return sign("GET", key, DOWNLOAD_SECONDS, {
+    query: {
+      "response-content-disposition": `attachment; filename="${plain}"; filename*=UTF-8''${full}`,
+    },
+  });
 }
 
 /** The size and the first bytes of a stored file, or undefined if it isn't there. */
@@ -144,5 +160,6 @@ async function sign(
     secretAccessKey: S3_SECRET_ACCESS_KEY,
     signQuery: true,
   }).sign();
-  return signed.url.href;
+  // Spaces must be "%20". The library writes "+", which some storages read as a plus sign.
+  return signed.url.href.replaceAll("+", "%20");
 }

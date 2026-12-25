@@ -1,15 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Laptop, Render } from "@/lib/renders";
+import type { Laptop, Renders } from "@/lib/renders";
 
 const ASK_EVERY = 30_000; // milliseconds
 
 /** "laptop" is missing for the demo account, which can't see it. */
-type State = { render?: Render; laptop?: Laptop };
+export type State = { renders: Renders; laptop?: Laptop };
 
 /**
- * Keeps the state of a render up to date while the page is open. "fromPage" is what the server put into the page.
+ * Keeps the state of a video's renders up to date while the page is open. "fromPage" is what the server put into the page.
  * While a render waits or runs, Supabase tells us about each change right away. Besides that, we ask every 30 seconds:
  * that shows when the render laptop goes offline, and still works if a network blocks the open connection.
  */
@@ -17,12 +17,13 @@ export function useLiveRender(videoId: string, fromPage: State, isOn: boolean) {
   const [state, setState] = useState(fromPage);
   // The page was loaded again, for example after "Start render": what it says is newer.
   const [seen, setSeen] = useState(fromPage);
-  if (seen.render !== fromPage.render || seen.laptop !== fromPage.laptop) {
+  if (seen.renders !== fromPage.renders || seen.laptop !== fromPage.laptop) {
     setSeen(fromPage);
     setState(fromPage);
   }
 
   const lastQuestion = useRef(0);
+  /** Loads the newest state, and also gives it back. Undefined if that didn't work. */
   const ask = useCallback(async () => {
     const question = ++lastQuestion.current;
     try {
@@ -31,6 +32,7 @@ export function useLiveRender(videoId: string, fromPage: State, isOn: boolean) {
       const newState: State = await answer.json();
       // A slow answer must not replace a newer one.
       if (question === lastQuestion.current) setState(newState);
+      return newState;
     } catch {
       // No internet right now. The next question comes soon.
     }
@@ -52,7 +54,8 @@ export function useLiveRender(videoId: string, fromPage: State, isOn: boolean) {
     };
   }, [isOn, ask]);
 
-  const isActive = state.render?.status === "queued" || state.render?.status === "rendering";
+  const status = state.renders.newest?.status;
+  const isActive = status === "queued" || status === "rendering";
   useEffect(() => {
     if (!isOn || !isActive) return;
     let isOver = false;

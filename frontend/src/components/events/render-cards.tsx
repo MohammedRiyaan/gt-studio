@@ -1,0 +1,158 @@
+"use client";
+
+import { Clapperboard, Clock, type LucideIcon, TriangleAlert, WifiOff } from "lucide-react";
+import type { ComponentProps } from "react";
+import { ButtonLink } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { StatusLabel } from "@/components/ui/status-label";
+import type { VideoType } from "@/lib/event-rules";
+import { QUALITY_NAMES, type RenderStatus } from "@/lib/render-rules";
+import type { Laptop, Render, Renders } from "@/lib/renders";
+import type { Media } from "@/lib/videos";
+import { FinishedVideo } from "./finished-video";
+import { RenderReport } from "./render-report";
+import { RepeatButton } from "./repeat-button";
+import { useLiveRender } from "./use-live-render";
+
+const states: Record<
+  Exclude<RenderStatus, "done">,
+  { tone: ComponentProps<typeof StatusLabel>["tone"]; icon: LucideIcon; label: string }
+> = {
+  queued: { tone: "neutral", icon: Clock, label: "Waiting" },
+  rendering: { tone: "info", icon: Clapperboard, label: "Rendering" },
+  failed: { tone: "danger", icon: TriangleAlert, label: "Failed" },
+};
+
+/**
+ * The renders of a video, which change by themselves: the finished video, and above it the state of the newest render
+ * if that one isn't finished.
+ */
+export function RenderCards({
+  video,
+  media,
+  startPage,
+  canEdit,
+  ...fromPage
+}: {
+  video: { id: string; type: VideoType; title: string };
+  media: Media[];
+  renders: Renders;
+  /** Missing for the demo account */
+  laptop?: Laptop;
+  startPage: string;
+  canEdit: boolean;
+}) {
+  const { renders, laptop, isActive, ask } = useLiveRender(video.id, fromPage, canEdit);
+  const { newest, finished, approvedBefore } = renders;
+  const isDone = newest?.status === "done";
+  const hasFailed = newest?.status === "failed";
+  const hasMedia = media.some(({ isRemoved }) => !isRemoved);
+
+  return (
+    <>
+      {!isDone && (newest || canEdit) && (
+        <Card className="mt-6 px-4! sm:px-6!">
+          <h2 className="mb-3 heading">Render</h2>
+          {/* aria-live: screen readers read out what has changed. */}
+          <div aria-live="polite" className="space-y-3">
+            {newest ? (
+              <RenderState render={newest} />
+            ) : (
+              <p className="text-muted">{explain(hasMedia)}</p>
+            )}
+            {laptop && !laptop.isOnline ? (
+              <LaptopOffline lastSeen={laptop.lastSeen} status={newest?.status} />
+            ) : (
+              isActive && <p className="text-muted">{whatHappensNow(newest?.status)}</p>
+            )}
+          </div>
+          {canEdit && hasMedia && !isActive && (
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+              {hasFailed && <RepeatButton videoId={video.id} onDone={ask} />}
+              <ButtonLink
+                href={startPage}
+                variant={hasFailed ? "secondary" : "primary"}
+                icon={!hasFailed && <Clapperboard aria-hidden="true" />}
+              >
+                {hasFailed ? "Change quality or music" : "Start render"}
+              </ButtonLink>
+            </div>
+          )}
+          {/* With one file, the reason above already says everything. */}
+          {hasFailed && newest.counts && !newest.counts.reason && (
+            <div className="mt-6">
+              <RenderReport
+                key={newest.id}
+                videoId={video.id}
+                renderId={newest.id}
+                counts={newest.counts}
+                media={media}
+              />
+            </div>
+          )}
+        </Card>
+      )}
+      {finished && (
+        <FinishedVideo
+          video={video}
+          media={media}
+          finished={finished}
+          approvedBefore={approvedBefore}
+          isNewest={isDone}
+          startPage={startPage}
+          canEdit={canEdit}
+          ask={ask}
+        />
+      )}
+    </>
+  );
+}
+
+const explain = (hasMedia: boolean) =>
+  hasMedia
+    ? "Check what is used below, then start the render. The render laptop makes the video."
+    : "First choose below what to show. Then the render laptop can make the video.";
+
+const whatHappensNow = (status?: RenderStatus) =>
+  status === "queued"
+    ? "The render laptop begins as soon as it is free."
+    : "The render laptop is making the video. You can close this page meanwhile.";
+
+function RenderState({ render: { status, quality, startedAt, error } }: { render: Render }) {
+  if (status === "done") return null; // Then the finished video is shown instead.
+  const { tone, icon, label } = states[status];
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <StatusLabel tone={tone} icon={icon}>
+          {label}
+        </StatusLabel>
+        <p className="text-muted">
+          {QUALITY_NAMES[quality]}, {startedAt}
+        </p>
+      </div>
+      {status === "failed" && (
+        <p className="max-w-prose wrap-anywhere">{error ?? "The render laptop gave no reason."}</p>
+      )}
+    </>
+  );
+}
+
+function LaptopOffline({ lastSeen, status }: { lastSeen?: string; status?: RenderStatus }) {
+  const next = {
+    queued: "The video is made when the laptop is running again.",
+    rendering: "The video is finished when the laptop is running and online again.",
+    other: "A render you start now waits until the laptop is running again.",
+  };
+  return (
+    <div className="space-y-2">
+      <StatusLabel tone="warning" icon={WifiOff}>
+        Render laptop offline
+      </StatusLabel>
+      <p className="max-w-prose text-muted">
+        {lastSeen && `Last seen ${lastSeen}. `}
+        {status === "queued" || status === "rendering" ? next[status] : next.other}
+      </p>
+    </div>
+  );
+}

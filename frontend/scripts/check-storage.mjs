@@ -3,6 +3,7 @@
 import { AwsV4Signer } from "aws4fetch";
 import {
   deleteParts,
+  downloadLink,
   joinParts,
   partLink,
   readStart,
@@ -76,6 +77,14 @@ report(
 
 const view = await viewLink(key);
 report("A private link shows the file", (await (await fetch(view)).text()) === content);
+const saved = await fetch(await downloadLink(key, "Émilie's day - Reel - 20 Dec 2026.txt"));
+const saveAs = saved.headers.get("Content-Disposition") ?? "";
+report(
+  "A download link saves the file under its own name",
+  (await saved.text()) === content &&
+    saveAs.startsWith('attachment; filename="_milie\'s day - Reel - 20 Dec 2026.txt"') &&
+    saveAs.endsWith("%C3%89milie%27s%20day%20-%20Reel%20-%2020%20Dec%202026.txt"),
+);
 report("Without the signature it is refused", !(await fetch(view.split("?")[0])).ok);
 
 const shortLink = new URL(view.split("?")[0]);

@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 17** (not started, waiting for "Start Day 17").
+**Current Day: Day 18** (not started, waiting for "Start Day 18"). Two checks of Day 17 are still open: your test on the phone, and WhatsApp.
 
 - The plan has 23 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -311,17 +311,17 @@ Done when
 **Goal:** The admin watches, approves and downloads the final video.
 
 Tasks
-- [ ] Watch the finished video on the website
-- [ ] Show what was kept and removed, and why
-- [ ] Approve it, or ask for a new render after changes
-- [ ] Download with a clear file name
-- [ ] Short-lived private links for watching and downloading
+- [x] Watch the finished video on the website
+- [x] Show what was kept and removed, and why
+- [x] Approve it, or ask for a new render after changes
+- [x] Download with a clear file name
+- [x] Short-lived private links for watching and downloading
 
 Done when
 - [ ] After approval, you download a reel and a YouTube video on your phone, and both play
 - [ ] The reel plays in WhatsApp
-- [ ] A signed-out visitor can't open or download the video, even with its page address
-- [ ] A copied download link stops working after it expires
+- [x] A signed-out visitor can't open or download the video, even with its page address
+- [x] A copied download link stops working after it expires
 
 ### Day 18: Cleanup, storage, backup and keep-alive
 **Goal:** The app looks after itself and stays inside the free limits.
@@ -448,6 +448,24 @@ Done when
 ---
 
 ## Daily Log
+
+### 26 Dec 2026: Day 17, approve and download
+- **Still open: your test on the phone** with the real services: approve and download a reel and a YouTube video, play both, and play the reel in WhatsApp. So far the real storage has only previews, so each video first needs "Make final video".
+- Built: a finished video plays at the top of its page. Below it is what was used, and what was not, with small pictures and the reasons.
+- Built: "Approve video" asks first whether you watched it to the end. Only a final video can be approved, not a preview; the database refuses anything else. Every new render has to be approved again.
+- Built: under a preview, "Make final video" starts the full quality with the same music, in one tap.
+- Built: "Download video" saves the file with a clear name, such as "Sports Day - Reel - 20 Dec 2026.mp4".
+- A new render never hides an older video: while it waits, runs or has failed, the last finished one stays on the page. An approved one can still be downloaded, also after a newer preview.
+- Private links: 15 minutes for a download, 30 to 60 minutes for watching. If a link ends while a video plays, the page gets a new one and goes on at the same place. Until it ends, a copied link works for everybody who has it (`docs/storage.md`).
+- Tested with the real render worker, but with stand-ins for Supabase and B2 on this laptop: preview of a reel (33 s), final video (47 s), watched to the end, approved and downloaded. The downloaded file plays from start to end.
+- Also tried: no internet, a storage or database that doesn't answer, an expired login, a missing file, a title with quotes and an emoji, and a list of 250 files.
+- On the real services: the database has the new migration, and its 65 tests pass. `npm run check:storage` has a new check for the download's name, and all 13 are fine. There, a download link still worked 14 minutes after it was made, and was refused after 16 (tested with links dated back).
+- Signed out, the page, the video's state, the download, the list and the file in the storage were all refused, although the exact addresses of a real video were used. The demo account can watch videos of demo events, but can't approve or download.
+- **Fixed while testing:** (1) If the storage failed while the page was still loading, no message appeared. (2) After getting a new link, the video stood still instead of going on. (3) On tablets, the text beside a reel was squeezed and stuck out of its card.
+- The format fits WhatsApp: H.264 (High), AAC sound, 30 frames a second, and about 4 MB for a reel of 16 seconds.
+- Checked at 360 to 1440 px, in development mode and as a finished build: no sideways scrolling, everything to tap is at least 44 px, no browser errors.
+- For Day 18: every render keeps its video in the storage, also previews and videos that were replaced. The plan has no task yet that deletes them.
+- Not tested: Safari (iPhone and iPad), and downloading a large YouTube video over a slow phone network.
 
 ### 26 Dec 2026: Day 16, live status and failures
 - **You tested it on your phone** with the real storage and database, and confirmed that it works. The worker's log shows the preview of a reel, done 41 seconds after the worker took it. A YouTube video from only one file failed with a clear reason: too little media for 2 minutes.
@@ -788,5 +806,7 @@ None yet.
 | 25 Dec 2026 | "No music" is a choice besides Fresh Lift | The plan asks for a music choice and there is one track. For a speech, no music can be better. More tracks can be added later |
 | 26 Dec 2026 | A render that was cut off 3 times fails instead of starting again | Otherwise a video that always stops the laptop would block all later ones |
 | 26 Dec 2026 | The live status also asks every 30 seconds, besides Supabase's live messages | Some networks block open connections, and "offline" is something nobody can send a message about |
+| 26 Dec 2026 | Only a final video can be approved, and only an approved one can be downloaded | A preview is rough (720p, 15 frames a second), so it should not be posted by mistake |
+| 26 Dec 2026 | A download link works for 15 minutes | Long enough to continue after a short break in the connection, and short if somebody copies it |
 | 25 Dec 2026 | The render laptop has its own storage key | It can be shut out without changing the website, and the other way round |
 | 23 Dec 2026 | Skills made by others stay out of Git; `skills-lock.json` lists them | Keeps the public repo to our own work |

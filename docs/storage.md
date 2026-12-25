@@ -3,6 +3,14 @@
 Photos, clips and finished videos are in a private bucket on Backblaze B2. The browser sends files straight to it with
 a link that the website's server makes. Such a link works for one file, for a short time.
 
+| Link | Works for | Who can get one |
+|---|---|---|
+| Uploading a file | 10 minutes | The admin |
+| Looking at a photo, clip or finished video | 30 to 60 minutes | The admin, and the demo account for demo events |
+| Downloading an approved video | 15 minutes | The admin |
+
+Until it stops working, a copied link works for everybody who has it. So never pass one on; share the downloaded file.
+
 A clip is sent in parts of 5 MB, each with its own link. When all parts have arrived, the server asks Backblaze to make
 one file of them. Parts of a cancelled upload are deleted right away, and forgotten ones after a day.
 

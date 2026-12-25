@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BackLink } from "@/components/events/back-link";
-import { RenderCard } from "@/components/events/render-card";
+import { RenderCards } from "@/components/events/render-cards";
 import { VideoShape } from "@/components/events/video-shape";
 import { LoadingArea, Placeholder } from "@/components/ui/placeholder";
 import { MediaSection } from "@/components/uploads/media-section";
 import { requireAccount } from "@/lib/account";
 import { formatDay } from "@/lib/dates";
 import { VIDEO_TYPE_NAMES } from "@/lib/event-rules";
-import { getLaptop } from "@/lib/renders";
+import { getLaptop, getRenders } from "@/lib/renders";
 import { createClient } from "@/lib/supabase/server";
 import { getVideo } from "@/lib/videos";
 
@@ -39,9 +39,11 @@ async function VideoDetails({ params }: Pick<Props, "params">) {
   const { role } = await requireAccount();
   const { id, videoId } = await params;
   const canEdit = role === "admin";
-  const [{ type, title, event, media, render }, laptop] = await Promise.all([
+  const supabase = await createClient();
+  const [{ type, title, event, media }, renders, laptop] = await Promise.all([
     getVideo(id, videoId),
-    canEdit ? createClient().then(getLaptop) : undefined,
+    getRenders(supabase, videoId),
+    canEdit ? getLaptop(supabase) : undefined,
   ]);
 
   return (
@@ -52,12 +54,12 @@ async function VideoDetails({ params }: Pick<Props, "params">) {
         <VideoShape type={type} />
         {VIDEO_TYPE_NAMES[type]}, {formatDay(event.day)}
       </p>
-      <RenderCard
-        videoId={videoId}
-        render={render}
+      <RenderCards
+        video={{ id: videoId, type, title }}
+        media={media}
+        renders={renders}
         laptop={laptop}
         startPage={`/events/${id}/videos/${videoId}/render`}
-        hasMedia={media.some(({ isRemoved }) => !isRemoved)}
         canEdit={canEdit}
       />
       <MediaSection video={{ id: videoId, type }} media={media} canEdit={canEdit} />

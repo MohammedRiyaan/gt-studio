@@ -178,6 +178,13 @@ nowhere else. In the videos it is the main shape (see Videos).
   quality or music" beside it. The amber label "Render laptop offline" appears only while that is so, with when it was
   last seen and what happens to the video. The page's main button is "Start render" once there are files, and "Choose
   photos and clips" before that.
+- **Finished video:** takes the place of the render card once a video is done: the player, "Ready to check" or "Approved",
+  one main button, and what was used. The main button is the next step: "Make final video" for a preview, "Approve video"
+  for a final one, "Download video" after that. "Start new render" is always beside it. Approving asks first, because the
+  video can leave the app after it. A reel has its text beside it from 1024 px, and below it on smaller screens. While a
+  new render waits, runs or has failed, the render card is back on top and the last video stays below as "Earlier video".
+- **What was used:** the numbers in one sentence, and two lists that open: the files that were not used, each with its small
+  picture and the reason, and the used ones. A reel has only one file, so its reason is shown right away.
 - **Loading placeholder:** the shape of what is coming. It fades gently and never slides.
 - **Empty state:** says what will be here and how to begin.
 - **Error state:** says what happened, then offers the way forward.

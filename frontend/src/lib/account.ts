@@ -33,6 +33,9 @@ export async function requireAccount() {
   return account;
 }
 
+const LOGIN_EXPIRED =
+  "Your login has expired. Log in again in a new tab, then come back and try again.";
+
 /** For pages that only make sense for the admin, such as forms. The demo account goes back to the events. */
 export async function requireAdmin() {
   const account = await requireAccount();
@@ -46,10 +49,15 @@ export async function requireAdmin() {
  */
 export async function explainIfNotAdmin() {
   const account = await readAccount();
-  if (account === "logged out") {
-    return "Your login has expired. Log in again in a new tab, then come back and try again.";
-  }
+  if (account === "logged out") return LOGIN_EXPIRED;
   if (account === "no access" || account.role !== "admin") {
     return "This login can only look. Use the school's admin login to change something.";
   }
+}
+
+/** For requests that only read. The rules in database/ decide which events the demo account can see. */
+export async function explainIfNoAccount() {
+  const account = await readAccount();
+  if (account === "logged out") return LOGIN_EXPIRED;
+  if (account === "no access") return "This login has no access to School Video Maker.";
 }
