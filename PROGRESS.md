@@ -451,7 +451,7 @@ Done when
 
 ### 26 Dec 2026: Day 17, approve and download
 - **You tested it on your phone** with the real storage and database, and confirmed that it works, also in WhatsApp. I checked: the final video of a reel (15 s, 17.6 MB) was done 72 seconds after the worker took it, and it is approved.
-- **Still open: the same with a YouTube video.** The database has no finished one yet, only the one from Day 16 that failed because it had too little media. The 200 demo photos in `media/demo-200/` are enough for one.
+- **Still open: the same with a YouTube video.** The database has no finished one yet. A final video from the 200 demo photos in `media/demo-200/` failed: they are copies of a few pictures, so 187 were left out as nearly the same, and the rest fills only 114 seconds. The demo clips in `backend/demo/` have to be added.
 - Built: a finished video plays at the top of its page. Below it is what was used, and what was not, with small pictures and the reasons.
 - Built: "Approve video" asks first whether you watched it to the end. Only a final video can be approved, not a preview; the database refuses anything else. Every new render has to be approved again.
 - Built: under a preview, "Make final video" starts the full quality with the same music, in one tap.
