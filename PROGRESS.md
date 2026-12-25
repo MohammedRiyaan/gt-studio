@@ -352,7 +352,7 @@ Tasks
 - [ ] Keep the laptop awake only while a job is rendering
 - [ ] Monthly backup task
 - [ ] One-page guide for the office
-- [ ] From Day 18: about two days after you repeat step 2 of `docs/storage.md`, check that the test files from 25 Dec are gone and the final video is still there
+- [ ] From Day 18: the 1-day rule for test files is on since 26 Dec 2026. From 28 or 29 Dec, check that the test files from 25 Dec are gone and the final video is still there
 
 Done when
 - [ ] After restarting the laptop, the website shows "online" within about 3 minutes
@@ -461,7 +461,7 @@ Done when
 - Built: `.github/workflows/keep-alive.yml` asks the database three small questions, twice a day (`docs/keep-alive.md`). Nothing is on GitHub yet, so it doesn't run before Day 23.
 - On the real services: the bucket has the 30-day rule. Your approved reel is there, and so is its raw clip. The bucket holds about 400 MB, 4% of the free 10 GB. Deleting 900 tiny test files took 1.7 s, and measuring takes 0.5 to 2 s. `npm run check:storage` has five new checks. The script of the keep-alive got its answers, and failed as it should with a wrong key.
 - Restore, on the real database: I added a test event with a video, saved, deleted it and got both back. Then I removed them again. Your own data has the same numbers as before.
-- **Not finished: the test with a shortened time.** Backblaze needs at least 1 day to hide a file and 1 more to delete it. The rule for the small test files is written, but only you can switch it on, because it needs a temporary key (step 2 in `docs/storage.md`). Until then, `check:storage` says WRONG at "Test files are deleted after 1 day". The check moved to Day 19.
+- **Not finished: the test with a shortened time.** Backblaze needs at least 1 day to hide a file and 1 more to delete it. The rule for the small test files is written, but only you can switch it on, because it needs a temporary key (step 2 in `docs/storage.md`). You did that later on 26 Dec, so the two days are running. The check moved to Day 19.
 - With stand-ins for Supabase and B2, in development mode and as a finished build: files that are partly or all too old, the warning at 8.2 GB and none at 7.9 GB, no storage, a deletion that fails halfway, and a file that arrives during the deletion. The demo account and a signed-out visitor could not delete anything, and don't see the meter. A real preview render went into the right folder.
 - Checked at 360 to 1440 px: no sideways scrolling, everything to tap is at least 44 px, no browser errors.
 - Tests: 117 for the worker (8 are new), all pass. Three of the new ones need `SUPABASE_DB_URL` in `backend/.env`, and are left out without it.
