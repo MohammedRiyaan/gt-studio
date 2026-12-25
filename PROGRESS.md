@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 18** (not started, waiting for "Start Day 18"). One check of Day 17 is still open: a YouTube video on the phone.
+**Current Day: Day 18** (not started, waiting for "Start Day 18"). One check of Day 17 moved to Day 21: a YouTube video on the phone.
 
 - The plan has 23 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -318,7 +318,7 @@ Tasks
 - [x] Short-lived private links for watching and downloading
 
 Done when
-- [ ] After approval, you download a reel and a YouTube video on your phone, and both play
+- [ ] After approval, you download a reel and a YouTube video on your phone, and both play (the reel works; the YouTube video is checked on Day 21)
 - [x] The reel plays in WhatsApp
 - [x] A signed-out visitor can't open or download the video, even with its page address
 - [x] A copied download link stops working after it expires
@@ -393,6 +393,7 @@ Done when
 - [ ] You would post both videos as they are
 - [ ] You finished every step on your phone without my help
 - [ ] The trial media is gone, and none of it is in Git
+- [ ] A YouTube video is approved and downloaded on your phone, and plays (moved from Day 17)
 
 ### Day 22: Demo event and README
 **Goal:** Anyone can understand the project without seeing school data.
@@ -451,7 +452,7 @@ Done when
 
 ### 26 Dec 2026: Day 17, approve and download
 - **You tested it on your phone** with the real storage and database, and confirmed that it works, also in WhatsApp. I checked: the final video of a reel (15 s, 17.6 MB) was done 72 seconds after the worker took it, and it is approved.
-- **Still open: the same with a YouTube video.** The database has no finished one yet. A final video from the 200 demo photos in `media/demo-200/` failed: they are copies of a few pictures, so 187 were left out as nearly the same, and the rest fills only 114 seconds. The demo clips in `backend/demo/` have to be added.
+- **Not tested: the same with a YouTube video.** You decided to go on without it, because both types are downloaded in the same way. The real event on Day 21 will show it. The database has no finished one yet. A final video from the 200 demo photos in `media/demo-200/` failed: they are copies of a few pictures, so 187 were left out as nearly the same, and the rest fills only 114 seconds. The demo clips in `backend/demo/` have to be added.
 - Built: a finished video plays at the top of its page. Below it is what was used, and what was not, with small pictures and the reasons.
 - Built: "Approve video" asks first whether you watched it to the end. Only a final video can be approved, not a preview; the database refuses anything else. Every new render has to be approved again.
 - Built: under a preview, "Make final video" starts the full quality with the same music, in one tap.
