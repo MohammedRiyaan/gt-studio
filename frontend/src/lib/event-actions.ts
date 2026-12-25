@@ -17,6 +17,7 @@ import type { Result } from "./result";
 import { deleteEventFiles } from "./storage";
 import { createClient } from "./supabase/server";
 import { isGone } from "./upload-age";
+import { deleteUsed } from "./used-uploads";
 
 // What the buttons and forms for events and their videos do on the server. Anybody on the internet can call these, so
 // each one checks the login and its input itself. The rules in database/ are the last lock.
@@ -83,6 +84,20 @@ export async function deleteEvent(id: string): Promise<Result> {
   });
 }
 
+/** Makes room in the storage: deletes the photos and clips of approved videos. The finished videos stay. */
+export async function deleteUsedUploads(videoIds: string[]): Promise<Result> {
+  if (!Array.isArray(videoIds)) return { problem: VIDEO_IS_GONE };
+  return asAdmin(async (supabase) => {
+    try {
+      await deleteUsed(supabase, videoIds);
+      return {};
+    } catch (error) {
+      console.error("Used uploads can't be deleted:", error);
+      return { problem: SOME_FILES_ARE_LEFT };
+    }
+  });
+}
+
 export async function createVideo(eventId: string, form: FormData): Promise<Result> {
   if (!isId(eventId)) return { problem: EVENT_IS_GONE };
   const type = text(form, "type");
@@ -116,12 +131,12 @@ export async function setRemoved(
   const result = await asAdmin(async (supabase) => {
     const { data: video, error } = await supabase
       .from("videos")
-      .select("type, event_id, video_media(media_id, is_removed, media(kind, created_at))")
+      .select("type, event_id, video_media(media_id, is_removed, media(kind, created_at, status))")
       .eq("id", videoId)
       .maybeSingle();
     if (error) return explain(error);
     const all = (video?.video_media ?? []) as unknown as VideoFile[];
-    const files = all.filter(({ media }) => !isGone(media.created_at));
+    const files = all.filter(({ media }) => !isGone(media));
     const changing = files.filter(({ media_id }) => chosen.has(media_id));
     if (!video || changing.length === 0) return { problem: FILES_ARE_GONE };
 
@@ -207,13 +222,13 @@ async function addRender(
 ): Promise<Result> {
   const { data: video, error } = await supabase
     .from("videos")
-    .select("type, video_media(is_removed, media(created_at))")
+    .select("type, video_media(is_removed, media(created_at, status))")
     .eq("id", videoId)
     .maybeSingle();
   if (error) return explain(error);
   if (!video) return { problem: VIDEO_IS_GONE };
   const files = video.video_media as unknown as VideoFile[];
-  if (files.every(({ is_removed, media }) => is_removed || isGone(media.created_at))) {
+  if (files.every(({ is_removed, media }) => is_removed || isGone(media))) {
     const what = video.type === "reel" ? "a clip" : "photos or clips";
     return { problem: `This video is still empty. Go back and add ${what} first.` };
   }
@@ -229,7 +244,7 @@ async function addRender(
 type VideoFile = {
   media_id: string;
   is_removed: boolean;
-  media: { kind: "photo" | "clip"; created_at: string };
+  media: { kind: "photo" | "clip"; created_at: string; status: string };
 };
 
 function explainTooMany(type: VideoType, files: VideoFile[]) {

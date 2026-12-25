@@ -15,7 +15,6 @@ import { setRemoved } from "@/lib/event-actions";
 import type { VideoType } from "@/lib/event-rules";
 import type { Counts } from "@/lib/events";
 import { MAX_PHOTOS } from "@/lib/photo-rules";
-import { KEPT_DAYS } from "@/lib/upload-age";
 import type { Media } from "@/lib/videos";
 import { type ChangeRemoved, countKinds, MediaGrid } from "./media-grid";
 import {
@@ -48,7 +47,7 @@ export function MediaSection({
 }: {
   video: { id: string; type: VideoType };
   media: Media[];
-  /** How many files were deleted because they were too old */
+  /** How many files were deleted, after 30 days or to make room */
   gone: Counts;
   canEdit: boolean;
 }) {
@@ -141,7 +140,7 @@ function useRemoving(videoId: string, media: Media[]) {
 }
 
 const explainGone = (gone: Counts) =>
-  `${countsText(gone)} ${gone.photos + gone.clips === 1 ? "was" : "were"} deleted from the storage, as always after ${KEPT_DAYS} days. Finished videos stay.`;
+  `${countsText(gone)} ${gone.photos + gone.clips === 1 ? "was" : "were"} deleted from the storage: after 30 days, or earlier to make room. Finished videos stay.`;
 
 function explainEmpty(isReel: boolean, canEdit: boolean) {
   const limits = "A clip can be 3 to 60 seconds long.";

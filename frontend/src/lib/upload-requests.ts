@@ -55,6 +55,7 @@ export async function countMedia(supabase: Database, videoId: string, kind: Kind
     .eq("video_id", videoId)
     .eq("is_removed", false)
     .eq("media.kind", kind)
+    .eq("media.status", "ready")
     .gt("media.created_at", oldestUpload());
   if (exceptId) question = question.neq("media_id", exceptId);
   const { count, error } = await question;

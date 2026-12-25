@@ -82,11 +82,11 @@ report(
 
 // The same place twice: the storage keeps the older file as a hidden version, which also takes up space.
 await put(await uploadLink(large, "text/plain", content.length), content);
-const full = await measureStorage();
+const full = (await measureStorage()).bytes;
 await deleteFolder(folder);
 report(
   "Deleting a folder frees its space, with hidden versions",
-  full - (await measureStorage()) === size + content.length &&
+  full - (await measureStorage()).bytes === size + content.length &&
     (await readStart(large, 4)) === undefined,
 );
 report("Other files stay", (await readStart(key, 4))?.size === content.length);

@@ -11,4 +11,6 @@ const HOUR = 60 * 60 * 1000; // milliseconds
  */
 export const oldestUpload = () => new Date(Date.now() - (KEPT_DAYS * 24 - 12) * HOUR).toISOString();
 
-export const isGone = (uploadedAt: string) => Date.parse(uploadedAt) < Date.parse(oldestUpload());
+/** Also true if the admin deleted the file earlier, to make room (used-uploads.ts) */
+export const isGone = (file: { created_at: string; status?: string }) =>
+  file.status === "deleted" || Date.parse(file.created_at) < Date.parse(oldestUpload());

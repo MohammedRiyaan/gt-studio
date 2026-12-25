@@ -456,6 +456,7 @@ Done when
 - Built: previews now go into the folder that is emptied after 30 days, so only final videos are kept. Previews from before today stay until their event is deleted.
 - Built: deleting an event also deletes its photos, clips and videos in the storage, with hidden versions. If that breaks off, the event stays, and "Delete event" can be pressed again. The question now says that finished videos are lost too.
 - Built: a storage meter on the Events page, only for the admin. From 8 GB on, a warning stands at the top of the page. If the storage doesn't answer, only the meter is missing.
+- Built, after your answer to question 6: the warning has a button, such as "Free up 2.1 GB". It lists the approved videos and asks first, then deletes their uploaded photos and clips. The finished videos stay. Left out are videos that aren't approved, and ones with a newer render or newer files. For this, the database has a small new migration (`0011`), and its 65 tests pass.
 - Built: `backup.py` saves the database into `backend/backups/`, and puts back what is missing after asking (`docs/backup.md`). It has no logins or passwords.
 - Built: `.github/workflows/keep-alive.yml` asks the database three small questions, twice a day (`docs/keep-alive.md`). Nothing is on GitHub yet, so it doesn't run before Day 23.
 - On the real services: the bucket has the 30-day rule. Your approved reel is there, and so is its raw clip. The bucket holds about 400 MB, 4% of the free 10 GB. Deleting 900 tiny test files took 1.7 s, and measuring takes 0.5 to 2 s. `npm run check:storage` has five new checks. The script of the keep-alive got its answers, and failed as it should with a wrong key.
@@ -779,7 +780,6 @@ None yet.
 
 | No. | Question | Needed by | My suggestion |
 |---|---|---|---|
-| 6 | What should happen if storage nears 8 GB before the 30 days are over? | Day 20 | Show the warning with a button to delete the raw files of videos you already approved. Nothing is deleted early without you. Until you decide, only the warning is built. |
 | 7 | Which final videos should be kept? Now every one stays until its event is deleted, also old versions that you replaced or never approved | Day 20 | When you approve a video, delete the older final versions of the same video. |
 
 ### Made
@@ -830,6 +830,7 @@ None yet.
 | 26 Dec 2026 | Only a final video can be approved, and only an approved one can be downloaded | A preview is rough (720p, 15 frames a second), so it should not be posted by mistake |
 | 26 Dec 2026 | A download link works for 15 minutes | Long enough to continue after a short break in the connection, and short if somebody copies it |
 | 25 Dec 2026 | The render laptop has its own storage key | It can be shut out without changing the website, and the other way round |
+| 26 Dec 2026 | When the storage nears 8 GB, the admin can delete the photos and clips of approved videos early, with a button in the warning | You chose it (question 6). Nothing is deleted early without you |
 | 26 Dec 2026 | The website works out from a file's age that it is gone | Backblaze sends no message, and this needs no extra program that could stop |
 | 26 Dec 2026 | Previews are deleted after 30 days, like uploads | Only final videos are kept long-term, and a preview can be made again |
 | 26 Dec 2026 | Deleting an event deletes its files first, then the event | If something breaks off, the event is still there to try again, and no school media is forgotten in the storage |

@@ -62,7 +62,7 @@ class Jobs:
     def list_media(self, video_id: str) -> list[dict]:
         """The photos and clips of a video, without the ones that were removed on the review screen or are too old."""
         columns = "media!inner(id, kind, file_name, file_type, storage_key)"
-        query = {"select": columns, "video_id": f"eq.{video_id}", "is_removed": "is.false"}
+        query = {"select": columns, "video_id": f"eq.{video_id}", "is_removed": "is.false", "media.status": "eq.ready"}
         query["media.created_at"] = f"gt.{(datetime.now(UTC) - UPLOADS_LAST).isoformat()}"
         return [row["media"] for row in self.ask("GET", "video_media", query)]
 

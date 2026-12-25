@@ -20,6 +20,7 @@ They run in the order of their numbers, and each one runs only once.
 | `0008_render_choices.sql` | The music of a render, and only one unfinished render for each video |
 | `0009_live_status.sql` | Live messages about renders, and how often a render was begun |
 | `0010_approval.sql` | When the admin approved a finished video |
+| `0011_deleted_media.sql` | Marks photos and clips that the admin deleted early to make room |
 
 ## How the tables belong together
 
@@ -94,7 +95,7 @@ Supabase and do steps 1 and 2 again. Events and videos stay.
 
 ## Changing the database
 
-1. Add a file with the next number, for example `0011_new_table.sql`. Never edit a file that already ran.
+1. Add a file with the next number, for example `0012_new_table.sql`. Never edit a file that already ran.
 2. For a new table: switch on Row Level Security, then add its grants and rules in the same file.
    Without them, nobody can reach the table.
 3. Add the table to `tests/test_access.py`, then run both commands above.

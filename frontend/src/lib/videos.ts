@@ -36,11 +36,12 @@ type Row = {
   storage_key: string;
   thumbnail_key: string | null;
   created_at: string;
+  status: string;
 };
 
 /**
  * One video with its photos and clips, the newest first, also the removed ones. "gone" counts the ones that were deleted
- * after 30 days. Shows the "not found" page if there is no such video.
+ * after 30 days or to make room. Shows the "not found" page if there is no such video.
  */
 export async function getVideo(eventId: string, videoId: string) {
   if (!isId(eventId) || !isId(videoId)) notFound();
@@ -50,7 +51,7 @@ export async function getVideo(eventId: string, videoId: string) {
     .select(
       `type, title, events(name, event_date),
        video_media(is_removed, media(id, kind, file_name, file_type, size_bytes, duration_seconds, storage_key,
-         thumbnail_key, created_at))`,
+         thumbnail_key, created_at, status))`,
     )
     .eq("id", videoId)
     .eq("event_id", eventId)
@@ -64,7 +65,7 @@ export async function getVideo(eventId: string, videoId: string) {
     ...(media as unknown as Row),
     isRemoved: is_removed as boolean,
   }));
-  const gone = rows.filter(({ created_at }) => isGone(created_at));
+  const gone = rows.filter(isGone);
   const media = rows
     .filter((row) => !gone.includes(row))
     .sort((a, b) => b.created_at.localeCompare(a.created_at))

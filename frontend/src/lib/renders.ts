@@ -83,7 +83,7 @@ export async function getRenders(supabase: Database, videoId: string): Promise<R
   // Supabase's library can't read the names in COLUMNS. Previews are deleted after 30 days, like uploads.
   const rows = (data as unknown as Row[]).filter(
     ({ quality, status, created_at }) =>
-      !(quality === "preview" && status === "done" && isGone(created_at)),
+      !(quality === "preview" && status === "done" && isGone({ created_at })),
   );
   const finished = rows.find(({ result_key }) => result_key);
   const approved = rows.find(({ approved_at }) => approved_at);

@@ -163,7 +163,7 @@ nowhere else. In the videos it is the main shape (see Videos).
 - **Short message:** confirms something that worked and leaves after 6 seconds. Problems stay until closed.
 - **Notice:** a message that stays on the page, on the soft tint of its status. In a form it sits right above the button.
 - **Storage:** a card with a progress bar below the events, only for the admin. When the storage is nearly full, an amber
-  notice also stands at the top of the page, with what to do.
+  notice also stands at the top of the page, with what to do and a button that says how much it frees.
 - **Uploads:** one button for photos and clips. One bar for all files together (it counts bytes, because clips are much
   larger), then a row with a small picture and its own bar for each file that is being sent right now, then "Cancel
   upload", which asks first. Files that didn't work are listed below by reason, with "Try again" if that can help.
