@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 6** (not started, waiting for "Start Day 6")
+**Current Day: Day 7** (not started, waiting for "Start Day 7"). Day 6 still needs one check with a blurry photo of yours.
 
 - The plan has 23 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -126,17 +126,17 @@ Done when
 **Goal:** The program keeps the good photos and says why it removed the others.
 
 Tasks
-- [ ] Set up Python in `backend/worker/` with pinned packages, Ruff and pytest
-- [ ] Fix photo rotation, read iPhone HEIC photos, resize to about 2160 px
-- [ ] Find blurry photos, with an adjustable limit
-- [ ] Group near-duplicates and keep the sharpest one
-- [ ] Write a report with the result and the reason for every photo
-- [ ] Write tests for sharp, blurry, sideways, duplicate, HEIC and damaged files
+- [x] Set up Python in `backend/worker/` with pinned packages, Ruff and pytest
+- [x] Fix photo rotation, read iPhone HEIC photos, resize to about 2160 px
+- [x] Find blurry photos, with an adjustable limit
+- [x] Group near-duplicates and keep the sharpest one
+- [x] Write a report with the result and the reason for every photo
+- [x] Write tests for sharp, blurry, sideways, duplicate, HEIC and damaged files
 
 Done when
-- [ ] One command on `demo/` gives a folder of kept photos and a list of removed ones with reasons
+- [x] One command on `demo/` gives a folder of kept photos and a list of removed ones with reasons
 - [ ] A blurry photo of your own (kept in `media/`, which Git ignores) is removed as "blurry"
-- [ ] All tests pass
+- [x] All tests pass
 
 ### Day 7: Clip processing
 **Goal:** Long phone clips become short, clean pieces that are ready for the video.
@@ -446,6 +446,21 @@ Done when
 
 ## Daily Log
 
+### 25 Dec 2026: Day 6, photo filter
+- Built: `backend/worker/src/filters.py`. It turns photos the right way up, reads HEIC, resizes to 2160 px, removes blurry photos, near-duplicates and damaged files, and writes a report with a reason for every photo.
+- Command, inside `backend/worker/`: `.venv\Scripts\python src\filters.py ..\demo`. The result is in `backend/output/photos-demo/`: the folder `kept` and `report.json`.
+- Tests: `.venv\Scripts\python -m pytest` (19 tests, about 7 seconds). Code check: `.venv\Scripts\ruff check .`
+- To set up Python on another laptop, inside `backend/worker/`: `py -m venv .venv`, then `.venv\Scripts\python -m pip install -r requirements.txt`.
+- Two limits can be changed: `--blur-limit` (now 38, higher is stricter) and `--duplicate-limit` (now 8, higher removes more look-alikes).
+- Sharpness is measured in the sharpest parts of a photo, after light noise removal and brightening. Measuring the whole photo rejected sharp photos with a lot of sky, and accepted dark, grainy, blurry ones.
+- The limits were chosen with Windows' wallpapers and the demo pictures, blurred and darkened on purpose. They are not tuned on real event photos yet (Day 21).
+- Known limits: slightly soft photos stay in, and so can photos blurred by movement in one direction. Photos of the same scene from a clearly different angle count as different.
+- Kept photos lose their hidden notes, such as the GPS place. iPhone colours are converted, so they don't look pale.
+- Speed on this laptop: about 0.2 s for a 12-megapixel JPG and 0.5 s for a HEIC, so 200 photos take 1-2 minutes. Memory stayed near 1.1 GB, even with a 200-megapixel photo.
+- Checked: the tests also pass with Python 3.11, and six deliberate mistakes in the code were each caught by a test. Website lint and start are fine; the website was not changed.
+- Added four demo photos: blurry, duplicate, damaged and a sideways HEIC.
+- **Not tested: a real phone photo.** Put a blurry photo of your own (no students) in `backend/media/` and run the command with `..\media`.
+
 ### 25 Dec 2026: Day 5, YouTube template
 - Built: the landscape logo intro, title card and ending; four scene layouts; the length worked out from the media; music for the whole video; the quick preview. The layouts are described in `DESIGN.md`.
 - Commands, inside `backend/video/`: `npm run demo:youtube` (9 photos, 4 clips) and `npm run demo:youtube:large` (50 photos, 20 clips). Add `-- --preview` to any video command for the preview.
@@ -570,4 +585,5 @@ None yet.
 | 24 Dec 2026 | Two main folders, `frontend/` and `backend/`, that never import each other's files | You asked for it. It is the common structure, and the office laptop needs only the backend |
 | 25 Dec 2026 | The preview is 720p at 15 frames a second; final videos stay at 30 | Drawing a small frame takes almost as long as a large one, so only fewer frames make it clearly faster |
 | 25 Dec 2026 | In YouTube videos, scenes fade into each other, and only every sixth one uses the doorway | A doorway at every change would become tiring |
+| 25 Dec 2026 | The photo filter keeps a photo when in doubt | A soft photo can still be removed on the review screen, but a good photo that was removed is easily missed |
 | 23 Dec 2026 | Skills made by others stay out of Git; `skills-lock.json` lists them | Keeps the public repo to our own work |

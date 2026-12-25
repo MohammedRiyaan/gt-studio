@@ -1,0 +1,12 @@
+# Settings for the code checker (Ruff) and the tests (pytest)
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+# E, F: mistakes. I: order of imports. B: common traps. UP: old ways of writing things.
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

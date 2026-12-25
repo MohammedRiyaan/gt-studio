@@ -1,0 +1,15 @@
+# Packages the render worker needs. Exact versions, so every laptop gets the same ones.
+# They work with Python 3.11 and newer. Install: .venv\Scripts\python -m pip install -r requirements.txt
+
+# Reading and changing photos (pillow-heif adds iPhone HEIC photos)
+pillow==13.0.0
+pillow_heif==1.9.0
+
+# Finding blurry photos and near-duplicates
+opencv-python-headless==5.1.0.95
+ImageHash==5.0.3
+
+# Needed by the packages above
+numpy==2.4.6
+scipy==1.17.1
+PyWavelets==1.9.0

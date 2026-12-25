@@ -1,0 +1,4 @@
+# Extra tools for working on the code. The office laptop doesn't need them.
+-r requirements.txt
+ruff==0.17.8
+pytest==9.2.0
