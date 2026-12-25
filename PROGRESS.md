@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 13** (built and tested here; the test on your phone is still open).
+**Current Day: Day 14** (not started, waiting for "Start Day 14").
 
 - The plan has 23 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -255,8 +255,8 @@ Tasks
 - [x] Show a still picture for each clip, and enforce the limits: exactly 1 clip for a reel, up to 200 photos and 50 clips for a YouTube video
 
 Done when
-- [ ] A 100 MB clip uploads from your phone, and 20 seconds of airplane mode only repeats a small part
-- [ ] A Full HD 60 fps clip from your Galaxy S24 uploads and plays
+- [x] A 100 MB clip uploads from your phone, and 20 seconds of airplane mode only repeats a small part
+- [x] A Full HD 60 fps clip from your Galaxy S24 uploads and plays
 - [x] A 90-second clip is refused before uploading
 - [x] A second clip for a reel, and the 51st clip for a YouTube video, are refused with a clear reason
 
@@ -450,7 +450,7 @@ Done when
 ## Daily Log
 
 ### 25 Dec 2026: Day 13, clip uploads
-- **Still open: your test on the phone.** It covers a clip of about 100 MB with 20 seconds of airplane mode, and an original Full HD 60 fps clip from the S24.
+- **You tested it on your phone** with the real storage and database, and confirmed that both checks work: the large clip with airplane mode, and playing a clip from the S24. The website's log shows one clip upload in that test (18 requests for parts, so at most 90 MB) and no errors.
 - Built: a reel's page takes one clip, and a YouTube video's page takes photos and clips together, with one button. Tapping a clip plays it.
 - How a clip is sent: in parts of 5 MB, three at a time, straight to the storage. Only a part that failed is sent again. The server then puts the parts together, checks the file, and only then adds it to the video. After a longer problem, "Try again" sends only what is missing.
 - Refused before uploading, with a reason: clips over 60 seconds, under 3 seconds or over 200 MB, damaged files, and other file types. The 3 seconds are the render laptop's rule from Day 7. The length is read from the file itself, so it also works in browsers that can't open HEVC.
