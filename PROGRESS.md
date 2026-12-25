@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 17** (not started, waiting for "Start Day 17"). One check of Day 16 is still open: your test on the phone.
+**Current Day: Day 17** (not started, waiting for "Start Day 17").
 
 - The plan has 23 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -302,7 +302,7 @@ Tasks
 - [x] Log files that don't grow forever
 
 Done when
-- [ ] The status on your phone changes without refreshing the page
+- [x] The status on your phone changes without refreshing the page
 - [x] Stopping the worker shows "offline" within about 3 minutes
 - [x] Closing the worker in the middle of a render, then starting it again, still finishes the job
 - [x] A job with only blurry photos fails with a reason you understand
@@ -450,7 +450,7 @@ Done when
 ## Daily Log
 
 ### 26 Dec 2026: Day 16, live status and failures
-- **Still open: your test on the phone** with the real services. It is the first "Done when" item: the status changes without refreshing.
+- **You tested it on your phone** with the real storage and database, and confirmed that it works. The worker's log shows the preview of a reel, done 41 seconds after the worker took it. A YouTube video from only one file failed with a clear reason: too little media for 2 minutes.
 - Built: the video's page changes by itself between waiting, rendering, done and failed. Supabase tells the page about each change. The page also asks every 30 seconds, in case a network blocks that connection, and as soon as you come back to it.
 - Built: the worker gives a sign every minute. Without one, the page shows "Render laptop offline", when it was last seen, and what happens to the video.
 - Built: a failed render shows its reason, with "Retry" (same quality and music) and "Change quality or music".
