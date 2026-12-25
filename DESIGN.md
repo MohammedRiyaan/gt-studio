@@ -166,7 +166,12 @@ nowhere else. In the videos it is the main shape (see Videos).
   larger), then a row with a small picture and its own bar for each file that is being sent right now, then "Cancel
   upload", which asks first. Files that didn't work are listed below by reason, with "Try again" if that can help.
 - **Media grid:** square small pictures, 3 in a row on phones. They are cut to a square only here, never in a video.
-  A clip has a play sign and its length in the corner, and plays in a dialog. A reel's one clip is shown upright and larger.
+  A clip has a play sign and its length in the corner. A reel's one clip is shown upright and larger. Above the grid,
+  buttons with counts choose what is shown: all, photos, clips or removed.
+- **Selecting several:** "Select" puts a circle on each picture. A navy bar stays at the bottom, above the phone's menu,
+  with the number, "Select all" and "Remove" or "Restore". Removing doesn't ask first, because it can be undone.
+- **Large view:** one photo or clip on a navy screen, never cut. Swipe, arrow keys or the two round buttons go on. The
+  small picture is there at once, and the full photo follows. A removed one turns pale, says "Removed" and can be restored.
 - **Loading placeholder:** the shape of what is coming. It fades gently and never slides.
 - **Empty state:** says what will be here and how to begin.
 - **Error state:** says what happened, then offers the way forward.

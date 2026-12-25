@@ -5,6 +5,7 @@ import {
   MAX_PHOTOS,
   MAX_THUMBNAIL_BYTES,
   PHOTO_ENDINGS,
+  TOO_MANY_PHOTOS,
 } from "@/lib/photo-rules";
 import { mediaKeys, uploadLink } from "@/lib/storage";
 import { countMedia, forUploadsTo, isSize, refuse } from "@/lib/upload-requests";
@@ -28,7 +29,7 @@ export async function POST(
       return refuse("The small picture is too large.");
     }
     if ((await countMedia(supabase, videoId, "photo")) >= MAX_PHOTOS) {
-      return refuse(`This video already has ${MAX_PHOTOS} photos.`);
+      return refuse(TOO_MANY_PHOTOS);
     }
 
     const photoId = crypto.randomUUID();

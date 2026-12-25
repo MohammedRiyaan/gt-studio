@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 14** (not started, waiting for "Start Day 14").
+**Current Day: Day 14** (built, waiting for your test on the phone).
 
 - The plan has 23 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -264,15 +264,15 @@ Done when
 **Goal:** The admin checks the uploads for a YouTube video quickly and removes what shouldn't be used. A reel only needs a look at its one clip.
 
 Tasks
-- [ ] Thumbnail grid that stays smooth with 200 photos
-- [ ] Large view with swipe and arrow keys, where clips also play
-- [ ] Remove and restore, one at a time or several together
-- [ ] Filter by photos and clips
+- [x] Thumbnail grid that stays smooth with 200 photos
+- [x] Large view with swipe and arrow keys, where clips also play
+- [x] Remove and restore, one at a time or several together
+- [x] Filter by photos and clips
 
 Done when
 - [ ] 200 demo photos scroll smoothly on your phone
 - [ ] You remove three, restore one, and the counts are right
-- [ ] A signed-out visitor can't open the review screen
+- [x] A signed-out visitor can't open the review screen
 
 ### Day 15: Render jobs
 **Goal:** Pressing "Start render" on the website makes the laptop produce the video.
@@ -448,6 +448,22 @@ Done when
 ---
 
 ## Daily Log
+
+### 25 Dec 2026: Day 14, review screen
+- **Still open: your test on the phone** (200 photos scroll smoothly; remove three, restore one). 200 numbered demo photos for it are in `media/demo-200/` on this laptop. Git ignores that folder.
+- Built: reviewing happens on the video's own page, where the photos and clips already are. Buttons with counts show all, photos, clips or removed ones.
+- Tapping a picture opens it on the whole screen. Swipe, arrow keys or the two round buttons go to the next one. Clips play there too. The small picture shows at once; the full photo loads only when you stop at it, which saves mobile data.
+- Remove and restore one in the large view, or several with "Select" and "Select all". Nothing is deleted: removed files stay in the storage until the 30 days are over, and wait under "Removed".
+- A wrong clip in a reel can now be replaced: "Remove clip", then choose another. This closes the known gap from Day 13.
+- The limits count only what is used. Restoring is refused if the video would get more than 200 photos, 50 clips, or a second clip in a reel. A removed file that is chosen again is not uploaded twice; a message says to restore it.
+- **Fixed while testing:** if the connection broke in the middle of the server's answer, a photo could look removed although it wasn't. The screen now remembers each change itself, and takes it back if it failed. Several files are changed in one request, so either all change or none.
+- Tested with stand-ins for B2 and Supabase on this laptop, in development mode and as a finished build: 200 photos and 10 clips, no internet, a database that doesn't answer, an expired login, removing during an upload, quick removals one after another, leaving and coming back, and working by keyboard only.
+- Speed: with the laptop's processor slowed down 6 times, no step of scrolling took longer than 35 ms. The page is 53 KB for 210 files, plus the small pictures.
+- A signed-out visitor lands on the login page. Copied requests sent signed out and as the demo account were refused, and so were damaged ones. The demo account can look, but has no buttons to change anything.
+- Checked at 360 to 1440 px: no sideways scrolling, everything to tap is at least 44 px, no browser errors.
+- Good to know: the numbers on the events pages count everything that was uploaded, also removed files, because those are still stored.
+- Known gap: only Safari can show a HEIC photo in full. Other browsers show the small picture, with a note.
+- Not tested: Safari (iPhone and iPad), and removing with the real database.
 
 ### 25 Dec 2026: Day 13, clip uploads
 - **You tested it on your phone** with the real storage and database, and confirmed that both checks work: the large clip with airplane mode, and playing a clip from the S24. The website's log shows one clip upload in that test (18 requests for parts, so at most 90 MB) and no errors.
@@ -718,4 +734,6 @@ None yet.
 | 25 Dec 2026 | The website's storage key works for one bucket only. The bucket's rules are set with a second key that is deleted right away | If the website's key ever leaks, the rules and other buckets are safe |
 | 25 Dec 2026 | The website gets a premium look after the main work is done (Day 20) | You asked for it. All screens exist by then, so they can be designed together |
 | 25 Dec 2026 | Photos and clips are chosen with one button and shown in one grid | On a phone you can select everything of an event at once |
+| 25 Dec 2026 | Reviewing is part of the video's page, not a page of its own | The photos are already there, so it saves a step on the phone |
+| 25 Dec 2026 | Removing doesn't ask first, and removed files stay under "Removed" | It can be undone, and a question for each of 200 photos would be slow |
 | 23 Dec 2026 | Skills made by others stay out of Git; `skills-lock.json` lists them | Keeps the public repo to our own work |

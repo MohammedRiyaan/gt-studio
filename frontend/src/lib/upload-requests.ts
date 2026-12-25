@@ -46,7 +46,7 @@ export const refuse = (problem: string, status = 400) => Response.json({ problem
 export const isSize = (size: unknown, max: number): size is number =>
   Number.isInteger(size) && Number(size) > 0 && Number(size) <= max;
 
-/** How many photos or clips the video has, without counting the one with "exceptId". */
+/** How many photos or clips the video uses, without removed ones and without the one with "exceptId". */
 export async function countMedia(supabase: Database, videoId: string, kind: Kind, exceptId = "") {
   let question = supabase
     .from("video_media")

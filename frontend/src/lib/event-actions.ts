@@ -1,6 +1,7 @@
 "use server";
 
 import { explainIfNotAdmin } from "./account";
+import { explainTooManyClips, MAX_CLIPS } from "./clip-rules";
 import {
   checkEventDate,
   checkEventName,
@@ -8,17 +9,21 @@ import {
   checkVideoType,
   isId,
   tidy,
+  type VideoType,
 } from "./event-rules";
+import { MAX_PHOTOS, TOO_MANY_PHOTOS } from "./photo-rules";
 import type { Result } from "./result";
 import { createClient } from "./supabase/server";
 
-// What the buttons and forms for events do on the server. Anybody on the internet can call these, so each one
-// checks the login and its input itself. The rules in database/ are the last lock.
+// What the buttons and forms for events and their videos do on the server. Anybody on the internet can call these, so
+// each one checks the login and its input itself. The rules in database/ are the last lock.
 
 // A slow answer can still have been saved, so this must not promise that nothing happened.
 const NO_ANSWER =
   "The database didn't answer in time. Check in Events whether it worked, then try again.";
 const EVENT_IS_GONE = "This event no longer exists. Go back to Events to see the current list.";
+const TRY_AGAIN = "The database didn't answer. Try again in a moment.";
+const FILES_ARE_GONE = "These files are no longer in this video. Reload the page to see what is.";
 
 /** "id" is the new event. */
 export async function createEvent(form: FormData): Promise<Result> {
@@ -70,6 +75,61 @@ export async function createVideo(eventId: string, form: FormData): Promise<Resu
       .insert({ event_id: eventId, type, title: tidy(title) });
     return error ? explain(error) : {};
   });
+}
+
+/**
+ * The review screen: takes photos and clips out of a video, or puts them back. The files themselves stay in the storage.
+ * Doing this twice is harmless.
+ */
+export async function setRemoved(
+  videoId: string,
+  mediaIds: string[],
+  isRemoved: boolean,
+): Promise<Result> {
+  // The types above are only a promise of our own screen. Another request can send anything.
+  if (typeof videoId !== "string" || !isId(videoId)) return { problem: FILES_ARE_GONE };
+  if (!Array.isArray(mediaIds) || typeof isRemoved !== "boolean") {
+    return { problem: FILES_ARE_GONE };
+  }
+  const chosen = new Set(mediaIds);
+
+  const result = await asAdmin(async (supabase) => {
+    const { data: video, error } = await supabase
+      .from("videos")
+      .select("type, event_id, video_media(media_id, is_removed, media(kind))")
+      .eq("id", videoId)
+      .maybeSingle();
+    if (error) return explain(error);
+    const files = (video?.video_media ?? []) as unknown as VideoFile[];
+    const changing = files.filter(({ media_id }) => chosen.has(media_id));
+    if (!video || changing.length === 0) return { problem: FILES_ARE_GONE };
+
+    if (!isRemoved) {
+      const used = files.filter((file) => !file.is_removed || chosen.has(file.media_id));
+      const problem = explainTooMany(video.type, used);
+      if (problem) return { problem };
+    }
+    // One request for all of them, so either all are changed or none.
+    const { error: changeError } = await supabase.from("video_media").upsert(
+      changing.map(({ media_id }) => ({
+        video_id: videoId,
+        media_id,
+        event_id: video.event_id,
+        is_removed: isRemoved,
+      })),
+      { onConflict: "video_id,media_id" },
+    );
+    return changeError ? explain(changeError) : {};
+  });
+  return result.problem === NO_ANSWER ? { problem: TRY_AGAIN } : result;
+}
+
+type VideoFile = { media_id: string; is_removed: boolean; media: { kind: "photo" | "clip" } };
+
+function explainTooMany(type: VideoType, files: VideoFile[]) {
+  const clips = files.filter(({ media }) => media.kind === "clip").length;
+  if (clips > MAX_CLIPS[type]) return explainTooManyClips(type);
+  if (files.length - clips > MAX_PHOTOS) return TOO_MANY_PHOTOS;
 }
 
 /** Does the work only if the admin is logged in. Otherwise gives back a message. */

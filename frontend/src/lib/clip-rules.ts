@@ -40,7 +40,7 @@ export function explainLength(seconds: unknown) {
 
 export const explainTooManyClips = (type: VideoType) =>
   type === "reel"
-    ? "A reel is made from exactly one clip. For another clip, create another reel."
+    ? "A reel is made from exactly one clip. To use another one, remove the current clip first."
     : `A YouTube video can have at most ${MAX_CLIPS.youtube} clips.`;
 
 // Clips are uploaded in parts, so a bad connection only costs one part and not the whole clip.

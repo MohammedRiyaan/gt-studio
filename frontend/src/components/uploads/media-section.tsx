@@ -11,10 +11,11 @@ import { useMessage } from "@/components/ui/messages";
 import { Notice } from "@/components/ui/notice";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { explainTooManyClips, isClipType, MAX_CLIPS } from "@/lib/clip-rules";
+import { setRemoved } from "@/lib/event-actions";
 import type { VideoType } from "@/lib/event-rules";
 import { MAX_PHOTOS } from "@/lib/photo-rules";
 import type { Media } from "@/lib/videos";
-import { MediaGrid } from "./media-grid";
+import { type ChangeRemoved, countKinds, MediaGrid } from "./media-grid";
 import {
   addFiles,
   cancelUploads,
@@ -29,22 +30,22 @@ import {
 const CLIPS = "video/mp4,video/quicktime,.mov";
 const PHOTOS = "image/jpeg,image/png,image/heic,image/heif,.heic,.heif";
 
-const count = (kinds: Media["kind"][]) => ({
-  photos: kinds.filter((kind) => kind === "photo").length,
-  clips: kinds.filter((kind) => kind === "clip").length,
-  videos: 0,
-});
 const kindOf = ({ type }: Upload): Media["kind"] => (isClipType(type) ? "clip" : "photo");
+const countUploads = (uploads: Upload[]) =>
+  countKinds(uploads.map((upload) => ({ kind: kindOf(upload) })));
 
-/** The photos and clips of a YouTube video, or the one clip of a reel. The admin can also add new ones here. */
+/**
+ * The photos and clips of a YouTube video, or the one clip of a reel. The admin can add new ones here, and remove what
+ * shouldn't be used.
+ */
 export function MediaSection({
   video,
   media,
-  canAdd,
+  canEdit,
 }: {
   video: { id: string; type: VideoType };
   media: Media[];
-  canAdd: boolean;
+  canEdit: boolean;
 }) {
   const uploads = useUploads().filter((upload) => upload.videoId === video.id);
   useAfterUploading(uploads);
@@ -58,15 +59,17 @@ export function MediaSection({
       kind: kindOf(upload),
       name: upload.file.name,
       size: upload.file.size,
+      type: upload.type!,
       thumbnail: upload.preview,
       seconds: upload.seconds,
-      link: upload.link,
+      link: upload.link!,
+      isRemoved: false,
     }))
     .reverse();
-  const all = [...arrived, ...media];
+  const { all, changeRemoved } = useRemoving(video.id, [...arrived, ...media]);
 
   const isReel = video.type === "reel";
-  const { photos, clips } = count(all.map(({ kind }) => kind));
+  const { clips } = countKinds(all.filter(({ isRemoved }) => !isRemoved));
   const reelIsFull =
     isReel &&
     (clips > 0 || uploads.some((upload) => isActive(upload) || upload.state === "failed"));
@@ -75,12 +78,13 @@ export function MediaSection({
     <Card className="mt-6 px-4! sm:px-6!">
       <h2 className="mb-3 heading">{isReel ? "Clip" : "Photos and clips"}</h2>
       {!isReel && all.length > 0 && (
-        <p className="text-muted tabular-nums">
-          {photos} of at most {MAX_PHOTOS} photos, {clips} of at most {MAX_CLIPS.youtube} clips
+        <p className="text-muted">
+          Tap a picture to see it large. A YouTube video can have up to {MAX_PHOTOS} photos and{" "}
+          {MAX_CLIPS.youtube} clips.
         </p>
       )}
-      {all.length === 0 && <p className="text-muted">{explainEmpty(isReel, canAdd)}</p>}
-      {canAdd && (
+      {all.length === 0 && <p className="text-muted">{explainEmpty(isReel, canEdit)}</p>}
+      {canEdit && (
         <>
           {isReel && clips > 0 && <p className="text-muted">{explainTooManyClips("reel")}</p>}
           {!reelIsFull && <ChooseFiles video={video} media={all} />}
@@ -88,17 +92,48 @@ export function MediaSection({
           <Problems videoId={video.id} uploads={uploads} />
         </>
       )}
-      <MediaGrid media={all} isLarge={isReel} />
+      <MediaGrid media={all} isReel={isReel} canEdit={canEdit} onChange={changeRemoved} />
     </Card>
   );
 }
 
-function explainEmpty(isReel: boolean, canAdd: boolean) {
+/**
+ * Removes and restores. The screen shows it right away, and takes it back if it didn't work. It remembers the changes
+ * itself instead of loading the whole list again: on a weak connection that is slow, and can break off halfway.
+ */
+function useRemoving(videoId: string, media: Media[]) {
+  const [changes, setChanges] = useState<Record<string, boolean>>({});
+
+  const changeRemoved: ChangeRemoved = async (ids, isRemoved) => {
+    setChanges((old) => ({ ...old, ...Object.fromEntries(ids.map((id) => [id, isRemoved])) }));
+    const { problem } = await setRemoved(videoId, ids, isRemoved).catch(() => ({
+      problem: "No connection. Check your internet, then try again.",
+    }));
+    if (problem) {
+      setChanges((old) => {
+        // A file that was changed again in the meantime keeps its newer state.
+        const failed = ids.filter((id) => old[id] === isRemoved);
+        return { ...old, ...Object.fromEntries(failed.map((id) => [id, !isRemoved])) };
+      });
+    }
+    return problem;
+  };
+
+  const all = media.map((one) => {
+    const isRemoved = changes[one.id] ?? one.isRemoved;
+    return isRemoved === one.isRemoved ? one : { ...one, isRemoved };
+  });
+  return { all, changeRemoved };
+}
+
+function explainEmpty(isReel: boolean, canEdit: boolean) {
   const limits = "A clip can be 3 to 60 seconds long.";
   if (isReel) {
-    return canAdd ? `No clip yet. A reel is made from exactly one clip. ${limits}` : "No clip yet.";
+    return canEdit
+      ? `No clip yet. A reel is made from exactly one clip. ${limits}`
+      : "No clip yet.";
   }
-  if (!canAdd) return "No photos or clips yet.";
+  if (!canEdit) return "No photos or clips yet.";
   return `Nothing here yet. Choose up to ${MAX_PHOTOS} photos and ${MAX_CLIPS.youtube} clips. ${limits}`;
 }
 
@@ -156,9 +191,7 @@ function Progress({ videoId, uploads }: { videoId: string; uploads: Upload[] }) 
     <div className="mt-6">
       <ProgressBar
         label={
-          isOnline
-            ? `Uploading ${countsText(count(current.map(kindOf)))}`
-            : "Waiting for the internet"
+          isOnline ? `Uploading ${countsText(countUploads(current))}` : "Waiting for the internet"
         }
         value={percent}
         note={
@@ -306,7 +339,7 @@ function useAfterUploading(uploads: Upload[]) {
   const wasUploading = useRef(false);
   const isUploading = uploads.some(isActive);
   const done = uploads.filter(({ state, isCurrent }) => state === "done" && isCurrent);
-  const arrived = countsText(count(done.map(kindOf)));
+  const arrived = countsText(countUploads(done));
 
   useEffect(() => {
     if (wasUploading.current && !isUploading) {

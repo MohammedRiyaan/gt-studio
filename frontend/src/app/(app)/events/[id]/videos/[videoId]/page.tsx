@@ -45,7 +45,7 @@ async function VideoDetails({ params }: Pick<Props, "params">) {
         <VideoShape type={type} />
         {VIDEO_TYPE_NAMES[type]}, {formatDay(event.day)}
       </p>
-      <MediaSection video={{ id: videoId, type }} media={media} canAdd={role === "admin"} />
+      <MediaSection video={{ id: videoId, type }} media={media} canEdit={role === "admin"} />
     </>
   );
 }

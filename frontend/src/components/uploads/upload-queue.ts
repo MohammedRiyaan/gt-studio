@@ -19,6 +19,7 @@ import {
   type PhotoType,
   readPhotoType,
   START_BYTES,
+  TOO_MANY_PHOTOS,
 } from "@/lib/photo-rules";
 import type { Media } from "@/lib/videos";
 import { readClipLength } from "./clip-length";
@@ -51,7 +52,7 @@ export type Upload = {
   memory: ClipMemory;
   /** The address of the small picture in this browser's memory */
   preview?: string;
-  /** The address of an uploaded clip in this browser's memory, to play it */
+  /** The address of an uploaded file in this browser's memory, to show or play it */
   link?: string;
   /** Its id in the database, once it has arrived */
   mediaId?: string;
@@ -105,22 +106,23 @@ export async function addFiles(
     ({ state, mediaId }) => state !== "refused" && !(mediaId && presentIds.has(mediaId)),
   );
   const known = new Set([...present, ...onTheWay.map(({ file }) => file)].map(describe));
+  const removed = new Set(present.filter(({ isRemoved }) => isRemoved).map(describe));
+  const used = present.filter(({ isRemoved }) => !isRemoved);
   const countClips =
-    present.filter(({ kind }) => kind === "clip").length +
+    used.filter(({ kind }) => kind === "clip").length +
     onTheWay.filter(({ type }) => isClipType(type)).length;
   let freeClips = MAX_CLIPS[video.type] - countClips;
-  let freePhotos = MAX_PHOTOS - (present.length + onTheWay.length - countClips);
+  let freePhotos = MAX_PHOTOS - (used.length + onTheWay.length - countClips);
 
   const added = files.map((file, index): Upload => {
     const { type, seconds } = checks[index];
     let { problem } = checks[index];
     const isClip = isClipType(type);
     if (!problem) {
-      if (known.has(describe(file))) problem = "Already chosen for this video.";
+      if (removed.has(describe(file))) problem = "Already uploaded. Restore it under “Removed”.";
+      else if (known.has(describe(file))) problem = "Already chosen for this video.";
       else if (isClip && freeClips <= 0) problem = explainTooManyClips(video.type);
-      else if (!isClip && freePhotos <= 0) {
-        problem = `A YouTube video can have at most ${MAX_PHOTOS} photos.`;
-      }
+      else if (!isClip && freePhotos <= 0) problem = TOO_MANY_PHOTOS;
     }
     if (!problem) {
       known.add(describe(file));
@@ -235,15 +237,16 @@ async function upload(
       shown = part;
       change(key, { sent: part });
     };
-    if (isClipType(type)) {
-      const clip = { file, type, seconds: seconds!, thumbnail };
-      const mediaId = await sendClip(videoId, clip, memory, onProgress, cancel);
-      change(key, { state: "done", sent: 1, mediaId, link: URL.createObjectURL(file) });
-    } else {
-      const photo = { file, type, thumbnail };
-      const mediaId = await sendPhoto(videoId, photo, onProgress, cancel);
-      change(key, { state: "done", sent: 1, mediaId });
-    }
+    const mediaId = isClipType(type)
+      ? await sendClip(
+          videoId,
+          { file, type, seconds: seconds!, thumbnail },
+          memory,
+          onProgress,
+          cancel,
+        )
+      : await sendPhoto(videoId, { file, type, thumbnail }, onProgress, cancel);
+    change(key, { state: "done", sent: 1, mediaId, link: URL.createObjectURL(file) });
   } catch (error) {
     // After "Cancel" the upload is no longer in the list, so this changes nothing.
     change(key, { state: "failed", problem: error instanceof Error ? error.message : "" });
