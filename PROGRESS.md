@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 12** (not started, waiting for "Start Day 12").
+**Current Day: Day 12** (built; it still needs your Backblaze B2 account, then the last checks on your phone).
 
 - The plan has 23 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -231,17 +231,17 @@ Done when
 **Needed from you:** A free Backblaze B2 account. You paste its keys into the local `.env` files yourself.
 
 Tasks
-- [ ] Check B2's exact free limits and rules, and keep the endpoint, region, bucket and keys in `.env` so a later move to R2 is easy
+- [x] Check B2's exact free limits and rules, and keep the endpoint, region, bucket and keys in `.env` so a later move to R2 is easy
 - [ ] Set up a private test bucket: allowed website addresses, and a rule that deletes raw files after 30 days
-- [ ] Write the server route that checks login, event, file type, size and count, then gives a short-lived upload link
-- [ ] Build the upload screen: choose many photos, progress for each one, automatic retry
-- [ ] Make a small thumbnail on the phone for each photo, including HEIC
-- [ ] Confirm that each file really arrived before listing it
+- [x] Write the server route that checks login, event, file type, size and count, then gives a short-lived upload link
+- [x] Build the upload screen: choose many photos, progress for each one, automatic retry
+- [x] Make a small thumbnail on the phone for each photo, including HEIC
+- [x] Confirm that each file really arrived before listing it
 
 Done when
 - [ ] 20 photos from your phone upload with visible progress, then show as thumbnails
 - [ ] Switching Wi-Fi off for 10 seconds doesn't lose the upload
-- [ ] A PDF and a 20 MB photo are refused with a clear reason
+- [x] A PDF and a 20 MB photo are refused with a clear reason
 - [ ] A photo's private link stops working after it expires
 
 ### Day 13: Clip uploads
@@ -446,6 +446,23 @@ Done when
 ---
 
 ## Daily Log
+
+### 25 Dec 2026: Day 12, photo uploads (not finished: the real storage is missing)
+- **Still open:** the Backblaze B2 account, the bucket with its rules, and the test on your phone. The steps are in `docs/storage.md`. After that, `npm run check:storage` inside `frontend/` checks the real storage in a few seconds.
+- Built: each video has its own page. On a YouTube video's page you choose photos, see the progress of each one, and then see them as small pictures.
+- How an upload works: the server checks the login, the video, the type, the size and the number of photos, then gives a link for exactly one file, valid for 10 minutes. The phone sends the photo straight to the storage. The server then looks in the storage whether the photo is really there, and only then adds it to the video.
+- After a problem, a photo is tried again by itself for about a minute. Without internet it waits as long as needed. Uploading goes on while you look at other pages of the website, but not after closing or reloading it (Day 13 adds a warning).
+- Refused, with a reason: other file types (also a PDF that is named .jpg), photos over 15 MB, more than 200 photos, and a photo that was already chosen for this video.
+- HEIC: iPhones read it themselves. For other browsers a reader (2 MB) is loaded, only when it is needed. If a small picture can't be made, the photo is uploaded anyway and shown with its name.
+- B2's rules, checked in its own documentation: 10 GB of storage is free, downloads up to 3 times the average stored amount each month, and requests are free. "Deleted after 30 days" means hidden after 30 days and deleted one day later.
+- Tested with small stand-ins for B2 and Supabase on this laptop, in development mode and as a finished build: 20 photos of 12 megapixels with 10 seconds without internet (all arrived, none twice), a busy storage, an expired login, a database that doesn't answer, an event deleted during the upload, HEIC without internet, and the limit of 200.
+- I also sent wrong requests past the screen: a wrong type or size, a photo that never arrived, a file that isn't a photo, and requests as the demo account and signed out. All were refused. Both kinds of links stopped working after their time.
+- The real database was only asked whether it understands the new requests for reading (it does). Saving a photo in it is not tested yet.
+- Checked at 360 to 1440 px: no sideways scrolling, and everything to tap is at least 44 px.
+- The event page no longer has the empty places "Upload" and "Review" from Day 11, because both belong to a video. Each video in the list now opens its page.
+- Added three small packages: `aws4fetch` (signs the links), `libheif-js` (reads HEIC) and `server-only` (for the check script).
+- Known gap: a photo that you want in two videos has to be uploaded twice. The database could share it, but the plan has no task for it.
+- Not tested: the real B2, a real phone, Safari (iPhone and iPad), and a HEIC photo from a Samsung phone.
 
 ### 25 Dec 2026: Day 11, events
 - Built: the events list, forms to create and edit an event, deleting (it asks first), the event page with places for Videos, Upload and Review, and "Create video" with the type and a title.
@@ -676,4 +693,6 @@ None yet.
 | 25 Dec 2026 | In a YouTube video that is full, photos and clips get about half of the time each | It keeps variety. The review screen (Day 14) lets you remove media yourself |
 | 25 Dec 2026 | The reset link works in every browser (it was limited to the browser that asked for it) | The limit locked you out in a real test, and email apps on phones often open their own browser. The link still works only once and for an hour |
 | 25 Dec 2026 | A new password is typed twice, and saving it opens the website | You asked for it. Each field also has a "Show password" button |
+| 25 Dec 2026 | Photos and clips are added to a video, not to the event | The limits (1 clip for a reel, 200 photos for a YouTube video) and the review belong to a video |
+| 25 Dec 2026 | The website's storage key works for one bucket only. The bucket's rules are set with a second key that is deleted right away | If the website's key ever leaks, the rules and other buckets are safe |
 | 23 Dec 2026 | Skills made by others stay out of Git; `skills-lock.json` lists them | Keeps the public repo to our own work |

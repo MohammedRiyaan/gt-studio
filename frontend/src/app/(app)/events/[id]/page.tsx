@@ -1,5 +1,6 @@
-import { Pencil, Plus } from "lucide-react";
+import { ChevronRight, Pencil, Plus } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
 import { BackLink } from "@/components/events/back-link";
 import { countsText } from "@/components/events/counts-text";
@@ -45,7 +46,7 @@ async function EventDetails({ params }: Pick<PageProps<"/events/[id]">, "params"
     <>
       <h1 className="title wrap-anywhere">{name}</h1>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <p className="text-muted">{formatDay(day)}</p>
+        <p className="text-muted">{media ? `${formatDay(day)}, ${media}` : formatDay(day)}</p>
         <EventStatus counts={counts} />
       </div>
       {isAdmin && (
@@ -68,7 +69,7 @@ async function EventDetails({ params }: Pick<PageProps<"/events/[id]">, "params"
             clips.
           </p>
         ) : (
-          <VideoList videos={videos} />
+          <VideoList eventId={id} videos={videos} />
         )}
         {isAdmin && (
           <ButtonLink
@@ -79,16 +80,6 @@ async function EventDetails({ params }: Pick<PageProps<"/events/[id]">, "params"
             Create video
           </ButtonLink>
         )}
-      </Section>
-
-      {/* Uploading is built on Days 12 and 13, reviewing on Day 14. */}
-      <Section title="Upload">
-        <p className="text-muted">Photos and clips can&apos;t be added yet. That comes next.</p>
-      </Section>
-      <Section title="Review">
-        <p className="text-muted">
-          {media ? `${media} to look through.` : "There is nothing to review yet."}
-        </p>
       </Section>
     </>
   );
@@ -103,16 +94,23 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function VideoList({ videos }: { videos: Video[] }) {
+/** Photos and clips are added to a video, so each video has its own page for them. */
+function VideoList({ eventId, videos }: { eventId: string; videos: Video[] }) {
   return (
     <ul className="divide-y divide-line border-y border-line">
       {videos.map(({ id, type, title }) => (
-        <li key={id} className="flex items-center gap-4 py-3">
-          <VideoShape type={type} />
-          <div className="min-w-0">
-            <h3 className="font-medium wrap-anywhere">{title}</h3>
-            <p className="text-sm text-muted">{VIDEO_TYPE_NAMES[type]}</p>
-          </div>
+        <li key={id}>
+          <Link
+            href={`/events/${eventId}/videos/${id}`}
+            className="-mx-2 flex items-center gap-4 rounded-control px-2 py-3 transition-colors hover:bg-canvas active:bg-canvas"
+          >
+            <VideoShape type={type} />
+            <div className="min-w-0 flex-1">
+              <h3 className="font-medium wrap-anywhere">{title}</h3>
+              <p className="text-sm text-muted">{VIDEO_TYPE_NAMES[type]}</p>
+            </div>
+            <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted" />
+          </Link>
         </li>
       ))}
     </ul>

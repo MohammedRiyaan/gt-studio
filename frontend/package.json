@@ -9,11 +9,15 @@
     "lint": "eslint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check:colors": "node scripts/check-colors.mjs"
+    "check:colors": "node scripts/check-colors.mjs",
+    "setup:storage": "node --env-file=.env.local scripts/setup-storage.mjs",
+    "check:storage": "node --env-file=.env.local --conditions=react-server --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-storage.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.121.0",
+    "aws4fetch": "1.0.20",
+    "libheif-js": "1.23.7",
     "lucide-react": "1.96.0",
     "next": "16.5.3",
     "react": "19.3.1",
@@ -29,6 +33,7 @@
     "eslint-config-prettier": "10.2.0",
     "prettier": "3.10.3",
     "prettier-plugin-tailwindcss": "0.8.1",
+    "server-only": "0.0.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }

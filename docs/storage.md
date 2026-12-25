@@ -1,0 +1,62 @@
+# Storage (Backblaze B2)
+
+Photos, clips and finished videos are in a private bucket on Backblaze B2. The browser sends files straight to it with
+a link that the website's server makes. Such a link works for one file, for a short time.
+
+| Folder in the bucket | What is in it | How long it stays |
+|---|---|---|
+| `uploads/` | Photos and clips from the phone, with their small pictures | 30 days (Backblaze can take a day longer) |
+| `videos/` | Finished videos (from Day 15) | Until somebody deletes them |
+
+## What is free
+
+Checked on 25 December 2026 on [backblaze.com/cloud-storage/pricing](https://www.backblaze.com/cloud-storage/pricing).
+
+- **Storage:** the first 10 GB.
+- **Downloads:** each month up to 3 times the average amount that was stored.
+- **Requests:** uploading, reading, listing and deleting are free.
+
+## First-time setup
+
+### 1. Account and bucket
+
+1. Sign up on [backblaze.com](https://www.backblaze.com/sign-up/cloud-storage) for **B2 Cloud Storage**. Choose the
+   region **EU Central** if it is offered: it is the closest to India. The region can't be changed later.
+2. Open **Buckets > Create a Bucket**. Choose a name that nobody else has, for example `gths-video-test-` and some
+   digits. Files in the bucket are **Private**, encryption is **Enabled**, and Object Lock is **Disabled**.
+3. The bucket's box shows its **Endpoint**, such as `s3.eu-central-003.backblazeb2.com`. In `frontend/.env.local`,
+   fill in:
+   - `S3_ENDPOINT`: the endpoint
+   - `S3_REGION`: its middle part, here `eu-central-003`
+   - `S3_BUCKET`: the bucket's name
+
+### 2. The bucket's rules, with a temporary key
+
+Backblaze doesn't let a key for one bucket change the rules of that bucket. So this step needs a second key for a moment.
+
+1. Open **Application Keys > Add a New Application Key**. Name it `setup`, allow access to **All** buckets, and choose
+   **Read and Write**. Keep the page open, because the key is shown only once.
+2. Inside `frontend/`, run this and paste the two values when it asks. They are not saved.
+
+   ```powershell
+   npm run setup:storage
+   ```
+
+3. Delete the key `setup` on the same Backblaze page.
+
+This allows uploads only from this laptop's addresses, and sets the 30-day rule. If the laptop gets another address in
+the Wi-Fi, uploading from the phone stops working until this step is repeated. `localhost` always works.
+
+### 3. The website's own key
+
+1. Add another key. Name it `website-test`, allow access **only to the new bucket**, and choose **Read and Write**.
+2. In `frontend/.env.local`, `S3_ACCESS_KEY_ID` is the **keyID** and `S3_SECRET_ACCESS_KEY` is the **applicationKey**.
+3. Inside `frontend/`, check everything. Each line must start with OK.
+
+   ```powershell
+   npm run check:storage
+   ```
+
+4. Restart the website, because it reads `.env.local` only when it starts.
+
+Never paste a key into a chat, an email or a file that Git saves.

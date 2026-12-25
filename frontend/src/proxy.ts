@@ -37,6 +37,9 @@ export async function proxy(request: NextRequest) {
   if (request.method === "POST" && request.headers.has("next-action")) return response;
 
   const { pathname, searchParams } = request.nextUrl;
+  // The upload requests check it themselves too. Their answer is read by a script, not shown as a page.
+  if (pathname.startsWith("/api/")) return response;
+
   if (login.state === "logged out" && !openPages.includes(pathname)) {
     return goTo(hadLogin ? "/login?message=expired" : "/login");
   }
