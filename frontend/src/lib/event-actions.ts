@@ -14,7 +14,9 @@ import {
 import { MAX_PHOTOS, TOO_MANY_PHOTOS } from "./photo-rules";
 import { checkMusic, checkQuality } from "./render-rules";
 import type { Result } from "./result";
+import { deleteEventFiles } from "./storage";
 import { createClient } from "./supabase/server";
+import { isGone } from "./upload-age";
 
 // What the buttons and forms for events and their videos do on the server. Anybody on the internet can call these, so
 // each one checks the login and its input itself. The rules in database/ are the last lock.
@@ -23,6 +25,8 @@ import { createClient } from "./supabase/server";
 const NO_ANSWER =
   "The database didn't answer in time. Check in Events whether it worked, then try again.";
 const EVENT_IS_GONE = "This event no longer exists. Go back to Events to see the current list.";
+const SOME_FILES_ARE_LEFT =
+  "Not all files could be deleted from the storage. Try again in a moment to delete the rest.";
 const TRY_AGAIN = "The database didn't answer. Try again in a moment.";
 const VIDEO_IS_GONE = "This video no longer exists. Go back to Events to see the current list.";
 const FILES_ARE_GONE = "These files are no longer in this video. Reload the page to see what is.";
@@ -58,12 +62,24 @@ export async function updateEvent(id: string, form: FormData): Promise<Result> {
   });
 }
 
-/** Also deletes the event's videos and the list of its photos and clips. An event that is already gone is fine. */
+/**
+ * Deletes everything of an event: its photos, clips and videos in the storage, and all that the database knows about it.
+ * An event that is already gone is fine. So after a problem in the middle, doing it again finishes the rest.
+ */
 export async function deleteEvent(id: string): Promise<Result> {
   if (!isId(id)) return { problem: EVENT_IS_GONE };
   return asAdmin(async (supabase) => {
-    const { error } = await supabase.from("events").delete().eq("id", id);
-    return error ? explain(error) : {};
+    try {
+      // The files first: if that fails, the event is still there and can be deleted again.
+      await deleteEventFiles(id);
+      const { error } = await supabase.from("events").delete().eq("id", id);
+      if (error) return explain(error);
+      await deleteEventFiles(id); // Once more, for a file that arrived in the meantime
+      return {};
+    } catch (error) {
+      console.error("The files of an event can't be deleted:", error);
+      return { problem: SOME_FILES_ARE_LEFT };
+    }
   });
 }
 
@@ -100,11 +116,12 @@ export async function setRemoved(
   const result = await asAdmin(async (supabase) => {
     const { data: video, error } = await supabase
       .from("videos")
-      .select("type, event_id, video_media(media_id, is_removed, media(kind))")
+      .select("type, event_id, video_media(media_id, is_removed, media(kind, created_at))")
       .eq("id", videoId)
       .maybeSingle();
     if (error) return explain(error);
-    const files = (video?.video_media ?? []) as unknown as VideoFile[];
+    const all = (video?.video_media ?? []) as unknown as VideoFile[];
+    const files = all.filter(({ media }) => !isGone(media.created_at));
     const changing = files.filter(({ media_id }) => chosen.has(media_id));
     if (!video || changing.length === 0) return { problem: FILES_ARE_GONE };
 
@@ -190,12 +207,13 @@ async function addRender(
 ): Promise<Result> {
   const { data: video, error } = await supabase
     .from("videos")
-    .select("type, video_media(is_removed)")
+    .select("type, video_media(is_removed, media(created_at))")
     .eq("id", videoId)
     .maybeSingle();
   if (error) return explain(error);
   if (!video) return { problem: VIDEO_IS_GONE };
-  if (video.video_media.every(({ is_removed }) => is_removed)) {
+  const files = video.video_media as unknown as VideoFile[];
+  if (files.every(({ is_removed, media }) => is_removed || isGone(media.created_at))) {
     const what = video.type === "reel" ? "a clip" : "photos or clips";
     return { problem: `This video is still empty. Go back and add ${what} first.` };
   }
@@ -208,7 +226,11 @@ async function addRender(
   return jobError ? explain(jobError) : {};
 }
 
-type VideoFile = { media_id: string; is_removed: boolean; media: { kind: "photo" | "clip" } };
+type VideoFile = {
+  media_id: string;
+  is_removed: boolean;
+  media: { kind: "photo" | "clip"; created_at: string };
+};
 
 function explainTooMany(type: VideoType, files: VideoFile[]) {
   const clips = files.filter(({ media }) => media.kind === "clip").length;

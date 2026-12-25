@@ -121,8 +121,8 @@ def no_filters(monkeypatch):
 def test_a_reel_is_made_and_uploaded(jobs, storage, folder, quick):
     job = jobs.add(REEL, [("VID 1.mp4", "demo-clip-upright.mp4")], quality="preview", music="none")
     assert worker.work_on_next(jobs, storage, folder)
-    assert (job["status"], job["result_key"]) == ("done", "videos/e1/v1/j0.mp4")
-    assert storage.uploads == {"videos/e1/v1/j0.mp4": b"video"}
+    assert (job["status"], job["result_key"]) == ("done", "uploads/e1/v1/j0.mp4")
+    assert storage.uploads == {"uploads/e1/v1/j0.mp4": b"video"}  # there, a preview is deleted after 30 days
     assert (quick[0]["type"], quick[0]["music"], quick[0]["words"]) == ("reel", None, ("--preview",))
     assert not folder.exists()
     assert job["summary"]["files"] == [
@@ -135,6 +135,12 @@ def test_a_reel_is_made_and_uploaded(jobs, storage, folder, quick):
             "reason": job["summary"]["files"][0]["reason"],
         }
     ]
+
+
+def test_a_final_video_is_kept_apart_from_what_is_deleted_after_30_days(jobs, storage, folder, no_filters):
+    jobs.add(REEL, [("VID 1.mp4", "demo-clip-upright.mp4")])
+    assert worker.work_on_next(jobs, storage, folder)
+    assert list(storage.uploads) == ["videos/e1/v1/j0.mp4"]
 
 
 def test_photos_are_shown_in_the_order_of_their_names(jobs, storage, folder):

@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { AwsV4Signer } from "aws4fetch";
 
 // The private storage for photos and videos (Backblaze B2, see docs/storage.md). Files never pass through this
@@ -9,6 +10,7 @@ const UPLOAD_SECONDS = 10 * 60;
 const VIEW_SECONDS = 60 * 60;
 const DOWNLOAD_SECONDS = 15 * 60; // to begin or continue a download. One that is running goes on.
 const LONGEST_WAIT = 10_000; // milliseconds. Joining the parts of a clip can take a few seconds.
+const LONGEST_DELETE = 60_000; // for up to 1000 files at once
 
 /** Everything below "uploads/" is deleted after 30 days. scripts/setup-storage.mjs sets that rule. */
 export function mediaKeys(video: { id: string; eventId: string }, mediaId: string, ending: string) {
@@ -127,8 +129,89 @@ export async function deleteParts(key: string, uploadId: string) {
   }
 }
 
+// ---------- Everything that is stored ----------
+// The storage keeps older versions of a file, and a normal delete only hides it. Both still take up space, so these
+// functions work with versions.
+
+/** How many bytes are stored in total. Asks once for every 1000 files. */
+export async function measureStorage() {
+  let bytes = 0;
+  let next: Record<string, string> | undefined = {};
+  while (next) {
+    const page = await listVersions("", next);
+    bytes += page.versions.reduce((sum, { size }) => sum + size, 0);
+    next = page.next;
+  }
+  return bytes;
+}
+
+/** Deletes all files of an event for good: photos, clips and finished videos. Doing this twice is harmless. */
+export async function deleteEventFiles(eventId: string) {
+  await Promise.all([deleteFolder(`uploads/${eventId}/`), deleteFolder(`videos/${eventId}/`)]);
+}
+
+/** Deletes every file whose place begins with "folder", with all its versions. */
+export async function deleteFolder(folder: string) {
+  // An empty name would mean the whole storage.
+  if (!/^\w+\/[\w.-]+/.test(folder)) throw new Error(`This is not a folder: "${folder}"`);
+  let next: Record<string, string> | undefined = {};
+  while (next) {
+    const page = await listVersions(folder, next);
+    if (page.versions.length > 0) await deleteVersions(page.versions);
+    next = page.next;
+  }
+}
+
+type Version = { key: string; id: string; size: number };
+
+async function listVersions(folder: string, from: Record<string, string>) {
+  const query = { versions: "", prefix: folder, "max-keys": "1000", ...from };
+  const answer = await askStorage(await sign("GET", "", 60, { query }));
+  const text = await answer.text();
+  if (!answer.ok) throw new Error(`The files can't be listed (${answer.status}): ${text}`);
+
+  // A "delete marker" is what hides a deleted file. It has no size.
+  const found = text.match(/<(Version|DeleteMarker)>[\s\S]+?<\/\1>/g) ?? [];
+  const versions = found.map((one): Version => ({
+    key: readXml(one, "Key"),
+    id: readXml(one, "VersionId"),
+    size: Number(readXml(one, "Size")),
+  }));
+  const isLast = readXml(text, "IsTruncated") !== "true";
+  const next = {
+    "key-marker": readXml(text, "NextKeyMarker"),
+    "version-id-marker": readXml(text, "NextVersionIdMarker"),
+  };
+  return { versions, next: isLast ? undefined : next };
+}
+
+async function deleteVersions(versions: Version[]) {
+  const list = versions.map(
+    ({ key, id }) => `<Object><Key>${key}</Key><VersionId>${id}</VersionId></Object>`,
+  );
+  const body = `<Delete><Quiet>true</Quiet>${list.join("")}</Delete>`;
+  const link = await sign("POST", "", 60, { query: { delete: "" } });
+  const answer = await askStorage(link, {
+    method: "POST",
+    body,
+    headers: { "Content-MD5": createHash("md5").update(body).digest("base64") },
+    signal: AbortSignal.timeout(LONGEST_DELETE),
+  });
+  // The storage can say "200 OK" and still list files that it couldn't delete.
+  const text = await answer.text();
+  if (!answer.ok || text.includes("<Error>")) {
+    throw new Error(`Files can't be deleted (${answer.status}): ${text.slice(0, 500)}`);
+  }
+}
+
+/** The text between <name> and </name>. The storage writes "&" and quotes in a special way. */
+const readXml = (xml: string, name: string) =>
+  (new RegExp(`<${name}>(.*?)</${name}>`).exec(xml)?.[1] ?? "")
+    .replaceAll("&quot;", '"')
+    .replaceAll("&amp;", "&");
+
 const askStorage = (link: string, init?: RequestInit) =>
-  fetch(link, { ...init, cache: "no-store", signal: AbortSignal.timeout(LONGEST_WAIT) });
+  fetch(link, { signal: AbortSignal.timeout(LONGEST_WAIT), ...init, cache: "no-store" });
 
 type SignOptions = Pick<
   ConstructorParameters<typeof AwsV4Signer>[0],

@@ -17,6 +17,10 @@ requests==2.34.2
 boto3==1.45.8
 python-dotenv==1.2.4
 
+# The backup of the database (backup.py)
+psycopg[binary]==3.3.11
+tzdata==2026.6  # psycopg needs it on Windows
+
 # Needed by the packages above
 numpy==2.4.6
 scipy==1.17.1

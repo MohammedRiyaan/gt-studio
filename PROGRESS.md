@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 18** (not started, waiting for "Start Day 18"). One check of Day 17 moved to Day 21: a YouTube video on the phone.
+**Current Day: Day 19** (not started, waiting for "Start Day 19"). One check of Day 17 moved to Day 21: a YouTube video on the phone. One check of Day 18 moved to Day 19: the storage needs two days to delete the test files.
 
 - The plan has 23 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -327,18 +327,18 @@ Done when
 **Goal:** The app looks after itself and stays inside the free limits.
 
 Tasks
-- [ ] Confirm that raw uploads are deleted automatically after 30 days, and update the website when they are gone
-- [ ] Delete an event's files when the event is deleted (all versions of a file, or Backblaze only hides it)
-- [ ] Storage meter for the admin, with a warning near 8 GB
-- [ ] `backup.py`: save the database to the local `backups/` folder, and test restoring from it
-- [ ] Keep-alive workflow file for GitHub (switched on at Day 23)
+- [x] Confirm that raw uploads are deleted automatically after 30 days, and update the website when they are gone
+- [x] Delete an event's files when the event is deleted (all versions of a file, or Backblaze only hides it)
+- [x] Storage meter for the admin, with a warning near 8 GB
+- [x] `backup.py`: save the database to the local `backups/` folder, and test restoring from it
+- [x] Keep-alive workflow file for GitHub (switched on at Day 23)
 
 Done when
-- [ ] After you approve a test video, its raw files are still there
-- [ ] With the time shortened for a test, the raw files are deleted by themselves and the final video stays
-- [ ] With the limit lowered for a test, the storage warning appears
-- [ ] One command makes a dated backup, and Git ignores it
-- [ ] A test restore brings back a deleted test event
+- [x] After you approve a test video, its raw files are still there
+- [ ] With the time shortened for a test, the raw files are deleted by themselves and the final video stays (moved to Day 19)
+- [x] With the limit lowered for a test, the storage warning appears
+- [x] One command makes a dated backup, and Git ignores it
+- [x] A test restore brings back a deleted test event
 
 ### Day 19: Office laptop setup
 **Goal:** The render worker runs by itself on the office laptop.
@@ -352,6 +352,7 @@ Tasks
 - [ ] Keep the laptop awake only while a job is rendering
 - [ ] Monthly backup task
 - [ ] One-page guide for the office
+- [ ] From Day 18: about two days after you repeat step 2 of `docs/storage.md`, check that the test files from 25 Dec are gone and the final video is still there
 
 Done when
 - [ ] After restarting the laptop, the website shows "online" within about 3 minutes
@@ -416,7 +417,7 @@ Done when
 
 Tasks
 - [ ] Final check of all files and the Git history for secrets and student media
-- [ ] Push to the public GitHub repo and switch on the keep-alive workflow
+- [ ] Push to the public GitHub repo and switch on the keep-alive workflow (`docs/keep-alive.md`)
 - [ ] Create the live storage bucket, which accepts uploads from the live site only
 - [ ] Put the website live, with its server in the Mumbai region (you enter the secret values)
 - [ ] Point the office laptop's worker at the live setup
@@ -449,6 +450,23 @@ Done when
 ---
 
 ## Daily Log
+
+### 26 Dec 2026: Day 18, cleanup, storage, backup and keep-alive
+- Built: 30 days after the upload, the website no longer shows, counts or uses photos and clips. It says how many were deleted, and that finished videos stay. Backblaze does the deleting. It doesn't tell the website, so the website looks at the age of each file, and stops half a day early. The render laptop follows the same rule.
+- Built: previews now go into the folder that is emptied after 30 days, so only final videos are kept. Previews from before today stay until their event is deleted.
+- Built: deleting an event also deletes its photos, clips and videos in the storage, with hidden versions. If that breaks off, the event stays, and "Delete event" can be pressed again. The question now says that finished videos are lost too.
+- Built: a storage meter on the Events page, only for the admin. From 8 GB on, a warning stands at the top of the page. If the storage doesn't answer, only the meter is missing.
+- Built: `backup.py` saves the database into `backend/backups/`, and puts back what is missing after asking (`docs/backup.md`). It has no logins or passwords.
+- Built: `.github/workflows/keep-alive.yml` asks the database three small questions, twice a day (`docs/keep-alive.md`). Nothing is on GitHub yet, so it doesn't run before Day 23.
+- On the real services: the bucket has the 30-day rule. Your approved reel is there, and so is its raw clip. The bucket holds about 400 MB, 4% of the free 10 GB. Deleting 900 tiny test files took 1.7 s, and measuring takes 0.5 to 2 s. `npm run check:storage` has five new checks. The script of the keep-alive got its answers, and failed as it should with a wrong key.
+- Restore, on the real database: I added a test event with a video, saved, deleted it and got both back. Then I removed them again. Your own data has the same numbers as before.
+- **Not finished: the test with a shortened time.** Backblaze needs at least 1 day to hide a file and 1 more to delete it. The rule for the small test files is written, but only you can switch it on, because it needs a temporary key (step 2 in `docs/storage.md`). Until then, `check:storage` says WRONG at "Test files are deleted after 1 day". The check moved to Day 19.
+- With stand-ins for Supabase and B2, in development mode and as a finished build: files that are partly or all too old, the warning at 8.2 GB and none at 7.9 GB, no storage, a deletion that fails halfway, and a file that arrives during the deletion. The demo account and a signed-out visitor could not delete anything, and don't see the meter. A real preview render went into the right folder.
+- Checked at 360 to 1440 px: no sideways scrolling, everything to tap is at least 44 px, no browser errors.
+- Tests: 117 for the worker (8 are new), all pass. Three of the new ones need `SUPABASE_DB_URL` in `backend/.env`, and are left out without it.
+- Added inside `backend/worker/`: the Python packages `psycopg` and `tzdata`, for the backup.
+- Known gap: final videos that were replaced or never approved stay in the storage. See question 7 under Decisions.
+- Not tested: Safari (iPhone and iPad), and the new screens with your real login.
 
 ### 26 Dec 2026: Day 17, approve and download
 - **You tested it on your phone** with the real storage and database, and confirmed that it works, also in WhatsApp. I checked: the final video of a reel (15 s, 17.6 MB) was done 72 seconds after the worker took it, and it is approved.
@@ -761,7 +779,8 @@ None yet.
 
 | No. | Question | Needed by | My suggestion |
 |---|---|---|---|
-| 6 | What should happen if storage nears 8 GB before the 30 days are over? | Day 18 | Show the warning with a button to delete the raw files of videos you already approved. Nothing is deleted early without you. Until you decide, only the warning is built. |
+| 6 | What should happen if storage nears 8 GB before the 30 days are over? | Day 20 | Show the warning with a button to delete the raw files of videos you already approved. Nothing is deleted early without you. Until you decide, only the warning is built. |
+| 7 | Which final videos should be kept? Now every one stays until its event is deleted, also old versions that you replaced or never approved | Day 20 | When you approve a video, delete the older final versions of the same video. |
 
 ### Made
 
@@ -811,4 +830,8 @@ None yet.
 | 26 Dec 2026 | Only a final video can be approved, and only an approved one can be downloaded | A preview is rough (720p, 15 frames a second), so it should not be posted by mistake |
 | 26 Dec 2026 | A download link works for 15 minutes | Long enough to continue after a short break in the connection, and short if somebody copies it |
 | 25 Dec 2026 | The render laptop has its own storage key | It can be shut out without changing the website, and the other way round |
+| 26 Dec 2026 | The website works out from a file's age that it is gone | Backblaze sends no message, and this needs no extra program that could stop |
+| 26 Dec 2026 | Previews are deleted after 30 days, like uploads | Only final videos are kept long-term, and a preview can be made again |
+| 26 Dec 2026 | Deleting an event deletes its files first, then the event | If something breaks off, the event is still there to try again, and no school media is forgotten in the storage |
+| 26 Dec 2026 | The backup is one readable file made with Python, not with Postgres' own tool | Nothing has to be installed on the office laptop, and the tables can be rebuilt from `database/migrations/` |
 | 23 Dec 2026 | Skills made by others stay out of Git; `skills-lock.json` lists them | Keeps the public repo to our own work |

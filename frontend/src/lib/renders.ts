@@ -3,6 +3,7 @@ import { formatTime } from "./dates";
 import type { Quality, RenderStatus } from "./render-rules";
 import { viewLink } from "./storage";
 import type { createClient } from "./supabase/server";
+import { isGone } from "./upload-age";
 
 // Reads the renders of a video and the state of the render laptop. The page and the live status both use it.
 
@@ -79,7 +80,11 @@ export async function getRenders(supabase: Database, videoId: string): Promise<R
     .order("created_at", { ascending: false });
   if (error) throw new Error(`The renders can't be read: ${error.message}`);
 
-  const rows = data as unknown as Row[]; // Supabase's library can't read the names in COLUMNS
+  // Supabase's library can't read the names in COLUMNS. Previews are deleted after 30 days, like uploads.
+  const rows = (data as unknown as Row[]).filter(
+    ({ quality, status, created_at }) =>
+      !(quality === "preview" && status === "done" && isGone(created_at)),
+  );
   const finished = rows.find(({ result_key }) => result_key);
   const approved = rows.find(({ approved_at }) => approved_at);
   return {

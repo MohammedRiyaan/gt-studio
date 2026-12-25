@@ -144,7 +144,9 @@ def render(job: dict, jobs: Jobs, storage: Storage, folder: Path) -> dict:
         make_video(video["type"], list(files), video["title"], day, output, preview, job["music"])
 
         say("Uploading the video...")
-        key = f"videos/{video['event_id']}/{video['id']}/{job['id']}.mp4"
+        # Everything in "uploads" is deleted after 30 days. That is right for a preview, and only final videos stay.
+        place = "uploads" if preview else "videos"
+        key = f"{place}/{video['event_id']}/{video['id']}/{job['id']}.mp4"
         patiently(storage.upload, output, key)
         result = {"status": "done", "result_key": key}
     except (VideoProblem, ServiceProblem) as problem:
@@ -163,7 +165,7 @@ def render(job: dict, jobs: Jobs, storage: Storage, folder: Path) -> dict:
 def download(media: list[dict], storage: Storage, folder: Path) -> dict[Path, dict]:
     """Downloads the photos and clips. Gives back which file belongs to which row of the database, in order."""
     if not media:
-        raise VideoProblem("This video has no photos or clips.")
+        raise VideoProblem("This video has no photos or clips. Uploads are deleted after 30 days.")
     folder.mkdir()
     say(f"Downloading {len(media)} files...")
     # Names from phones can be anything, also twice the same. So the files get numbers in the order of their names.

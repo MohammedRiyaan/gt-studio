@@ -2,6 +2,7 @@ import "server-only";
 import { explainIfNotAdmin } from "./account";
 import { isId, type VideoType } from "./event-rules";
 import { createClient } from "./supabase/server";
+import { oldestUpload } from "./upload-age";
 
 // What the requests of an upload have in common (they are in app/api/videos/).
 // 4xx answers mean "this will never work", so the browser stops. After 5xx it tries again by itself.
@@ -46,14 +47,15 @@ export const refuse = (problem: string, status = 400) => Response.json({ problem
 export const isSize = (size: unknown, max: number): size is number =>
   Number.isInteger(size) && Number(size) > 0 && Number(size) <= max;
 
-/** How many photos or clips the video uses, without removed ones and without the one with "exceptId". */
+/** How many photos or clips the video uses, without removed or deleted ones and without the one with "exceptId". */
 export async function countMedia(supabase: Database, videoId: string, kind: Kind, exceptId = "") {
   let question = supabase
     .from("video_media")
     .select("media_id, media!inner(kind)", { count: "exact", head: true })
     .eq("video_id", videoId)
     .eq("is_removed", false)
-    .eq("media.kind", kind);
+    .eq("media.kind", kind)
+    .gt("media.created_at", oldestUpload());
   if (exceptId) question = question.neq("media_id", exceptId);
   const { count, error } = await question;
   if (error || count === null) throw new Error(`The files can't be counted: ${error?.message}`);

@@ -71,8 +71,9 @@ export function DeleteEvent({ event, counts }: { event: SchoolEvent; counts: Cou
       >
         <p>
           {contents
-            ? `The event and its ${contents} will be deleted.`
+            ? `The event and its ${contents} will be deleted, also from the storage.`
             : "The event is still empty."}{" "}
+          {counts.videos > 0 && "First download the finished videos you want to keep. "}
           This can&apos;t be undone.
         </p>
         <div role="alert" className="mt-4 empty:hidden">

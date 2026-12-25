@@ -1,9 +1,10 @@
 import { ChevronRight, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
+import { type ReactNode, Suspense } from "react";
 import { countsText } from "@/components/events/counts-text";
 import { EventStatus } from "@/components/events/event-status";
+import { StorageMeter, StorageWarning } from "@/components/events/storage-space";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/page-states";
@@ -18,6 +19,11 @@ export default function EventsPage() {
   return (
     <div className="max-w-3xl">
       <h1 className="mb-6 title">Events</h1>
+      <Suspense>
+        <ForAdmin>
+          <StorageWarning />
+        </ForAdmin>
+      </Suspense>
       <Suspense
         fallback={
           <LoadingArea label="Loading events">
@@ -28,8 +34,19 @@ export default function EventsPage() {
       >
         <EventList />
       </Suspense>
+      <Suspense>
+        <ForAdmin>
+          <StorageMeter />
+        </ForAdmin>
+      </Suspense>
     </div>
   );
+}
+
+/** Shows its content only to the admin. For everybody else, the parts in it don't even start. */
+async function ForAdmin({ children }: { children: ReactNode }) {
+  const { role } = await requireAccount();
+  return role === "admin" && children;
 }
 
 async function EventList() {

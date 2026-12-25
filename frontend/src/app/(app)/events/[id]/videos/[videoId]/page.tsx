@@ -40,7 +40,7 @@ async function VideoDetails({ params }: Pick<Props, "params">) {
   const { id, videoId } = await params;
   const canEdit = role === "admin";
   const supabase = await createClient();
-  const [{ type, title, event, media }, renders, laptop] = await Promise.all([
+  const [{ type, title, event, media, gone }, renders, laptop] = await Promise.all([
     getVideo(id, videoId),
     getRenders(supabase, videoId),
     canEdit ? getLaptop(supabase) : undefined,
@@ -62,7 +62,7 @@ async function VideoDetails({ params }: Pick<Props, "params">) {
         startPage={`/events/${id}/videos/${videoId}/render`}
         canEdit={canEdit}
       />
-      <MediaSection video={{ id: videoId, type }} media={media} canEdit={canEdit} />
+      <MediaSection video={{ id: videoId, type }} media={media} gone={gone} canEdit={canEdit} />
     </>
   );
 }

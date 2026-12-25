@@ -151,6 +151,7 @@ export function PartsDemo() {
         <div className="max-w-md space-y-3">
           <Notice tone="info">Your login has expired. Log in again to continue.</Notice>
           <Notice tone="success">Your new password is saved.</Notice>
+          <Notice tone="warning">The storage is nearly full: 8.2 GB of 10 GB.</Notice>
           <Notice tone="error">The email or password is wrong. Check both and try again.</Notice>
         </div>
       </Section>

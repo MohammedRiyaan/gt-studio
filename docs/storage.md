@@ -16,8 +16,14 @@ one file of them. Parts of a cancelled upload are deleted right away, and forgot
 
 | Folder in the bucket | What is in it | How long it stays |
 |---|---|---|
-| `uploads/` | Photos and clips from the phone, with their small pictures | 30 days (Backblaze can take a day longer) |
-| `videos/` | Finished videos from the render laptop | Until somebody deletes them |
+| `uploads/` | Photos and clips from the phone, with their small pictures, and previews of videos | 30 days (Backblaze can take a day longer) |
+| `videos/` | Final videos from the render laptop | Until their event is deleted |
+
+**After 30 days**, Backblaze deletes everything in `uploads/` by itself. The website looks at the age of each file: from
+then on it says how many were deleted, and no longer counts or uses them. Final videos stay.
+
+**Deleting an event** on the website deletes its files in both folders at once, for good. A file that was deleted in the
+usual way would only be hidden, and still take up space.
 
 ## What is free
 
@@ -26,6 +32,9 @@ Checked on 25 December 2026 on [backblaze.com/cloud-storage/pricing](https://www
 - **Storage:** the first 10 GB.
 - **Downloads:** each month up to 3 times the average amount that was stored.
 - **Requests:** uploading, reading, listing and deleting are free.
+
+The Events page shows the admin how much is used, and gives a warning from 8 GB on. The numbers for both are in
+`frontend/src/lib/storage-space.ts`.
 
 ## First-time setup
 
@@ -55,7 +64,8 @@ Backblaze doesn't let a key for one bucket change the rules of that bucket. So t
 
 3. Delete the key `setup` on the same Backblaze page.
 
-This allows uploads only from this laptop's addresses, and sets the 30-day rule. If the laptop gets another address in
+This allows uploads only from this laptop's addresses, and sets the 30-day rule. The tiny files of `check:storage` (in
+`uploads/check/`) are deleted after only 1 day: that shows that such a rule really works. If the laptop gets another address in
 the Wi-Fi, uploading from the phone stops working until this step is repeated. `localhost` always works.
 
 ### 3. The website's own key

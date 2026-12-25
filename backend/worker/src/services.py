@@ -5,6 +5,7 @@ Jobs      the queue in the database (Supabase). It uses the secret key, which sk
 Storage   the photos, clips and finished videos (Backblaze B2, see docs/storage.md)
 """
 
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import boto3
@@ -14,6 +15,8 @@ from botocore.config import Config
 from botocore.exceptions import ClientError, ConnectionError, HTTPClientError, IncompleteReadError
 
 LONGEST_WAIT = 30  # seconds without any answer
+# Uploads are deleted after 30 days. Like the website, stop using them half a day earlier (frontend upload-age.ts).
+UPLOADS_LAST = timedelta(days=29.5)
 
 
 class NoConnection(Exception):
@@ -57,9 +60,10 @@ class Jobs:
         return bool(self.ask("PATCH", "jobs", {"id": f"eq.{job_id}", "select": "id"}, changes))
 
     def list_media(self, video_id: str) -> list[dict]:
-        """The photos and clips of a video, without the ones that were removed on the review screen."""
-        columns = "media(id, kind, file_name, file_type, storage_key)"
+        """The photos and clips of a video, without the ones that were removed on the review screen or are too old."""
+        columns = "media!inner(id, kind, file_name, file_type, storage_key)"
         query = {"select": columns, "video_id": f"eq.{video_id}", "is_removed": "is.false"}
+        query["media.created_at"] = f"gt.{(datetime.now(UTC) - UPLOADS_LAST).isoformat()}"
         return [row["media"] for row in self.ask("GET", "video_media", query)]
 
     def ask(self, method: str, table: str, query: dict, changes: dict | None = None) -> list[dict]:

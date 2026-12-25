@@ -5,7 +5,8 @@ a program on a laptop that looks into this queue every 10 seconds and makes the 
 
 1. It takes the render that has waited longest and marks it as "rendering".
 2. It downloads the photos and clips of that video. Files that were removed on the website are left out.
-3. It filters them, makes the video and uploads it to the folder `videos/` of the storage.
+3. It filters them, makes the video and uploads it to the folder `videos/` of the storage. A preview goes to `uploads/`,
+   where it is deleted after 30 days.
 4. It saves "done" or "failed" (with the reason), and what was kept and removed.
 5. It deletes everything it downloaded, also after an error.
 
@@ -44,7 +45,7 @@ Copy `backend/.env.example` to `backend/.env` if it isn't there yet, and fill in
 | `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET` | The same values as in `frontend/.env.local` |
 | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | A new key from Backblaze, see below |
 
-`SUPABASE_DB_URL` can stay empty for now.
+`SUPABASE_DB_URL` is only for the backup: see [backup.md](backup.md).
 
 **The Backblaze key:** open **Application Keys > Add a New Application Key**. Name it `worker-test`, allow access **only to
 the bucket**, and choose **Read and Write**. `S3_ACCESS_KEY_ID` is the **keyID**, and `S3_SECRET_ACCESS_KEY` is the

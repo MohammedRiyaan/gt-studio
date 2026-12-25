@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { isId, type VideoType } from "./event-rules";
 import { viewLink } from "./storage";
 import { createClient } from "./supabase/server";
+import { isGone } from "./upload-age";
 
 // Reads one video with its photos and clips. The page calls requireAccount() first, and the rules in database/ also
 // decide which videos a person can see.
@@ -37,7 +38,10 @@ type Row = {
   created_at: string;
 };
 
-/** One video with its photos and clips, the newest first, also the removed ones. Shows the "not found" page if there is no such video. */
+/**
+ * One video with its photos and clips, the newest first, also the removed ones. "gone" counts the ones that were deleted
+ * after 30 days. Shows the "not found" page if there is no such video.
+ */
 export async function getVideo(eventId: string, videoId: string) {
   if (!isId(eventId) || !isId(videoId)) notFound();
   const supabase = await createClient();
@@ -60,7 +64,9 @@ export async function getVideo(eventId: string, videoId: string) {
     ...(media as unknown as Row),
     isRemoved: is_removed as boolean,
   }));
+  const gone = rows.filter(({ created_at }) => isGone(created_at));
   const media = rows
+    .filter((row) => !gone.includes(row))
     .sort((a, b) => b.created_at.localeCompare(a.created_at))
     .map(async (row): Promise<Media> => ({
       id: row.id,
@@ -78,5 +84,10 @@ export async function getVideo(eventId: string, videoId: string) {
     title: data.title as string,
     event: { name: event.name, day: event.event_date },
     media: await Promise.all(media),
+    gone: {
+      photos: gone.filter(({ kind }) => kind === "photo").length,
+      clips: gone.filter(({ kind }) => kind === "clip").length,
+      videos: 0,
+    },
   };
 }

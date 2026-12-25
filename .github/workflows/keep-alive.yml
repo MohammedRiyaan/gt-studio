@@ -1,0 +1,36 @@
+# Supabase pauses a free project that nobody uses for about a week. So this asks the database for something tiny a few
+# times every day. The render laptop's sign every minute does the same; this is for weeks in which the laptop is off.
+#
+# It only reads the table "health", which everybody may read, with the publishable key. If it fails, GitHub sends an
+# email to the owner of the repo. It needs two secrets in the repo's settings: SUPABASE_URL and
+# SUPABASE_PUBLISHABLE_KEY. GitHub switches it off after 60 days without a change in the repo: docs/keep-alive.md.
+name: Keep the database awake
+
+on:
+  schedule:
+    - cron: "23 4,16 * * *" # 9:53 and 21:53 in India. GitHub can be late, so not at a full hour, when it is busiest.
+  workflow_dispatch: # A button on GitHub, to try it by hand
+
+permissions: {} # It needs nothing from the repo
+
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ask the database a few times
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "The two secrets are missing: Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          for number in 1 2 3; do
+            answer=$(curl --silent --show-error --fail --max-time 30 --retry 3 --retry-delay 20 --retry-all-errors \
+              --header "apikey: $SUPABASE_PUBLISHABLE_KEY" "${SUPABASE_URL%/}/rest/v1/health?select=status")
+            echo "Answer $number: $answer"
+            [ "$answer" = '[{"status":"ok"}]' ]
+            sleep 5
+          done

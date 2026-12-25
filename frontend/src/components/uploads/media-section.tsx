@@ -13,7 +13,9 @@ import { ProgressBar } from "@/components/ui/progress-bar";
 import { explainTooManyClips, isClipType, MAX_CLIPS } from "@/lib/clip-rules";
 import { setRemoved } from "@/lib/event-actions";
 import type { VideoType } from "@/lib/event-rules";
+import type { Counts } from "@/lib/events";
 import { MAX_PHOTOS } from "@/lib/photo-rules";
+import { KEPT_DAYS } from "@/lib/upload-age";
 import type { Media } from "@/lib/videos";
 import { type ChangeRemoved, countKinds, MediaGrid } from "./media-grid";
 import {
@@ -41,10 +43,13 @@ const countUploads = (uploads: Upload[]) =>
 export function MediaSection({
   video,
   media,
+  gone,
   canEdit,
 }: {
   video: { id: string; type: VideoType };
   media: Media[];
+  /** How many files were deleted because they were too old */
+  gone: Counts;
   canEdit: boolean;
 }) {
   const uploads = useUploads().filter((upload) => upload.videoId === video.id);
@@ -68,6 +73,7 @@ export function MediaSection({
     .reverse();
   const { all, changeRemoved } = useRemoving(video.id, [...arrived, ...media]);
 
+  const hasGone = gone.photos + gone.clips > 0;
   const isReel = video.type === "reel";
   const { clips } = countKinds(all.filter(({ isRemoved }) => !isRemoved));
   const reelIsFull =
@@ -83,7 +89,15 @@ export function MediaSection({
           {MAX_CLIPS.youtube} clips.
         </p>
       )}
-      {all.length === 0 && <p className="text-muted">{explainEmpty(isReel, canEdit)}</p>}
+      {hasGone && (
+        <p className="mb-3 text-muted">
+          {explainGone(gone)}
+          {canEdit && " To use them again, upload them once more."}
+        </p>
+      )}
+      {all.length === 0 && !hasGone && (
+        <p className="text-muted">{explainEmpty(isReel, canEdit)}</p>
+      )}
       {canEdit && (
         <>
           {isReel && clips > 0 && <p className="text-muted">{explainTooManyClips("reel")}</p>}
@@ -125,6 +139,9 @@ function useRemoving(videoId: string, media: Media[]) {
   });
   return { all, changeRemoved };
 }
+
+const explainGone = (gone: Counts) =>
+  `${countsText(gone)} ${gone.photos + gone.clips === 1 ? "was" : "were"} deleted from the storage, as always after ${KEPT_DAYS} days. Finished videos stay.`;
 
 function explainEmpty(isReel: boolean, canEdit: boolean) {
   const limits = "A clip can be 3 to 60 seconds long.";

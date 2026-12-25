@@ -2,6 +2,7 @@ import "server-only";
 import { notFound } from "next/navigation";
 import { isId, type VideoType } from "./event-rules";
 import { createClient } from "./supabase/server";
+import { oldestUpload } from "./upload-age";
 
 // Reads events from the database. Changing them is in event-actions.ts.
 // Every page calls requireAccount() first. The rules in database/ also decide which events a person can see.
@@ -10,7 +11,8 @@ export type SchoolEvent = { id: string; name: string; day: string };
 export type Counts = { photos: number; clips: number; videos: number };
 export type Video = { id: string; type: VideoType; title: string };
 
-// "media" is counted twice: once only the photos, once only the clips. Files still uploading don't count.
+// "media" is counted twice: once only the photos, once only the clips. Files still uploading don't count,
+// and neither do the ones that were deleted after 30 days.
 const COLUMNS = "id, name, event_date, photos:media(count), clips:media(count)";
 const WHAT_TO_COUNT = {
   "photos.kind": "photo",
@@ -36,6 +38,8 @@ export async function getEvents(): Promise<(SchoolEvent & { counts: Counts })[]>
     .from("events")
     .select(`${COLUMNS}, videos(count)`)
     .match(WHAT_TO_COUNT)
+    .gt("photos.created_at", oldestUpload())
+    .gt("clips.created_at", oldestUpload())
     .order("event_date", { ascending: false })
     .order("created_at", { ascending: false });
   if (error) throw new Error(`The events can't be read: ${error.message}`);
@@ -55,6 +59,8 @@ export async function getEvent(
     .from("events")
     .select(`${COLUMNS}, videos(id, type, title)`)
     .match(WHAT_TO_COUNT)
+    .gt("photos.created_at", oldestUpload())
+    .gt("clips.created_at", oldestUpload())
     .eq("id", id)
     .order("created_at", { referencedTable: "videos", ascending: false })
     .maybeSingle();

@@ -31,11 +31,15 @@ const cors = `<CORSConfiguration><CORSRule>
 
 // Backblaze hides a file after 30 days and deletes it 1 day later. It needs the second rule together with the first.
 // The last one removes the parts of uploads that were never finished. Finished videos are not in uploads/, so they stay.
-const rule = (id, action) =>
-  `<Rule><ID>${id}</ID><Filter><Prefix>uploads/</Prefix></Filter><Status>Enabled</Status>${action}</Rule>`;
+// The small files of check-storage.mjs are deleted after only 1 day, which shows that the rules really work.
+const rule = (id, action, folder = "uploads/") =>
+  `<Rule><ID>${id}</ID><Filter><Prefix>${folder}</Prefix></Filter><Status>Enabled</Status>${action}</Rule>`;
 const lifecycle = `<LifecycleConfiguration xmlns="http://s3.amazonaws.com/doc/2006-03-01/">
   ${rule("hide-after-30-days", "<Expiration><Days>30</Days></Expiration>")}
   ${rule("clean-up-markers", "<Expiration><ExpiredObjectDeleteMarker>true</ExpiredObjectDeleteMarker></Expiration>")}
+  ${rule("hide-checks-after-1-day", "<Expiration><Days>1</Days></Expiration>", "uploads/check/")}
+  ${rule("clean-up-check-markers", "<Expiration><ExpiredObjectDeleteMarker>true</ExpiredObjectDeleteMarker></Expiration>", "uploads/check/")}
+  ${rule("delete-hidden-checks", "<NoncurrentVersionExpiration><NoncurrentDays>1</NoncurrentDays></NoncurrentVersionExpiration>", "uploads/check/")}
   ${rule("delete-hidden-files", "<NoncurrentVersionExpiration><NoncurrentDays>1</NoncurrentDays></NoncurrentVersionExpiration>")}
   ${rule("cancel-unfinished", "<AbortIncompleteMultipartUpload><DaysAfterInitiation>1</DaysAfterInitiation></AbortIncompleteMultipartUpload>")}
 </LifecycleConfiguration>`;
