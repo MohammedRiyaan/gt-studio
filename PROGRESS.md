@@ -221,8 +221,8 @@ Tasks
 - [x] Loading, empty and error states, with all dates in Indian time
 
 Done when
-- [ ] You create an event on your phone, and its date shows like "22 Dec 2026" (works in my tests; please try it yourself)
-- [ ] You create one reel and one YouTube video, and each shows its type and title (works in my tests; please try it yourself)
+- [x] You create an event on your phone, and its date shows like "22 Dec 2026"
+- [x] You create one reel and one YouTube video, and each shows its type and title
 - [x] With no events yet, the page shows a helpful message, not a blank page
 
 ### Day 12: Photo uploads
@@ -455,7 +455,7 @@ Done when
 - The rules are in `frontend/src/lib/event-rules.ts`. The form uses them for quick messages, and the server checks them again. Reading events is in `events.ts`, changing them in `event-actions.ts`.
 - Every change checks on the server that the admin is logged in. The demo account sees demo events without any buttons to change them. I also copied the admin's requests and sent them as the demo account and signed out: all were refused.
 - Tested in development mode and as a finished build, with a small stand-in for Supabase on this laptop, because I must not type your password: the back button, double taps, no internet, a database that doesn't answer, an expired login, and an event that was deleted meanwhile. What you typed stays in the form after a problem.
-- The real database was only asked whether it understands the new requests for reading events (it does). **Creating, editing and deleting with the real database is not tested yet.** Your phone test does that.
+- The real database was only asked whether it understands the new requests for reading events (it does). You then tried it on your phone with the real database, and it works.
 - Checked at 360 to 1440 px: no sideways scrolling, and everything to tap is at least 44 px. The database tests (59) still pass.
 - Fixed while testing: text typed before the page had fully loaded was lost, and the rule in `.gitignore` for private `events/` folders hid new website code (as on Day 1).
 - The three login forms now share their logic with the new forms. I tested them again.
