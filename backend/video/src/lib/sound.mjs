@@ -1,72 +1,116 @@
-// Makes the sound of a video with FFmpeg: the music, and the clip's own sound on top of it.
-import { run } from "./media.mjs";
+// Makes the sound of a video with FFmpeg: the music, and the clips' own sound on top of it.
+import { dirname, join } from "node:path";
+import { round } from "./page.mjs";
+import { piece, run } from "./media.mjs";
 
 const LOUDNESS = -16; //      a common loudness for social videos (in LUFS)
-const MUSIC_UNDER_CLIP = 0.14; // the music's volume while the clip is heard (1 = full), so speech stays clear
+const MUSIC_UNDER_CLIP = 0.14; // the music's volume while a clip is heard (1 = full), so speech stays clear
 const NEARLY_SILENT = -45; // a clip quieter than this has nothing worth hearing (in LUFS)
 const MOST_BOOST = 15; //     a quiet clip is turned up by at most this many dB, or its background noise gets loud
+const SHORT_BREAK = 2.5; //   between clips closer together than this (seconds), the music stays low
+const REPEAT_BLEND = 0.08; // when the music repeats, the end and the new beginning overlap this long (seconds)
 
 /**
  * Writes one sound file with the length of the whole video.
- * "times" says when the clip starts and when the ending begins to cover it (see reelTimes in reel/scenes.mjs).
- * Gives back true if the clip's own sound is used. A clip without sound gets only the music, at full volume.
+ *
+ * "clips" lists the clips in the video, in order:
+ *   file, from   the clip, and where in it to begin
+ *   start, end   when it is heard in the video. It fades in after "start" and out before "end"
+ *   fade         how long those fades take
+ *
+ * Gives back how many clips are heard. Clips without sound (or almost none) don't make the music go down.
  */
-export function makeSoundtrack(music, clipFile, times, output) {
-  const { total, clipStart, clipLength, doorTime, endingStart } = times;
-
-  const musicLength = Number(run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", music.file]).out);
-  if (musicLength - music.start < total) {
-    throw new Error(
-      `The music is too short: ${(musicLength - music.start).toFixed(1)} s are left after "start", and the video needs ${total.toFixed(1)} s.`,
-    );
-  }
+export function makeSoundtrack(music, clips, total, output) {
+  const folder = dirname(output);
 
   // Tracks and clips differ a lot in loudness, so each is measured first, then turned up or down as a whole.
-  const musicPart = ["-ss", String(music.start), "-t", String(total), "-i", music.file];
-  const musicSound = measure(musicPart);
+  const track = longEnoughMusic(music, total, folder);
+  const musicSound = measure(track);
   if (!musicSound) throw new Error(`This part of the music is silent: ${music.file}`);
   const musicGain = Math.min(LOUDNESS - musicSound.loudness, -1.5 - musicSound.peak);
   const musicFilters = [
     "aformat=sample_rates=48000:channel_layouts=stereo",
     `volume=${musicGain.toFixed(2)}dB`,
     "afade=t=in:d=0.5",
-    `afade=t=out:st=${total - 2}:d=2`,
+    `afade=t=out:st=${round(total - 2)}:d=2`,
   ];
 
-  const clipSound = hasSound(clipFile) ? measure(["-t", String(clipLength), "-i", clipFile]) : null;
-  if (!clipSound || clipSound.loudness < NEARLY_SILENT) {
-    run("ffmpeg", ["-y", "-v", "error", ...musicPart, "-map", "0:a:0", "-af", musicFilters.join(","), output]);
-    return false;
+  // Each clip that has sound becomes its own small sound file.
+  const heard = [];
+  for (const clip of clips) {
+    const { file, from, start, end, fade } = clip;
+    const source = [...piece(from, round(end - start)), "-i", file];
+    const sound = hasSound(file) ? measure(source) : null;
+    if (!sound || sound.loudness < NEARLY_SILENT) continue;
+
+    const filters = [
+      // If the sound starts a moment after the picture, this adds the missing silence, so lips stay in step.
+      "aresample=48000:async=1:first_pts=0",
+      "aformat=channel_layouts=stereo",
+      `volume=${Math.min(LOUDNESS - sound.loudness, MOST_BOOST).toFixed(2)}dB`,
+      `afade=t=in:d=${fade}`,
+      `afade=t=out:st=${round(end - start - fade)}:d=${fade}`,
+    ];
+    const name = `heard-${heard.length}.wav`;
+    run("ffmpeg", ["-y", "-v", "error", ...source, "-map", "0:a:0", "-af", filters.join(","), join(folder, name)]);
+    heard.push({ ...clip, name });
   }
-
-  // The music goes down once the doorway is open, and comes back while the ending rises.
-  const down = clipStart + doorTime;
-  const up = endingStart;
-  const low = MUSIC_UNDER_CLIP;
-  const step = `(1-${low})/${doorTime}`;
-  const level = `if(lt(t,${up}),max(${low},min(1,1-(t-${down})*${step})),min(1,${low}+(t-${up})*${step}))`;
-
-  const clipGain = Math.min(LOUDNESS - clipSound.loudness, MOST_BOOST);
-  const clipFilters = [
-    // If the sound starts a moment after the picture, this adds the missing silence, so lips stay in step.
-    "aresample=48000:async=1:first_pts=0",
-    "aformat=channel_layouts=stereo",
-    `atrim=end=${clipLength}`,
-    `volume=${clipGain.toFixed(2)}dB`,
-    `afade=t=in:d=${doorTime}`,
-    `afade=t=out:st=${endingStart - clipStart}:d=${doorTime}`,
-    `adelay=${Math.round(clipStart * 1000)}:all=1`,
-    "apad",
-  ];
+  if (heard.length === 0) {
+    run("ffmpeg", ["-y", "-v", "error", ...track, "-map", "0:a:0", "-af", musicFilters.join(","), output]);
+    return 0;
+  }
 
   const filter =
     // Small blocks (asetnsamples) make the volume glide instead of moving in steps.
-    `[0:a:0]${musicFilters.join(",")},asetnsamples=64,volume='${level}':eval=frame[music];` +
-    `[1:a:0]${clipFilters.join(",")}[clip];` +
+    `[0:a:0]${musicFilters.join(",")},asetnsamples=64,volume='${musicLevel(heard)}':eval=frame[music];` +
+    heard.map(({ start }, i) => `[${i + 1}]adelay=${Math.round(start * 1000)}:all=1[c${i}];`).join("") +
+    `[music]${heard.map((_, i) => `[c${i}]`).join("")}amix=inputs=${heard.length + 1}:normalize=0:duration=first,` +
     // The limiter holds back sudden peaks, such as clapping close to the phone.
-    `[music][clip]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.8:level=false:latency=true[out]`;
-  run("ffmpeg", ["-y", "-v", "error", ...musicPart, "-i", clipFile, "-filter_complex", filter, "-map", "[out]", output]);
-  return true;
+    `alimiter=limit=0.8:level=false:latency=true[out]`;
+  // Working inside the folder keeps the file names short: Windows limits how long a command can be.
+  const inputs = heard.flatMap(({ name }) => ["-i", name]);
+  run("ffmpeg", ["-y", "-v", "error", ...track, ...inputs, "-filter_complex", filter, "-map", "[out]", output], folder);
+  return heard.length;
+}
+
+/** FFmpeg's volume formula for the music: down once a clip is in view, and back up while the next scene arrives. */
+function musicLevel(heard) {
+  const quiet = [];
+  for (const { start, end, fade } of heard) {
+    const last = quiet.at(-1);
+    if (last && start - last.end < SHORT_BREAK) Object.assign(last, { end, fadeUp: fade });
+    else quiet.push({ start, end, fadeDown: fade, fadeUp: fade });
+  }
+  const low = MUSIC_UNDER_CLIP;
+  return quiet
+    .map(({ start, end, fadeDown, fadeUp }) => {
+      const up = round(end - fadeUp);
+      const goingDown = `max(${low},min(1,1-(t-${round(start + fadeDown)})*(1-${low})/${fadeDown}))`;
+      return `if(lt(t,${up}),${goingDown},min(1,${low}+(t-${up})*(1-${low})/${fadeUp}))`;
+    })
+    .join("*");
+}
+
+/** FFmpeg options that read exactly "total" seconds of music. If the track is too short, its middle part repeats. */
+function longEnoughMusic({ file, start, repeatFrom, repeatTo }, total, folder) {
+  const length = Number(run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file]).out);
+  const to = Math.min(repeatTo ?? length, length);
+  if (total <= to - start) return [...piece(start, total), "-i", file];
+
+  const from = Math.max(repeatFrom, REPEAT_BLEND);
+  if (to - from < 10 || to - start < 10) throw new Error(`The part of the music that can repeat is shorter than 10 s: ${file}`);
+  const times = Math.ceil((total - (to - start)) / (to - from));
+  // Every repeat begins a moment early and blends into the end before it, so the beat goes on exactly in time.
+  const repeat = [...piece(from - REPEAT_BLEND, to - from + REPEAT_BLEND), "-i", file];
+  const blends = Array.from({ length: times }, (_, i) => `[${i ? `m${i}` : 0}][${i + 1}]acrossfade=d=${REPEAT_BLEND}:c1=qsin:c2=qsin[m${i + 1}]`);
+
+  const longer = join(folder, "music.wav");
+  run("ffmpeg", [
+    ...["-y", "-v", "error", ...piece(start, to - start), "-i", file],
+    ...Array(times).fill(repeat).flat(),
+    ...["-filter_complex", blends.join(";"), "-map", `[m${times}]`, longer],
+  ]);
+  return [...piece(0, total), "-i", longer];
 }
 
 function hasSound(file) {

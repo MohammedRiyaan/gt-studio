@@ -187,6 +187,13 @@ cover the rest with their buttons. A sideways clip keeps the title in the free s
 **YouTube video (1920x1080).** The logo is on the left with the title and date beside it, left-aligned. The doorway runs
 along the bottom and rises in the same way. Text keeps 140 px from the sides and 80 px from the top and bottom.
 
+- **Four scene layouts:** *full* (one picture with nearly the frame's shape fills it), *framed* (one picture of another
+  shape, 60 px from the top and bottom), *row* (two or three pictures side by side, at least one of them upright) and
+  *stack* (one large photo with two small ones beside it). Pictures in one scene are 24 px apart.
+- **Changes between scenes:** a 0.5 s fade. Every sixth scene arrives through the doorway instead, so it stays special.
+- **Photos** come 3% closer while they are shown. Photos in the same scene arrive 0.25 s after one another. A row with a
+  clip in it stands still, because the clip already moves.
+
 ## Do's and Don'ts
 
 ### Do:

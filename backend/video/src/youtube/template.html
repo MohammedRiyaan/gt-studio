@@ -1,0 +1,131 @@
+<!doctype html>
+<!-- The YouTube video: logo and title, the scenes, ending. Words in double curly brackets are filled in by page.mjs.
+     The idea is the same as in the reel: the event waits behind a navy wall, seen through a doorway with a gold edge.
+     The doorway rises, and at the end a navy one rises over the last picture.
+     Text stays at least 140 px from the sides and 80 px from the top and bottom. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>YouTube video</title>
+    <style>
+      @font-face { font-family: "School Serif"; src: url("assets/serif.woff2"); font-weight: 200 900; }
+      @font-face { font-family: "School Sans"; src: url("assets/sans.woff2"); font-weight: 100 900; }
+
+      body { margin: 0; background: #031835; }
+      #root { position: relative; width: {{outWidth}}px; height: {{outHeight}}px; overflow: hidden; background: #031835; color: #fff; }
+      /* Everything is designed at full size. A preview shows the whole stage smaller. */
+      #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform: scale({{scale}}); transform-origin: 0 0; }
+      .layer { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+      .text { margin: 0; text-wrap: balance; }
+      .serif { font-family: "School Serif"; font-weight: 600; line-height: 1.12; letter-spacing: -0.01em; }
+      .sans { font-family: "School Sans"; font-weight: 500; line-height: 1.35; }
+      .gold { color: #dbab59; }
+
+      /* ---------- Logo and title ---------- */
+      /* The logo is large and centred at first, then moves left to make room for the title. */
+      .crest { position: absolute; left: 140px; top: 170px; width: 440px; height: 440px; }
+      #crest {
+        animation: crest-settle 0.6s cubic-bezier(0.16, 1, 0.3, 1) both,
+          crest-left 0.55s 0.75s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+      }
+      @keyframes crest-settle { from { transform: translateX(600px) scale(1.29); } to { transform: translateX(600px) scale(1.39); } }
+      @keyframes crest-left { from { transform: translateX(600px) scale(1.39); } to { transform: none; } }
+
+      /* The text beside the logo is centred on the logo's middle, however many lines it has. */
+      .beside { position: absolute; left: 660px; top: 90px; width: 1120px; height: 600px; display: flex; flex-direction: column; justify-content: center; }
+      #title { font-size: {{titleSize}}px; }
+      #date { font-size: 48px; margin-top: 28px; animation: sharpen 0.4s {{dateIn}}s ease-out both; }
+      .word { display: inline-block; animation: sharpen 0.35s ease-out both; }
+      @keyframes sharpen { from { opacity: 0; filter: blur(10px); } to { opacity: 1; filter: blur(0); } }
+
+      /* ---------- The doorway ---------- */
+      .door { position: absolute; left: 0; top: 0; width: 1920px; height: 1260px; }
+      .opening {
+        position: absolute; inset: 0;
+        clip-path: path("M0 92C384 108 759 81 960 8C1161 81 1536 108 1920 92V1260H0Z");
+      }
+      .edge { position: absolute; left: 0; top: 0; width: 1920px; height: 130px; overflow: visible; }
+      .edge path { fill: none; stroke: #dbab59; stroke-width: 8; }
+      .rise { animation: rise {{door}}s cubic-bezier(0.65, 0, 0.35, 1) both; }
+      @keyframes rise { from { transform: translateY(1120px); } to { transform: translateY(-120px); } }
+
+      /* "view" moves the other way inside the doorway, so the picture stays in place while the doorway passes over it. */
+      .view { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+      .settle { animation: settle {{door}}s cubic-bezier(0.65, 0, 0.35, 1) both; }
+      @keyframes settle { from { transform: translateY(-1120px); } to { transform: translateY(120px); } }
+
+      /* The first doorway already stands open a little during the title, and shows the middle of the picture. */
+      #first-door {
+        animation: door-peek 0.9s cubic-bezier(0.16, 1, 0.3, 1) both,
+          door-open {{door}}s {{firstStart}}s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+      }
+      @keyframes door-peek { from { transform: translateY(860px); } to { transform: translateY(800px); } }
+      @keyframes door-open { from { transform: translateY(800px); } to { transform: translateY(-120px); } }
+      .waiting { transform: translateY(-800px); animation: waiting {{door}}s cubic-bezier(0.65, 0, 0.35, 1) forwards; }
+      @keyframes waiting { from { transform: translateY(-800px); } to { transform: translateY(120px); } }
+      /* The picture glides to its place. It is there a little earlier than the doorway, or a strip above it would be
+         empty for a moment. */
+      #glide { animation: glide calc({{door}}s * 0.7) {{firstStart}}s cubic-bezier(0.65, 0, 0.35, 1) both; }
+      @keyframes glide { from { transform: translateY(410px); } to { transform: none; } }
+
+      /* ---------- Scenes ---------- */
+      .appear { animation: appear {{fade}}s linear both; }
+      @keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+      .picture { position: absolute; }
+      /* Several photos in one scene arrive one after another. */
+      .one-by-one { animation: appear {{fade}}s ease-out both; }
+      /* Photos come a little closer while they are shown. */
+      .grow { animation: grow 5s linear both; }
+      @keyframes grow { from { transform: scale(1); } to { transform: scale(1.03); } }
+
+      /* ---------- Ending ---------- */
+      #end-door .opening { background: #031835; }
+      #end-door { animation: rise {{door}}s cubic-bezier(0.65, 0, 0.35, 1) both; }
+      /* A second doorway stops low, where the first one was at the start. */
+      #end-floor { animation: end-floor-rise 0.9s 0.35s cubic-bezier(0.16, 1, 0.3, 1) both; }
+      @keyframes end-floor-rise { from { transform: translateY(1120px); } to { transform: translateY(800px); } }
+      #end-floor .opening { background: #12294b; }
+      #end-crest, #end-name, #end-place, #end-credit { animation: sharpen 0.45s ease-out both; }
+      #end-crest { animation-delay: 0.45s; }
+      #end-name { font-size: 112px; animation-delay: 0.6s; }
+      #end-place { font-size: 48px; margin-top: 24px; animation-delay: 0.75s; }
+      #end-credit { font-size: 28px; margin-top: 36px; color: #c5cfde; animation-delay: 0.9s; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-no-timeline data-start="0" data-duration="{{total}}"
+      data-fps="30" data-width="{{outWidth}}" data-height="{{outHeight}}">
+      <div id="stage">
+
+      <div id="opening" class="clip layer" style="z-index: 1" data-start="0" data-duration="{{openingEnd}}" data-track-index="2">
+        <img id="crest" class="crest" src="assets/crest.png" alt="" />
+        <div class="beside">
+          <p id="title" class="text serif">{{titleWords}}</p>
+          <p id="date" class="text sans gold">{{date}}</p>
+        </div>
+      </div>
+
+{{scenes}}
+
+      <div id="ending" class="clip layer" style="z-index: {{endingLayer}}" data-start="{{endingStart}}" data-duration="{{endingLength}}" data-track-index="2">
+        <div id="end-door" class="door" data-layout-allow-overflow>
+          <div class="opening"></div>
+          <svg class="edge" viewBox="0 0 1920 130"><path d="M0 92C384 108 759 81 960 8C1161 81 1536 108 1920 92" /></svg>
+        </div>
+        <div id="end-floor" class="door" data-layout-allow-overflow>
+          <div class="opening"></div>
+          <svg class="edge" viewBox="0 0 1920 130"><path d="M0 92C384 108 759 81 960 8C1161 81 1536 108 1920 92" /></svg>
+        </div>
+        <img id="end-crest" class="crest" src="assets/crest.png" alt="" />
+        <div class="beside">
+          <p id="end-name" class="text serif">Golden Threshold High School</p>
+          <p id="end-place" class="text sans gold">Warangal</p>
+          <p id="end-credit" class="text sans">{{credit}}</p>
+        </div>
+      </div>
+      </div>
+
+      <audio id="sound" src="assets/sound.wav" data-start="0" data-duration="{{total}}" data-track-index="3" data-volume="1"></audio>
+    </div>
+  </body>
+</html>

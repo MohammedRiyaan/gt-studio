@@ -1,6 +1,7 @@
 // Decides what a reel shows and when, and fills in template.html. All times are in seconds.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { escape, fill, fitText, round, titleWords } from "../lib/page.mjs";
 
 export const FRAME = { width: 1080, height: 1920 };
 
@@ -20,29 +21,27 @@ export function reelTimes(clipLength) {
   };
 }
 
-/** Gives back the finished page. "clip" is what prepareClip() returned. */
-export function buildReel(manifest, clip) {
+/** Gives back the finished page. "clip" is what prepareClip() returned. "scale" is 1, or less for a small preview. */
+export function buildReel(manifest, clip, scale) {
   const times = reelTimes(clip.duration);
   const { total, endingStart } = times;
-  const words = manifest.title.split(" ");
-  const WORDS_START = 1.15;
-  const WORD_STEP = 0.07;
+  const title = titleWords(manifest.title, 1.15);
 
   return fill(readFileSync(join(import.meta.dirname, "template.html"), "utf8"), {
     ...times,
+    scale,
+    outWidth: Math.round(FRAME.width * scale),
+    outHeight: Math.round(FRAME.height * scale),
     openingEnd: CLIP_START + DOOR_TIME,
     endingLength: round(total - endingStart),
 
     titleSize: fitTitle(manifest.title, 104),
-    // The words appear one after another.
-    titleWords: words
-      .map((word, i) => `<span class="word" style="animation-delay: ${round(WORDS_START + i * WORD_STEP)}s">${escape(word)}</span>`)
-      .join(" "),
+    titleWords: title.html,
     date: manifest.date,
-    dateIn: round(WORDS_START + words.length * WORD_STEP + 0.1),
+    dateIn: round(title.end + 0.1),
 
     // While the title is shown, the doorway shows the middle of the clip, not its top edge.
-    pictureRest: clip.layout === "fit" ? -clip.top + 40 : -600,
+    pictureStart: 1360 + (clip.layout === "fit" ? -clip.top + 40 : -600),
 
     ...label(manifest, clip, endingStart),
     credit: manifest.music.credit ? `Music: ${escape(manifest.music.credit)}` : "",
@@ -70,47 +69,4 @@ function label(manifest, clip, endingStart) {
 function fitTitle(title, max) {
   const two = fitText(title, 696, 2, max);
   return two >= 60 ? two : fitText(title, 696, 3, max);
-}
-
-/** The largest font size, up to "max", at which the text fits in "lines" lines of "width" pixels. */
-function fitText(text, width, lines, max) {
-  // Rough letter widths of Source Serif 4, compared to the font size. A little wide on purpose.
-  const measure = (part) =>
-    [...part].reduce((sum, letter) => sum + (/[mwMW@%&]/.test(letter) ? 0.9 : /[A-Z0-9]/.test(letter) ? 0.7 : 0.55), 0);
-
-  for (let size = max; size > 40; size -= 2) {
-    let used = 1;
-    let line = 0;
-    let fits = true;
-    for (const word of text.split(" ")) {
-      const wordWidth = measure(word) * size;
-      if (wordWidth > width) fits = false;
-      if (line > 0 && line + wordWidth + 0.25 * size > width) {
-        used += 1;
-        line = wordWidth;
-      } else {
-        line += wordWidth + (line > 0 ? 0.25 * size : 0);
-      }
-    }
-    if (fits && used <= lines) return size;
-  }
-  return 40;
-}
-
-/** Puts the values into the {{name}} places of the template. */
-function fill(template, values) {
-  return template.replace(/\{\{(\w+)\}\}/g, (_, name) => {
-    if (values[name] === undefined) throw new Error(`The template needs a value for "${name}".`);
-    return String(values[name]);
-  });
-}
-
-/** Makes text safe to put in a page: a title with "&" or "<" must show as typed. */
-function escape(text) {
-  return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
-}
-
-/** Avoids numbers like 12.600000000000001. */
-function round(seconds) {
-  return Math.round(seconds * 1000) / 1000;
 }

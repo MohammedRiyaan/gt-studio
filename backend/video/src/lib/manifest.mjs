@@ -1,14 +1,20 @@
 // The manifest is one small JSON file that describes one video:
 //
 //   {
-//     "type": "reel",                                   "reel" ("youtube" comes on Day 5)
-//     "title": "Sports Day",                            shown on the title screen
-//     "date": "2026-12-20",                             the event's date: year-month-day
-//     "media": [{ "type": "clip", "file": "a.mp4" }],   a reel has exactly 1 clip
+//     "type": "youtube",                 "reel" or "youtube"
+//     "title": "Sports Day",             shown on the title screen
+//     "date": "2026-12-20",              the event's date: year-month-day
+//     "media": [                         shown in this order. A reel has exactly 1 clip and nothing else
+//       { "type": "photo", "file": "a.jpg" },
+//       { "type": "clip", "file": "b.mp4", "start": 4, "length": 6 }
+//     ],                                 "start" and "length" (seconds) are optional, for YouTube videos only:
+//                                        they pick one piece of a clip
 //     "music": {
 //       "file": "track.mp3",
-//       "start": 0,                                     optional: skip this many seconds of the track
-//       "credit": "Song by Artist"                      optional: shown small on the ending
+//       "start": 0,                      optional: skip this many seconds of the track
+//       "repeatFrom": 15.36,             optional: a video longer than the track jumps from "repeatTo" back to
+//       "repeatTo": 215.04,              "repeatFrom". Without them, the whole track repeats
+//       "credit": "Song by Artist"       optional: shown small on the ending
 //     }
 //   }
 //
@@ -43,7 +49,7 @@ export function readManifest(manifestPath) {
     return fullPath;
   };
 
-  need(manifest.type === "reel", `"type" must be "reel". YouTube videos come on Day 5.`);
+  need(["reel", "youtube"].includes(manifest.type), `"type" must be "reel" or "youtube".`);
 
   const title = String(manifest.title ?? "").trim().replace(/\s+/g, " ");
   need(title, `"title" is empty.`);
@@ -52,11 +58,21 @@ export function readManifest(manifestPath) {
   need(!longWord, `the word "${longWord}" in the title is too long. The limit is ${MAX_WORD} letters.`);
 
   const media = Array.isArray(manifest.media) ? manifest.media : [];
-  need(media.length === 1 && media[0].type === "clip", "a reel needs exactly 1 clip in \"media\".");
+  if (manifest.type === "reel") {
+    need(media.length === 1 && media[0].type === "clip", `a reel needs exactly 1 clip in "media".`);
+  } else {
+    need(media.length > 0, `"media" is empty.`);
+  }
 
   const music = manifest.music ?? {};
-  const musicStart = music.start ?? 0;
-  need(Number.isFinite(musicStart) && musicStart >= 0, `music "start" must be a number of seconds, 0 or more.`);
+  const seconds = (value, what) => {
+    need(value === undefined || (Number.isFinite(value) && value >= 0), `${what} must be a number of seconds, 0 or more.`);
+    return value;
+  };
+  const musicStart = seconds(music.start, `music "start"`) ?? 0;
+  const repeatFrom = seconds(music.repeatFrom, `music "repeatFrom"`) ?? musicStart;
+  const repeatTo = seconds(music.repeatTo, `music "repeatTo"`);
+  need(repeatTo === undefined || repeatTo > Math.max(musicStart, repeatFrom), `music "repeatTo" must come after "start" and "repeatFrom".`);
   const credit = String(music.credit ?? "").trim();
   need(credit.length <= MAX_CREDIT, `music "credit" is longer than ${MAX_CREDIT} characters.`);
 
@@ -64,8 +80,14 @@ export function readManifest(manifestPath) {
     type: manifest.type,
     title,
     date: formatDate(manifest.date, need),
-    media: [{ type: "clip", file: findFile(media[0].file, "The clip") }],
-    music: { file: findFile(music.file, "The music"), start: musicStart, credit },
+    media: media.map((item, i) => {
+      const name = manifest.type === "reel" ? "The clip" : `Number ${i + 1} in "media"`;
+      need(item?.type === "photo" || item?.type === "clip", `${name} must have the type "photo" or "clip".`);
+      const file = findFile(item.file, name);
+      if (item.type === "photo" || manifest.type === "reel") return { type: item.type, file };
+      return { type: "clip", file, start: seconds(item.start, `"start" of number ${i + 1}`) ?? 0, length: seconds(item.length, `"length" of number ${i + 1}`) };
+    }),
+    music: { file: findFile(music.file, "The music"), start: musicStart, repeatFrom, repeatTo, credit },
   };
 }
 

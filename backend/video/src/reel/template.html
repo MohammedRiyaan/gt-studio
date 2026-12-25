@@ -12,7 +12,9 @@
       @font-face { font-family: "School Sans"; src: url("assets/sans.woff2"); font-weight: 100 900; }
 
       body { margin: 0; background: #031835; }
-      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #031835; color: #fff; }
+      #root { position: relative; width: {{outWidth}}px; height: {{outHeight}}px; overflow: hidden; background: #031835; color: #fff; }
+      /* Everything is designed at full size. A preview shows the whole stage smaller. */
+      #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform: scale({{scale}}); transform-origin: 0 0; }
       .layer { position: absolute; inset: 0; }
       .text { position: absolute; left: 192px; width: 696px; margin: 0; text-align: center; text-wrap: balance; }
       .serif { font-family: "School Serif"; font-weight: 600; line-height: 1.12; letter-spacing: -0.01em; }
@@ -37,7 +39,9 @@
       @keyframes sharpen { from { opacity: 0; filter: blur(10px); } to { opacity: 1; filter: blur(0); } }
 
       /* ---------- The doorway ---------- */
-      /* "door" moves up. "picture" moves the other way inside it, so the picture glides instead of sliding along. */
+      /* "door" moves up. "picture" moves down by the same amount, so it stays in place while the doorway passes over it.
+         "glide" then moves it gently to its final place. It is there a little earlier than the doorway, or a strip
+         above the picture would be empty for a moment. */
       .door { position: absolute; left: 0; top: 0; width: 1080px; height: 2100px; }
       .opening {
         position: absolute; inset: 0;
@@ -54,10 +58,12 @@
       @keyframes door-open { from { transform: translateY(1360px); } to { transform: translateY(-120px); } }
       #picture {
         position: absolute; left: 0; top: 0; width: 1080px; height: 1920px;
-        transform: translateY({{pictureRest}}px);
+        transform: translateY(-1360px);
         animation: picture-open {{doorTime}}s {{clipStart}}s cubic-bezier(0.65, 0, 0.35, 1) forwards;
       }
-      @keyframes picture-open { from { transform: translateY({{pictureRest}}px); } to { transform: translateY(120px); } }
+      @keyframes picture-open { from { transform: translateY(-1360px); } to { transform: translateY(120px); } }
+      #glide { animation: glide calc({{doorTime}}s * 0.7) {{clipStart}}s cubic-bezier(0.65, 0, 0.35, 1) both; }
+      @keyframes glide { from { transform: translateY({{pictureStart}}px); } to { transform: none; } }
       #picture img, #picture video { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
 
       /* ---------- Sideways clips only: the title stays in the free space above the picture ---------- */
@@ -83,7 +89,8 @@
   </head>
   <body>
     <div id="root" data-composition-id="main" data-no-timeline data-start="0" data-duration="{{total}}"
-      data-fps="30" data-width="1080" data-height="1920">
+      data-fps="30" data-width="{{outWidth}}" data-height="{{outHeight}}">
+      <div id="stage">
 
       <div id="opening" class="clip layer" style="z-index: 1" data-start="0" data-duration="{{openingEnd}}" data-track-index="0">
         <img id="crest" src="assets/crest.png" alt="" />
@@ -96,11 +103,11 @@
       <div class="layer" style="z-index: 2">
         <div id="clip-door" class="door" data-layout-allow-overflow>
           <div class="opening">
-            <div id="picture">
+            <div id="picture"><div id="glide">
               <img src="assets/clip.png" alt="" />
               <video id="clip" class="clip" src="assets/clip.mp4" muted playsinline
                 data-start="{{clipStart}}" data-duration="{{clipLength}}" data-track-index="1"></video>
-            </div>
+            </div></div>
           </div>
           <svg class="edge" viewBox="0 0 1080 130"><path d="M0 92C216 108 427 81 540 8C653 81 864 108 1080 92" /></svg>
         </div>
@@ -121,6 +128,7 @@
         <p id="end-name" class="text serif">Golden Threshold High School</p>
         <p id="end-place" class="text sans gold">Warangal</p>
         <p id="end-credit" class="text sans">{{credit}}</p>
+      </div>
       </div>
 
       <audio id="sound" src="assets/sound.wav" data-start="0" data-duration="{{total}}" data-track-index="2" data-volume="1"></audio>

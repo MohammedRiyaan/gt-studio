@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 5** (not started, waiting for "Start Day 5")
+**Current Day: Day 6** (not started, waiting for "Start Day 6")
 
 - The plan has 23 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -110,17 +110,17 @@ Done when
 **Goal:** Many clips and photos become one landscape video of 2-5 minutes.
 
 Tasks
-- [ ] Build the landscape logo intro, the title card with the date, and the ending
-- [ ] Build three or four scene layouts for photos and clips, both upright and sideways ones
-- [ ] Set the total length from the media, and keep the music going for the whole video
-- [ ] Add the quick 720p preview for both video types
-- [ ] Polish timing and transitions, then measure render times
+- [x] Build the landscape logo intro, the title card with the date, and the ending
+- [x] Build three or four scene layouts for photos and clips, both upright and sideways ones
+- [x] Set the total length from the media, and keep the music going for the whole video
+- [x] Add the quick 720p preview for both video types
+- [x] Polish timing and transitions, then measure render times
 
 Done when
-- [ ] One command on demo media gives a landscape 1920x1080 video between 2 and 5 minutes long
-- [ ] It works with a small and a large set of media, and nothing is stretched or cut off
-- [ ] Reels and YouTube videos are MP4, H.264, 30 fps (I show you the check)
-- [ ] The preview is clearly faster to make than the full video
+- [x] One command on demo media gives a landscape 1920x1080 video between 2 and 5 minutes long
+- [x] It works with a small and a large set of media, and nothing is stretched or cut off
+- [x] Reels and YouTube videos are MP4, H.264, 30 fps (I show you the check)
+- [x] The preview is clearly faster to make than the full video
 
 ### Day 6: Photo filter
 **Goal:** The program keeps the good photos and says why it removed the others.
@@ -446,6 +446,27 @@ Done when
 
 ## Daily Log
 
+### 25 Dec 2026: Day 5, YouTube template
+- Built: the landscape logo intro, title card and ending; four scene layouts; the length worked out from the media; music for the whole video; the quick preview. The layouts are described in `DESIGN.md`.
+- Commands, inside `backend/video/`: `npm run demo:youtube` (9 photos, 4 clips) and `npm run demo:youtube:large` (50 photos, 20 clips). Add `-- --preview` to any video command for the preview.
+- A photo is shown 3-8 seconds. A clip is shown whole up to 10 seconds, and longer only if the video needs it. If the media can't fill 2 minutes or can't fit in 5, you get a clear message. Choosing the media automatically is Day 8.
+- Fresh Lift repeats exactly on the beat in videos longer than 3 min 23 s. The numbers are in `LICENSES.md`.
+- **Speed on this laptop:**
+
+| Video | Length | Full | Preview |
+|---|---|---|---|
+| YouTube, large | 4:36 | 9 min 19 s | 4 to 4.5 min |
+| YouTube, small | 2:01 | 3 min 30 s | 1 min 36 s |
+| Reel, 30 s clip | 36 s | 1 min 34 s | 41 s |
+| Reel, 10 s clip | 16 s | 44 s | 24 s |
+
+- In the low-memory mode that 8 GB laptops use, a short sample suggests about 18 minutes for a 5-minute video on this laptop. The office laptop is still not measured and will probably be slower.
+- The preview is 720p with 15 frames a second. A smaller picture alone saved almost no time; half the frames did.
+- Checked: size, H.264 and 30 frames a second; no frozen, blank or white-edged frames; picture and sound within 0.02 s with test clips; 4,000 random mixes of media; 14 broken manifests (each gives a clear message); website lint, build and start.
+- Fixed in the reel too: a thin empty strip above the picture while the doorway opened, and sideways clips that were shown a few pixels too small. The reel's sound is exactly as before.
+- Privacy: HyperFrames kept copies of clip pictures in Windows' temporary folder. That is now off for the video commands. The old copies in `%TEMP%\hyperframes-extract-cache-u` (560 MB, from Days 3 and 4) are still there.
+- Not tested: real photos and clips, and HEIC photos (Days 6 and 7).
+
 ### 24 Dec 2026: Project split into frontend and backend
 - You asked for a professional folder structure. The website is now in `frontend/`, and everything the office laptop needs is in `backend/`. The full picture is in `CLAUDE.md`.
 - Older log entries below use the old names: `web/` is now `frontend/`, `templates/` is `backend/video/`, `worker/` is `backend/worker/`. `assets/`, `demo/` and `output/` are now inside `backend/`.
@@ -546,4 +567,6 @@ None yet.
 | 23 Dec 2026 | Music: Fresh Lift by Shane Ivers, for now the only track | You picked it from four tracks. CC BY 4.0 allows keeping it in the public repo, with credit |
 | 23 Dec 2026 | A reel plays the clip's own sound, with the music low under it | You asked for it, so speeches and songs can be heard. A clip with no sound, or almost none, gets the music at full volume |
 | 24 Dec 2026 | Two main folders, `frontend/` and `backend/`, that never import each other's files | You asked for it. It is the common structure, and the office laptop needs only the backend |
+| 25 Dec 2026 | The preview is 720p at 15 frames a second; final videos stay at 30 | Drawing a small frame takes almost as long as a large one, so only fewer frames make it clearly faster |
+| 25 Dec 2026 | In YouTube videos, scenes fade into each other, and only every sixth one uses the doorway | A doorway at every change would become tiring |
 | 23 Dec 2026 | Skills made by others stay out of Git; `skills-lock.json` lists them | Keeps the public repo to our own work |

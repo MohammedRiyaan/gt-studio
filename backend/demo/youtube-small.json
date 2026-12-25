@@ -1,0 +1,27 @@
+{
+  "type": "youtube",
+  "title": "Annual Day Celebrations",
+  "date": "2026-12-23",
+  "media": [
+    {"type": "photo", "file": "demo-school.jpg"},
+    {"type": "clip", "file": "demo-clip-sideways.mp4", "start": 0, "length": 15},
+    {"type": "photo", "file": "demo-library.jpg"},
+    {"type": "photo", "file": "demo-science.jpg"},
+    {"type": "photo", "file": "demo-classroom.jpg"},
+    {"type": "clip", "file": "demo-clip-upright.mp4", "start": 0, "length": 10},
+    {"type": "photo", "file": "demo-kites.jpg"},
+    {"type": "photo", "file": "demo-garden.jpg"},
+    {"type": "clip", "file": "demo-clip-sideways.mp4", "start": 15, "length": 15},
+    {"type": "photo", "file": "demo-sports.jpg"},
+    {"type": "photo", "file": "demo-art.jpg"},
+    {"type": "clip", "file": "demo-clip-sideways.mp4", "start": 8, "length": 12},
+    {"type": "photo", "file": "demo-stage.jpg"}
+  ],
+  "music": {
+    "file": "../assets/music/fresh-lift.mp3",
+    "start": 11.8,
+    "repeatFrom": 15.36,
+    "repeatTo": 215.04,
+    "credit": "Fresh Lift by Shane Ivers"
+  }
+}

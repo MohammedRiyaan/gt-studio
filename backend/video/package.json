@@ -13,6 +13,8 @@
     "video": "node src/make-video.mjs",
     "demo:reel": "node src/make-video.mjs ../demo/reel-upright.json",
     "demo:reel:sideways": "node src/make-video.mjs ../demo/reel-sideways.json",
+    "demo:youtube": "node src/make-video.mjs ../demo/youtube-small.json",
+    "demo:youtube:large": "node src/make-video.mjs ../demo/youtube-large.json",
     "test:reel": "node test/render-test.mjs",
     "test:youtube": "node test/render-test.mjs --landscape"
   }
