@@ -27,8 +27,8 @@ export function ForgotPasswordForm({ reason }: { reason: ReactNode }) {
           <Notice tone="success">
             <p>If this is the admin&apos;s address, an email is on its way.</p>
             <p className="mt-2 font-normal">
-              Open its link in this same browser, within an hour. If nothing arrives in a few
-              minutes, look in the spam folder.
+              Open its link within an hour. It works once. If nothing arrives in a few minutes, look
+              in the spam folder.
             </p>
           </Notice>
         )}

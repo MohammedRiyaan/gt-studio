@@ -7,7 +7,7 @@ import { MIN_PASSWORD_LENGTH } from "@/lib/password-rule";
 const NO_INTERNET = "No connection. Check your internet, then try again.";
 
 /** Returns what is wrong with a field, or undefined when it is fine. */
-function checkField({ name, value, validity }: HTMLInputElement) {
+function checkField({ name, value, validity, form }: HTMLInputElement) {
   if (name === "email") {
     if (!value) return "Enter your email address.";
     if (!validity.valid) return "Enter a full email address, like name@example.com.";
@@ -15,6 +15,12 @@ function checkField({ name, value, validity }: HTMLInputElement) {
   if (name === "password" && !value) return "Enter your password.";
   if (name === "new-password" && value.length < MIN_PASSWORD_LENGTH) {
     return `Use at least ${MIN_PASSWORD_LENGTH} characters.`;
+  }
+  if (name === "confirm-password") {
+    if (!value) return "Enter the new password again.";
+    if (form && value !== new FormData(form).get("new-password")) {
+      return "The two passwords are different.";
+    }
   }
 }
 
@@ -47,9 +53,11 @@ export function useLoginForm(send: (form: FormData) => Promise<Result>, onDone: 
   // While typing: remove an error as soon as it is fixed. Doing that only after leaving the field
   // would move the button away at the moment somebody presses it.
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
-    const input = event.target;
-    if (errors[input.name] && !checkField(input)) {
-      setErrors((current) => ({ ...current, [input.name]: undefined }));
+    // All fields, because changing one password can also fix the error at the other one.
+    const inputs = [...(event.target.form?.querySelectorAll("input") ?? [])];
+    const fixed = inputs.filter((input) => errors[input.name] && !checkField(input));
+    if (fixed.length > 0) {
+      setErrors({ ...errors, ...Object.fromEntries(fixed.map(({ name }) => [name, undefined])) });
     }
   }
 

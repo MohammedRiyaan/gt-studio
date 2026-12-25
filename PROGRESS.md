@@ -458,7 +458,8 @@ Done when
 - **Fixed after your test:** you saw a Next.js warning ("unstable value Date.now()") on the Events page. It only shows in development mode, where I hadn't tested the logged-in pages. The fix is one line in `createClient()`, so later pages are covered too. From now on, logged-in pages are checked in both modes.
 - New parts in `/dev/ui`: a password field with a "Show password" button, and a notice.
 - Database tests: 59, all pass, also with the real admin in the database. They now take about a minute.
-- Good to know: the reset link works once, and only in the browser that asked for it. Supabase sends 2 emails an hour. After a password change, a device that is already logged in can stay in for up to an hour.
+- **Changed after your second test:** a fresh reset link was refused, because it was opened in another browser than the one that asked for it. Now it works in every browser. The page has "New password" and "Confirm password", and saving opens the website right away.
+- Good to know: the reset link works once and for an hour. Supabase sends 2 emails an hour, at least a minute apart. After a password change, a device that is already logged in can stay in for up to an hour.
 - For now the reset link only leads to this laptop (`localhost:3000`). Day 23 has a new task to change it to the live address.
 - You logged in on your phone over the same Wi-Fi, and it worked properly.
 - Not tested: Safari (iPhone and iPad).
@@ -658,6 +659,6 @@ None yet.
 | 25 Dec 2026 | In YouTube videos, scenes fade into each other, and only every sixth one uses the doorway | A doorway at every change would become tiring |
 | 25 Dec 2026 | The photo filter keeps a photo when in doubt | A soft photo can still be removed on the review screen, but a good photo that was removed is easily missed |
 | 25 Dec 2026 | In a YouTube video that is full, photos and clips get about half of the time each | It keeps variety. The review screen (Day 14) lets you remove media yourself |
-| 25 Dec 2026 | The reset link only works in the browser that asked for it | New free Supabase projects can't change the email's text, and this is the safe way with the standard email. A stolen link is useless to somebody else |
-| 25 Dec 2026 | A new password is typed once, with a "Show password" button | Easier on a phone than typing it twice, and password managers work better |
+| 25 Dec 2026 | The reset link works in every browser (it was limited to the browser that asked for it) | The limit locked you out in a real test, and email apps on phones often open their own browser. The link still works only once and for an hour |
+| 25 Dec 2026 | A new password is typed twice, and saving it opens the website | You asked for it. Each field also has a "Show password" button |
 | 23 Dec 2026 | Skills made by others stay out of Git; `skills-lock.json` lists them | Keeps the public repo to our own work |

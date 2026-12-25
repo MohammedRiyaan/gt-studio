@@ -9,14 +9,6 @@ const messages = new Map([
     "link-expired",
     "This link no longer works. It was used before, is too old, or a newer one was sent. Ask for a new one.",
   ],
-  [
-    "other-browser",
-    "A link works only once, and only in the browser that asked for it. Ask for a new one here, and open it in this same browser.",
-  ],
-  [
-    "no-answer",
-    "The login service isn't answering right now. Wait a minute, then ask for a new link.",
-  ],
 ]);
 
 export async function PageMessage({

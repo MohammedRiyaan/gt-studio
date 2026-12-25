@@ -152,7 +152,7 @@ nowhere else. In the videos it is the main shape (see Videos).
 - **Button:** main, secondary, quiet and danger. One main button per screen. While working it keeps its place, shows a
   spinner and says what it is doing.
 - **Text field and Select:** the label is always visible above. The hint sits below, and an error replaces it. The
-  select opens the phone's own list. A password field has a button to show what is typed, so nothing is asked twice.
+  select opens the phone's own list. A password field has a button to show what is typed.
 - **Card:** groups one thing. Never a card inside a card.
 - **Status label:** icon and word on a soft tint.
 - **Progress bar:** always with a label and a number. When the amount isn't known, a short piece travels along the bar.

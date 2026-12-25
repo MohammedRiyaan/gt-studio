@@ -3,6 +3,7 @@
 import { type AuthError, isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { headers } from "next/headers";
 import { MIN_PASSWORD_LENGTH } from "./password-rule";
+import { connectForResetEmail } from "./supabase/connect";
 import { createClient } from "./supabase/server";
 
 // What the login forms do on the server. Anybody on the internet can call these, so each one checks its input itself.
@@ -38,11 +39,22 @@ export async function logOut() {
 }
 
 export async function sendResetLink(form: FormData): Promise<Result> {
-  const supabase = await createClient();
+  const supabase = connectForResetEmail();
   // The link leads back to the address the visitor uses now. Supabase only accepts addresses from its own list.
   const site = (await headers()).get("origin");
   const { error } = await supabase.auth.resetPasswordForEmail(text(form, "email"), {
     redirectTo: `${site}/auth/confirm`,
+  });
+  return error ? { problem: explain(error) } : {};
+}
+
+/** The link in the email brings a short-lived login along. This turns it into a normal one on this device. */
+export async function openResetLink(accessToken: string, refreshToken: string): Promise<Result> {
+  const supabase = await createClient();
+  // Supabase checks both values. Made-up ones are refused.
+  const { error } = await supabase.auth.setSession({
+    access_token: String(accessToken),
+    refresh_token: String(refreshToken),
   });
   return error ? { problem: explain(error) } : {};
 }
@@ -75,7 +87,7 @@ function explain(error: AuthError) {
     case "over_request_rate_limit":
       return "Too many tries. Wait a few minutes, then try again.";
     case "over_email_send_rate_limit":
-      return "Only a few emails can be sent each hour. Wait an hour, then ask for a new link.";
+      return "No new email was sent. Only 2 are possible each hour, at least a minute apart. Use the newest one in your inbox, or try again later.";
     case "email_address_not_authorized":
     case "email_address_invalid":
       return "No email can be sent to this address. Use the email address of the admin login.";
@@ -83,6 +95,7 @@ function explain(error: AuthError) {
       return "This is already your password. Choose a different one.";
     case "weak_password":
       return "This password is too easy to guess. Make it longer, or mix letters, numbers and symbols.";
+    case "bad_jwt":
     case "session_not_found":
     case "session_expired":
     case "reauthentication_needed":
