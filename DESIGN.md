@@ -183,7 +183,7 @@ nowhere else. In the videos it is the main shape (see Videos).
 - **Finished video:** takes the place of the render card once a video is done: the player, "Ready to check" or "Approved",
   one main button, and what was used. The main button is the next step: "Make final video" for a preview, "Approve video"
   for a final one, "Download video" after that. "Start new render" is always beside it. Approving asks first, because the
-  video can leave the app after it. A reel has its text beside it from 1024 px, and below it on smaller screens. While a
+  video can leave the app after it, and because older final versions are then deleted. A reel has its text beside it from 1024 px, and below it on smaller screens. While a
   new render waits, runs or has failed, the render card is back on top and the last video stays below as "Earlier video".
 - **What was used:** the numbers in one sentence, and two lists that open: the files that were not used, each with its small
   picture and the reason, and the used ones. A reel has only one file, so its reason is shown right away.

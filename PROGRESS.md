@@ -466,7 +466,8 @@ Done when
 - Checked at 360 to 1440 px: no sideways scrolling, everything to tap is at least 44 px, no browser errors.
 - Tests: 117 for the worker (8 are new), all pass. Three of the new ones need `SUPABASE_DB_URL` in `backend/.env`, and are left out without it.
 - Added inside `backend/worker/`: the Python packages `psycopg` and `tzdata`, for the backup.
-- Known gap: final videos that were replaced or never approved stay in the storage. See question 7 under Decisions.
+- Built, after your answer to question 7: approving a final video deletes the older final versions of the same video. The question before it says so. If the storage doesn't answer, the approval still counts, and the next approval deletes the rest.
+- Good to know: a final video that is never approved stays until a newer one is approved or its event is deleted.
 - Not tested: Safari (iPhone and iPad), and the new screens with your real login.
 
 ### 26 Dec 2026: Day 17, approve and download
@@ -778,9 +779,7 @@ None yet.
 
 ### Open (your answer is needed)
 
-| No. | Question | Needed by | My suggestion |
-|---|---|---|---|
-| 7 | Which final videos should be kept? Now every one stays until its event is deleted, also old versions that you replaced or never approved | Day 20 | When you approve a video, delete the older final versions of the same video. |
+None right now.
 
 ### Made
 
@@ -831,6 +830,7 @@ None yet.
 | 26 Dec 2026 | A download link works for 15 minutes | Long enough to continue after a short break in the connection, and short if somebody copies it |
 | 25 Dec 2026 | The render laptop has its own storage key | It can be shut out without changing the website, and the other way round |
 | 26 Dec 2026 | When the storage nears 8 GB, the admin can delete the photos and clips of approved videos early, with a button in the warning | You chose it (question 6). Nothing is deleted early without you |
+| 26 Dec 2026 | Approving a final video deletes the older final versions of the same video | You chose it (question 7). Only the newest approved one is needed, and it saves space |
 | 26 Dec 2026 | The website works out from a file's age that it is gone | Backblaze sends no message, and this needs no extra program that could stop |
 | 26 Dec 2026 | Previews are deleted after 30 days, like uploads | Only final videos are kept long-term, and a preview can be made again |
 | 26 Dec 2026 | Deleting an event deletes its files first, then the event | If something breaks off, the event is still there to try again, and no school media is forgotten in the storage |

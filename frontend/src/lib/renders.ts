@@ -37,6 +37,8 @@ export type Finished = {
   approvedAt?: string;
   /** A private link for watching. It stops working after 30 to 60 minutes. */
   link: string;
+  /** There are older final versions. Approving this one deletes them. */
+  hasOlder: boolean;
   counts?: Counts;
 };
 
@@ -89,7 +91,7 @@ export async function getRenders(supabase: Database, videoId: string): Promise<R
   const approved = rows.find(({ approved_at }) => approved_at);
   return {
     newest: rows[0] && toRender(rows[0]),
-    finished: finished && (await toFinished(finished)),
+    finished: finished && (await toFinished(finished, rows)),
     approvedBefore:
       approved && approved !== finished && !finished?.approved_at
         ? { id: approved.id, finishedAt: finishTime(approved) }
@@ -106,12 +108,16 @@ const toRender = (row: Row): Render => ({
   counts: toCounts(row),
 });
 
-const toFinished = async (row: Row): Promise<Finished> => ({
+const toFinished = async (row: Row, all: Row[]): Promise<Finished> => ({
   id: row.id,
   quality: row.quality,
   finishedAt: finishTime(row),
   approvedAt: row.approved_at ? formatTime(row.approved_at) : undefined,
   link: await viewLink(row.result_key!),
+  // The newest is the first.
+  hasOlder: all
+    .slice(all.indexOf(row) + 1)
+    .some(({ quality, result_key }) => quality === "final" && !!result_key),
   counts: toCounts(row),
 });
 

@@ -12,11 +12,14 @@ import { approveVideo } from "@/lib/event-actions";
 export function ApproveButton({
   videoId,
   renderId,
+  hasOlder,
   variant,
   onDone,
 }: {
   videoId: string;
   renderId: string;
+  /** Approving deletes the older versions of the video */
+  hasOlder: boolean;
   variant: ComponentProps<typeof Button>["variant"];
   onDone: () => Promise<unknown>;
 }) {
@@ -77,6 +80,11 @@ export function ApproveButton({
         <p>
           Have you watched it to the end? After you approve it, it can be downloaded and shared.
         </p>
+        {hasOlder && (
+          <p className="mt-3">
+            The older final versions of this video are then deleted. This can&apos;t be undone.
+          </p>
+        )}
         <div role="alert" className="mt-4 empty:hidden">
           {problem && <Notice tone="error">{problem}</Notice>}
         </div>

@@ -37,7 +37,7 @@ export function FinishedVideo({
   /** Loads the newest state */
   ask: () => Promise<State | undefined>;
 }) {
-  const { id, quality, finishedAt, approvedAt, link, counts } = finished;
+  const { id, quality, finishedAt, approvedAt, link, hasOlder, counts } = finished;
   const isReel = video.type === "reel";
   const isPreview = quality === "preview";
   const hasMedia = media.some(({ isRemoved }) => !isRemoved);
@@ -96,6 +96,7 @@ export function FinishedVideo({
                   <ApproveButton
                     videoId={video.id}
                     renderId={id}
+                    hasOlder={hasOlder}
                     variant={mainVariant}
                     onDone={ask}
                   />

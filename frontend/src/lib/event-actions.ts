@@ -14,7 +14,7 @@ import {
 import { MAX_PHOTOS, TOO_MANY_PHOTOS } from "./photo-rules";
 import { checkMusic, checkQuality } from "./render-rules";
 import type { Result } from "./result";
-import { deleteEventFiles } from "./storage";
+import { deleteEventFiles, deleteFolder } from "./storage";
 import { createClient } from "./supabase/server";
 import { isGone } from "./upload-age";
 import { deleteUsed } from "./used-uploads";
@@ -196,7 +196,7 @@ export async function repeatRender(videoId: string, asFinal: boolean): Promise<R
 
 /**
  * Allows the download of one finished video. It names the render and not only the video, so nobody can approve a
- * newer one that they haven't watched. Doing this twice is harmless.
+ * newer one that they haven't watched. Older final versions of the video are then deleted. Doing this twice is harmless.
  */
 export async function approveVideo(videoId: string, renderId: string): Promise<Result> {
   if (typeof videoId !== "string" || !isId(videoId)) return { problem: VIDEO_IS_GONE };
@@ -206,13 +206,36 @@ export async function approveVideo(videoId: string, renderId: string): Promise<R
       .from("jobs")
       .update({ approved_at: "now" }) // The database replaces this by its own time.
       .match({ id: renderId, video_id: videoId, status: "done", quality: "final" })
-      .select("id");
+      .select("created_at");
     if (error) {
       console.error("The database refused an approval:", error.code, error.message);
       return { problem: TRY_AGAIN };
     }
-    return data.length === 0 ? { problem: VIDEO_IS_GONE } : {};
+    if (data.length === 0) return { problem: VIDEO_IS_GONE };
+    try {
+      await deleteOlderVersions(supabase, videoId, data[0].created_at);
+    } catch (error) {
+      // The approval itself worked. What is left is deleted with the next approval, or with the event.
+      console.error("Older versions of a video can't be deleted:", error);
+    }
+    return {};
   });
+}
+
+/** Deletes the final videos that were made before this moment, also approved ones. Previews go after 30 days. */
+async function deleteOlderVersions(supabase: Database, videoId: string, before: string) {
+  const { data, error } = await supabase
+    .from("jobs")
+    .select("id, result_key")
+    .match({ video_id: videoId, status: "done", quality: "final" })
+    .lt("created_at", before);
+  if (error) throw new Error(error.message);
+  for (const { id, result_key } of data) {
+    // The file first: without its row, nobody would know that it is still there.
+    if (result_key) await deleteFolder(result_key);
+    const { error: rowError } = await supabase.from("jobs").delete().eq("id", id);
+    if (rowError) throw new Error(rowError.message);
+  }
 }
 
 async function addRender(

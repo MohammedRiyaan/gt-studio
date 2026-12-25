@@ -155,7 +155,7 @@ export async function deleteEventFiles(eventId: string) {
   await Promise.all([deleteFolder(`uploads/${eventId}/`), deleteFolder(`videos/${eventId}/`)]);
 }
 
-/** Deletes every file whose place begins with "folder", with all its versions. */
+/** Deletes every file whose place begins with "folder", with all its versions. It can also be one file. */
 export async function deleteFolder(folder: string) {
   // An empty name would mean the whole storage.
   if (!/^\w+\/[\w.-]+/.test(folder)) throw new Error(`This is not a folder: "${folder}"`);
