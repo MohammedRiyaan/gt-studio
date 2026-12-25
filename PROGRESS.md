@@ -458,7 +458,7 @@ Done when
 - **Fixed after your test:** you saw a Next.js warning ("unstable value Date.now()") on the Events page. It only shows in development mode, where I hadn't tested the logged-in pages. The fix is one line in `createClient()`, so later pages are covered too. From now on, logged-in pages are checked in both modes.
 - New parts in `/dev/ui`: a password field with a "Show password" button, and a notice.
 - Database tests: 59, all pass, also with the real admin in the database. They now take about a minute.
-- **Changed after your second test:** a fresh reset link was refused, because it was opened in another browser than the one that asked for it. Now it works in every browser. The page has "New password" and "Confirm password", and saving opens the website right away.
+- **Changed after your second test:** a fresh reset link was refused, because it was opened in another browser than the one that asked for it. Now it works in every browser. The page has "New password" and "Confirm password", and saving opens the website right away. You tried it with a real email, and it works.
 - Good to know: the reset link works once and for an hour. Supabase sends 2 emails an hour, at least a minute apart. After a password change, a device that is already logged in can stay in for up to an hour.
 - For now the reset link only leads to this laptop (`localhost:3000`). Day 23 has a new task to change it to the live address.
 - You logged in on your phone over the same Wi-Fi, and it worked properly.
