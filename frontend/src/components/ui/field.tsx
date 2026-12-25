@@ -1,5 +1,7 @@
-import { ChevronDown, CircleAlert } from "lucide-react";
-import { type ComponentProps, type ReactNode, useId } from "react";
+"use client";
+
+import { ChevronDown, CircleAlert, Eye, EyeOff } from "lucide-react";
+import { type ComponentProps, type ReactNode, useId, useState } from "react";
 
 type FieldTextProps = {
   label: string;
@@ -60,6 +62,41 @@ export function TextField({
   return (
     <Field id={id} label={label} hint={hint} error={error}>
       <input {...props} {...noteProps(id, { hint, error })} className={controlClass} />
+    </Field>
+  );
+}
+
+/** A text field that hides what is typed, with a button to show it. */
+export function PasswordField({
+  label,
+  hint,
+  error,
+  ...props
+}: FieldTextProps & Omit<ComponentProps<"input">, "id" | "className" | "type">) {
+  const id = useId();
+  const [isShown, setIsShown] = useState(false);
+  const Icon = isShown ? EyeOff : Eye;
+  return (
+    <Field id={id} label={label} hint={hint} error={error}>
+      <div className="relative">
+        <input
+          {...props}
+          {...noteProps(id, { hint, error })}
+          type={isShown ? "text" : "password"}
+          // While it is shown, the browser must not "correct" it or send it to a spelling service.
+          spellCheck={false}
+          autoCapitalize="none"
+          className={`${controlClass} pr-13`}
+        />
+        <button
+          type="button"
+          aria-label={isShown ? "Hide password" : "Show password"}
+          onClick={() => setIsShown(!isShown)}
+          className="absolute top-0.5 right-0.5 flex size-11 items-center justify-center rounded-lg text-muted transition-colors hover:text-navy focus-visible:outline-navy"
+        >
+          <Icon aria-hidden="true" className="size-5" />
+        </button>
+      </div>
     </Field>
   );
 }

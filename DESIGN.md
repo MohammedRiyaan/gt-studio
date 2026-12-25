@@ -144,7 +144,7 @@ shadow (`--shadow-overlay`) and no line.
 ## Shapes
 
 10 px corners on buttons and fields, 16 px on cards and dialogs, fully round for status labels and progress bars.
-In the app, the doorway curve is used on the login page and inside the video-frame picture for empty states, and
+In the app, the doorway curve is used on the login pages and inside the video-frame picture for empty states, and
 nowhere else. In the videos it is the main shape (see Videos).
 
 ## Components
@@ -152,13 +152,14 @@ nowhere else. In the videos it is the main shape (see Videos).
 - **Button:** main, secondary, quiet and danger. One main button per screen. While working it keeps its place, shows a
   spinner and says what it is doing.
 - **Text field and Select:** the label is always visible above. The hint sits below, and an error replaces it. The
-  select opens the phone's own list.
+  select opens the phone's own list. A password field has a button to show what is typed, so nothing is asked twice.
 - **Card:** groups one thing. Never a card inside a card.
 - **Status label:** icon and word on a soft tint.
 - **Progress bar:** always with a label and a number. When the amount isn't known, a short piece travels along the bar.
 - **Keyboard focus:** a 3 px ring, navy on light areas and gold on navy.
 - **Dialog:** only for decisions that can't be undone, or that need full attention. The safe choice is selected first.
 - **Short message:** confirms something that worked and leaves after 6 seconds. Problems stay until closed.
+- **Notice:** a message that stays on the page, on the soft tint of its status. In a form it sits right above the button.
 - **Loading placeholder:** the shape of what is coming. It fades gently and never slides.
 - **Empty state:** says what will be here and how to begin.
 - **Error state:** says what happened, then offers the way forward.
@@ -187,9 +188,9 @@ cover the rest with their buttons. A sideways clip keeps the title in the free s
 **YouTube video (1920x1080).** The logo is on the left with the title and date beside it, left-aligned. The doorway runs
 along the bottom and rises in the same way. Text keeps 140 px from the sides and 80 px from the top and bottom.
 
-- **Four scene layouts:** *full* (one picture with nearly the frame's shape fills it), *framed* (one picture of another
-  shape, 60 px from the top and bottom), *row* (two or three pictures side by side, at least one of them upright) and
-  *stack* (one large photo with two small ones beside it). Pictures in one scene are 24 px apart.
+- **Four scene layouts:** _full_ (one picture with nearly the frame's shape fills it), _framed_ (one picture of another
+  shape, 60 px from the top and bottom), _row_ (two or three pictures side by side, at least one of them upright) and
+  _stack_ (one large photo with two small ones beside it). Pictures in one scene are 24 px apart.
 - **Changes between scenes:** a 0.5 s fade. Every sixth scene arrives through the doorway instead, so it stays special.
 - **Photos** come 3% closer while they are shown. Photos in the same scene arrive 0.25 s after one another. A row with a
   clip in it stands still, because the clip already moves.

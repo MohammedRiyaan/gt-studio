@@ -11,6 +11,7 @@ import psycopg
 import pytest
 from psycopg.errors import CheckViolation, ForeignKeyViolation, InsufficientPrivilege
 
+from make_admin import make_admin
 from migrate import DatabaseProblem, connect
 
 EVENT_TABLES = ["events", "media", "videos", "video_media", "jobs"]  # an event and everything that belongs to it
@@ -277,6 +278,22 @@ def test_nobody_can_change_accounts_on_the_website(world, person):
 def test_people_see_only_their_own_account(world, person):
     world.become(person)
     assert world.db.execute("select user_id, role from public.accounts").fetchall() == [(world.people[person], person)]
+
+
+def test_make_admin_gives_access_to_one_person_only(world):
+    make_admin(world.db, f"{world.people['stranger']}@EXAMPLE.com")
+    assert world.db.execute("select user_id from public.accounts where role = 'admin'").fetchall() == [
+        (world.people["stranger"],)
+    ]
+    world.become("stranger")
+    assert world.visible("events", world.private_event) == 1
+    world.become("admin")  # the admin before
+    assert world.visible("events", world.private_event) == 0
+
+
+def test_make_admin_needs_an_existing_login(world):
+    with pytest.raises(DatabaseProblem, match="no login"):
+        make_admin(world.db, "nobody-has-this@example.com")
 
 
 # ---------- Render laptop ----------

@@ -16,12 +16,7 @@ export async function GET() {
 
 async function readHealth() {
   const supabase = await createClient();
-  const { error } = await supabase
-    .from("health")
-    .select("status")
-    .eq("status", "ok")
-    .abortSignal(AbortSignal.timeout(8000))
-    .single();
+  const { error } = await supabase.from("health").select("status").eq("status", "ok").single();
   if (error) throw new Error(error.message);
 }
 

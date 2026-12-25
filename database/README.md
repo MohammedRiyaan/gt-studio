@@ -64,6 +64,31 @@ Runs the new migrations. If one fails, nothing is changed.
 
 Checks who can read and change what. The test data is never saved.
 
+## The admin login
+
+Nobody can create an account on the website. The one admin login is made here, in this order:
+
+1. In Supabase, open **Authentication > Users > Add user > Create new user**. Use the email address of the Supabase
+   account itself, because Supabase's free email service only writes to the project's own team. Choose a password with
+   at least 10 characters, and leave "Auto Confirm User" on.
+2. Inside `database/`, make this login the admin:
+
+   ```powershell
+   .venv\Scripts\python make_admin.py name@example.com
+   ```
+
+3. In **Authentication > Sign In / Providers**, switch "Allow new users to sign up" off.
+4. On the same page, open **Email**. Set the minimum password length to 10 (the same number is in
+   `frontend/src/lib/password-rule.ts`) and switch "Secure password change" on.
+5. In **Authentication > URL Configuration**, the Site URL is the address of the website. Add the same address with
+   `/auth/confirm` at the end to the Redirect URLs. The link in the "Reset password" email leads there.
+   On this laptop that is `http://localhost:3000/auth/confirm`.
+
+To make somebody else the admin, do steps 1 and 2 with their address. The admin before loses their access.
+
+Supabase sends at most 2 emails an hour. A forgotten password can also be changed without email: delete the login in
+Supabase and do steps 1 and 2 again. Events and videos stay.
+
 ## Changing the database
 
 1. Add a file with the next number, for example `0008_music.sql`. Never edit a file that already ran.

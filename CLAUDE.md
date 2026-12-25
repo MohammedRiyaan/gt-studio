@@ -165,6 +165,7 @@ school-video-maker/
   database/               # the Supabase database. Settings: .env.example -> .env. Guide: README.md
     migrations/           # tables and access rules, one numbered SQL file per step
     migrate.py            # runs the new migrations
+    make_admin.py         # says which login is the admin
     tests/                # who can read and change what
   docs/                   # guides
   .github/workflows/      # keep-alive (and other scheduled jobs)

@@ -1,10 +1,7 @@
-import type { Metadata } from "next";
 import Image from "next/image";
-import { LoginForm } from "@/components/login-form";
 
-export const metadata: Metadata = { title: "Log in" };
-
-export default function LoginPage() {
+// The frame around the login pages: the crest on navy, and the white "doorway" with the form in it.
+export default function LoginLayout({ children }: LayoutProps<"/">) {
   return (
     <main className="on-dark flex min-h-dvh flex-col items-center bg-navy pt-[max(2rem,env(safe-area-inset-top))] lg:flex-row lg:justify-center lg:gap-24 lg:px-16 lg:pt-0">
       <Image
@@ -33,9 +30,7 @@ export default function LoginPage() {
           />
         </svg>
         <div className="flex-1 bg-white px-6 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-12 lg:min-h-[68dvh] lg:flex-none">
-          <h1 className="title">School Video Maker</h1>
-          <p className="mt-2 text-muted">Log in to make videos from school events.</p>
-          <LoginForm />
+          {children}
         </div>
       </div>
     </main>

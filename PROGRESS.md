@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 10** (not started, waiting for "Start Day 10").
+**Current Day: Day 11** (not started, waiting for "Start Day 11").
 
 - The plan has 23 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -198,17 +198,17 @@ Done when
 **Needed from you:** Use the email address of your Supabase account for the admin login, because Supabase's built-in email only reaches the project's own team.
 
 Tasks
-- [ ] Connect the login page, logging out and staying logged in
-- [ ] Switch off public sign-up
-- [ ] Check the login on the server for every page and action, not only by hiding buttons
-- [ ] Add "Forgot password" by email
-- [ ] Add clear messages for a wrong password, no internet and an expired login
+- [x] Connect the login page, logging out and staying logged in
+- [x] Switch off public sign-up
+- [x] Check the login on the server for every page and action, not only by hiding buttons
+- [x] Add "Forgot password" by email
+- [x] Add clear messages for a wrong password, no internet and an expired login
 
 Done when
-- [ ] You log in, close the browser, open it again and are still logged in
-- [ ] A signed-out visitor who types a page's address lands on the login page
-- [ ] The "Forgot password" email arrives, and the new password works
-- [ ] A wrong password shows a helpful message, and nobody can create an account
+- [x] You log in, close the browser, open it again and are still logged in
+- [x] A signed-out visitor who types a page's address lands on the login page
+- [x] The "Forgot password" email arrives, and the new password works
+- [x] A wrong password shows a helpful message, and nobody can create an account
 
 ### Day 11: Events
 **Goal:** The admin creates events and starts new videos in them.
@@ -417,6 +417,7 @@ Tasks
 - [ ] Create the live storage bucket, which accepts uploads from the live site only
 - [ ] Put the website live, with its server in the Mumbai region (you enter the secret values)
 - [ ] Point the office laptop's worker at the live setup
+- [ ] In Supabase, change the Site URL and the Redirect URL to the live address, so the "Forgot password" link leads there
 - [ ] Remove test accounts and test data, and write a short "if something breaks" page
 
 Done when
@@ -445,6 +446,21 @@ Done when
 ---
 
 ## Daily Log
+
+### 25 Dec 2026: Day 10, admin login
+- Built: real login and log out, "Forgot password?" by email, a page to choose a new password, and clear messages for everything that can go wrong.
+- You are the only admin. Public sign-up is off: a try from outside was answered with "Signups not allowed".
+- How the login is checked: `frontend/src/proxy.ts` runs before every page, renews the login and sends signed-out visitors to the login page. New pages are closed by default. Each page also checks again itself with `requireAccount()` (in `frontend/src/lib/account.ts`), and the database rules from Day 9 are the last lock.
+- A login without a row in the table `accounts` gets no access. `database/make_admin.py` says who the admin is; the steps are in `database/README.md`.
+- You tested with the real Supabase: wrong password, right password, closing and reopening the browser, and the reset email with a new password. All four work.
+- I tested with a small stand-in for Supabase on this laptop, because I must not type passwords into the real one: forged, damaged and expired logins, no internet, too many tries, Supabase not answering, and the whole reset path. Every screen was checked at 360 to 1440 px.
+- Fixed while testing: the first click on "Log in" was lost after an empty try, because the button moved; the page took 39 seconds to say that Supabase doesn't answer (now about 5, or 10 with an old login); the reset form stayed on "Sending" when you came back to it.
+- **Fixed after your test:** you saw a Next.js warning ("unstable value Date.now()") on the Events page. It only shows in development mode, where I hadn't tested the logged-in pages. The fix is one line in `createClient()`, so later pages are covered too. From now on, logged-in pages are checked in both modes.
+- New parts in `/dev/ui`: a password field with a "Show password" button, and a notice.
+- Database tests: 59, all pass, also with the real admin in the database. They now take about a minute.
+- Good to know: the reset link works once, and only in the browser that asked for it. Supabase sends 2 emails an hour. After a password change, a device that is already logged in can stay in for up to an hour.
+- For now the reset link only leads to this laptop (`localhost:3000`). Day 23 has a new task to change it to the live address.
+- Not tested: logging in on a real phone, and Safari.
 
 ### 25 Dec 2026: Day 9, database and security rules
 - Built: the new main folder `database/` with the tables, the access rules, the setup script and the tests. The guide is `database/README.md`. The tables now exist in your Supabase project (Mumbai).
@@ -641,4 +657,6 @@ None yet.
 | 25 Dec 2026 | In YouTube videos, scenes fade into each other, and only every sixth one uses the doorway | A doorway at every change would become tiring |
 | 25 Dec 2026 | The photo filter keeps a photo when in doubt | A soft photo can still be removed on the review screen, but a good photo that was removed is easily missed |
 | 25 Dec 2026 | In a YouTube video that is full, photos and clips get about half of the time each | It keeps variety. The review screen (Day 14) lets you remove media yourself |
+| 25 Dec 2026 | The reset link only works in the browser that asked for it | New free Supabase projects can't change the email's text, and this is the safe way with the standard email. A stolen link is useless to somebody else |
+| 25 Dec 2026 | A new password is typed once, with a "Show password" button | Easier on a phone than typing it twice, and password managers work better |
 | 23 Dec 2026 | Skills made by others stay out of Git; `skills-lock.json` lists them | Keeps the public repo to our own work |

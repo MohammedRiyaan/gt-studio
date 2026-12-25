@@ -1,5 +1,7 @@
-import { createServerClient } from "@supabase/ssr";
+import "server-only";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
+import { connect } from "./connect";
 
 /**
  * The connection to the database for code that runs on the server. Make a new one for every request,
@@ -8,22 +10,17 @@ import { cookies } from "next/headers";
  */
 export async function createClient() {
   const cookieStore = await cookies();
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) {
-    throw new Error("The two Supabase values in frontend/.env.local are missing.");
-  }
-
-  return createServerClient(url, key, {
-    cookies: {
-      getAll: () => cookieStore.getAll(),
-      setAll(cookiesToSet) {
-        try {
-          cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
-        } catch {
-          // Pages can only read cookies. Renewing the login is connected on Day 10.
-        }
-      },
+  // Tells Next.js to run the rest fresh for every request and never prepare it ahead of time,
+  // because Supabase's library looks at the clock (has the login expired?).
+  await io();
+  return connect({
+    getAll: () => cookieStore.getAll(),
+    setAll(cookiesToSet) {
+      try {
+        cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
+      } catch {
+        // Pages can only read cookies. That is fine: proxy.ts has already renewed the login.
+      }
     },
   });
 }

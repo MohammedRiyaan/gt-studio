@@ -14,8 +14,9 @@ import { type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
-import { SelectField, TextField } from "@/components/ui/field";
+import { PasswordField, SelectField, TextField } from "@/components/ui/field";
 import { useMessage } from "@/components/ui/messages";
+import { Notice } from "@/components/ui/notice";
 import { EmptyState, ErrorState } from "@/components/ui/page-states";
 import { LoadingArea, Placeholder } from "@/components/ui/placeholder";
 import { ProgressBar } from "@/components/ui/progress-bar";
@@ -108,6 +109,8 @@ export function PartsDemo() {
           <TextField label="Event date" type="date" defaultValue="2026-12-18" />
           <TextField label="Event name" error="Enter a name for the event." />
           <TextField label="Event name" defaultValue="Sports Day" disabled />
+          <PasswordField label="Password" autoComplete="off" hint="At least 10 characters." />
+          <PasswordField label="Password" autoComplete="off" error="Enter your password." />
           <SelectField label="Video type" hint="A reel uses exactly one clip." defaultValue="reel">
             <option value="reel">Reel</option>
             <option value="youtube">YouTube video</option>
@@ -119,6 +122,14 @@ export function PartsDemo() {
             <option value="reel">Reel</option>
             <option value="youtube">YouTube video</option>
           </SelectField>
+        </div>
+      </Section>
+
+      <Section title="Notices">
+        <div className="max-w-md space-y-3">
+          <Notice tone="info">Your login has expired. Log in again to continue.</Notice>
+          <Notice tone="success">Your new password is saved.</Notice>
+          <Notice tone="error">The email or password is wrong. Check both and try again.</Notice>
         </div>
       </Section>
 
