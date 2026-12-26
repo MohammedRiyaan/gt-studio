@@ -452,6 +452,11 @@ Done when
 
 ## Daily Log
 
+### 26 Dec 2026: after Day 20, choosing several files at once
+- You could choose only one photo or clip at a time. For a YouTube video the website already allowed several, but nothing said how. Now a short tip under the button does, with other words on a phone than on a computer.
+- A reel still takes exactly one clip, as planned.
+- The full test now presses the real button and chooses three photos and a clip together. It passes. **Not tested:** the photo window of a real phone.
+
 ### 26 Dec 2026: after Day 20, details right after uploading
 - Built, as you asked: before the first render, a reel in the list shows the length, resolution and size of its uploaded clip ("Clip length", "Clip size"). After the render, the finished video's details take their place. A YouTube video shows how many photos and clips it uses.
 - The resolution is read from the clip's file while uploading, also for upright clips, MOV and HEVC. Clips from before today show no resolution.

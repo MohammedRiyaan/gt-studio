@@ -240,6 +240,19 @@ function ChooseFiles({ video, media }: { video: { id: string; type: VideoType };
       >
         {label}
       </Button>
+      {/* The window for choosing files belongs to the phone or computer, and doesn't say this itself. */}
+      {!isReel && (
+        <p className="mt-2 max-w-96 text-sm">
+          <span className="pointer-coarse:hidden">
+            To choose several at once, hold Ctrl and click them, or press Ctrl + A for all in a
+            folder. You can also drag them here.
+          </span>
+          <span className="hidden pointer-coarse:inline">
+            You can choose many at once: tap each one, or press and hold the first one if a tap
+            opens it.
+          </span>
+        </p>
+      )}
     </>
   );
 }

@@ -110,7 +110,10 @@ async function run() {
     await page.getByRole("heading", { level: 1, name: title }).waitFor();
   };
   const addFiles = async (names) => {
-    await page.locator("input[type=file]").setInputFiles(names.map((name) => join(demo, name)));
+    // Through the real button and the browser's window for choosing files
+    const [chooser] = await Promise.all([page.waitForEvent("filechooser"), button(/^Choose /).click()]);
+    check(chooser.isMultiple() === names.length > 1, "The number of files that can be chosen at once is wrong.");
+    await chooser.setFiles(names.map((name) => join(demo, name)));
     for (const name of names) await page.getByRole("button", { name: new RegExp(`^Open .*${name}`) }).waitFor();
   };
 
@@ -134,13 +137,13 @@ async function run() {
     await button("Create event").click();
     await page.getByRole("heading", { level: 1, name: EVENT }).waitFor();
   });
-  await step("YouTube video: upload photos, also one from an iPhone", async () => {
+  await step("YouTube video: choose photos and a clip together, and upload them", async () => {
     await createVideo(/YouTube/, "Photos of the test");
-    await addFiles(["demo-school.jpg", "demo-kites.jpg", "demo-iphone.heic"]);
-    check(tables.media.length === 3, `The database has ${tables.media.length} photos, not 3.`);
+    await addFiles(["demo-school.jpg", "demo-kites.jpg", "demo-iphone.heic", "demo-clip-sideways.mp4"]);
+    check(tables.media.length === 4, `The database has ${tables.media.length} files, not 4.`);
     check(
       tables.media.every((one) => one.thumbnail_key),
-      "A photo has no small picture.",
+      "A file has no small picture.",
     );
     await link(EVENT).click();
   });
@@ -151,7 +154,8 @@ async function run() {
   await step("The list shows the clip's details before the render", async () => {
     await link(EVENT).click();
     const row = page.getByRole("listitem").filter({ has: link(REEL) });
-    for (const text of ["Not rendered yet", "0:10", "1080 × 1920"]) await row.getByText(text, { exact: true }).waitFor();
+    for (const text of ["Not rendered yet", "0:10", "1080 × 1920"])
+      await row.getByText(text, { exact: true }).waitFor();
     await page.getByText("Clip length", { exact: true }).waitFor();
     await link(REEL).click();
   });
@@ -248,9 +252,12 @@ async function run() {
     await page.getByRole("dialog").getByRole("button", { name: "Delete video" }).click();
     await page.getByRole("link", { name: NEW_TITLE }).waitFor({ state: "detached" });
     const left = [tables.videos.length, tables.media.length, tables.video_media.length, tables.jobs.length];
-    check(String(left) === "1,3,3,0", `Left in the database (videos, media, links, renders): ${left}`);
+    check(String(left) === "1,4,4,0", `Left in the database (videos, media, links, renders): ${left}`);
     check(![...files.keys()].some((key) => key.includes(job.video_id)), "The storage still has files of the reel.");
-    check([...files.keys()].length === 6, `The storage has ${files.size} files, not the 3 photos and small pictures.`);
+    check(
+      [...files.keys()].length === 8,
+      `The storage has ${files.size} files, not the 3 photos, the clip and small pictures.`,
+    );
   });
   await step("Delete the YouTube video from its own page", async () => {
     await link("Photos of the test").click();
