@@ -134,7 +134,9 @@ The admin picks one type for each video:
 8. Delete the temporary local copies of raw media after the job.
 
 ### Worker on the office laptop
-- Starts by itself after the login to Windows (Task Scheduler looks every minute), and is easy to stop/start manually.
+- Is started by hand when videos are needed. The user doesn't want anything in the Windows startup, the Task Scheduler or on
+  the desktop of their laptop (26 Dec 2026). `backend/laptop/setup.cmd` can set that up on another laptop: never run it
+  without asking.
 - Prevents the laptop from sleeping while a job is rendering.
 - Sends a heartbeat to Supabase every minute; the website shows "Render laptop offline" if it stops.
 - Writes simple log files (rotated) for debugging.
@@ -158,7 +160,7 @@ school-video-maker/
       src/                # pipeline.py, filters.py, clips.py, choose.py, report.py, worker.py, backup.py
       tests/
       requirements.txt
-    laptop/               # setup.cmd, and the Start, Stop and Status icons (guide: docs/render-laptop.md)
+    laptop/               # optional automatic start: setup.cmd, Start, Stop and Status (guide: docs/render-laptop.md)
     video/                # makes videos with HyperFrames (Node.js)
       src/                # make-video.mjs, lib/, reel/, youtube/
       test/               # speed test

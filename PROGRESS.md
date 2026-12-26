@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 19** (built and tested; your restart of the laptop is still missing). One check of Day 17 moved to Day 21: a YouTube video on the phone. One check of Day 18 moved to Day 19: the storage needs two days to delete the test files.
+**Current Day: Day 19** (finished, except for the storage check from 28 or 29 Dec). Next: Day 20, waiting for "Start Day 20". One check of Day 17 moved to Day 21: a YouTube video on the phone. One check of Day 18 moved to Day 19: the storage needs two days to delete the test files.
 
 - The plan has 23 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -341,9 +341,9 @@ Done when
 - [x] A test restore brings back a deleted test event
 
 ### Day 19: Render laptop setup
-**Goal:** The render worker runs by itself on your laptop. The office only gets the link to the website (changed on 26 Dec 2026).
+**Goal:** The render worker can run by itself on a laptop. The office only gets the link to the website (changed on 26 Dec 2026).
 
-**Needed from you:** One restart of this laptop.
+**Changed after it was built:** you don't want the automatic start on your laptop, so it was removed there. The scripts stay in the project as an option.
 
 Tasks
 - [x] Setup script that checks Node, Python and FFmpeg and prepares the worker
@@ -355,7 +355,7 @@ Tasks
 - [ ] From Day 18: the 1-day rule for test files is on since 26 Dec 2026. From 28 or 29 Dec, check that the test files from 25 Dec are gone and the final video is still there
 
 Done when
-- [ ] After restarting the laptop, the website shows "online" within about 3 minutes
+- Dropped: after restarting the laptop, the website shows "online" (no automatic start on your laptop)
 - [x] Stop and Start work with a double-click
 - [x] The laptop doesn't sleep in the middle of a render (Windows confirms the request during a render; no real sleep was provoked)
 - [x] A full demo event renders there, and a YouTube video from 50 clips finishes; both times are in the Daily Log
@@ -463,7 +463,8 @@ Done when
 - Times on this laptop: a full demo event with 13 photos and 3 clips became a 2-minute video in 3 min 22 s. 50 clips (10-30 s, Full HD, 60 fps, HEVC, made from the demo clips) became a 5-minute video in about 14 minutes, while other tests ran for a part of that time.
 - Tests: 120 for the worker (3 are new), all pass.
 - The setup ran on this laptop for real: two tasks are in the Task Scheduler, in the folder "School Video Maker", and the worker is on.
-- **Still open:** you restart this laptop and see "online" on the website. From 28 or 29 Dec, I check that the storage has deleted the test files.
+- **Removed again, as you asked:** both tasks and the desktop folder are gone from this laptop, and Windows starts nothing of this project. You start the worker by hand, and make the backup by hand once a month. Staying awake during a render is part of the worker itself, so it still works.
+- **Still open:** from 28 or 29 Dec, I check that the storage has deleted the test files.
 
 ### 26 Dec 2026: Day 18, cleanup, storage, backup and keep-alive
 - Built: 30 days after the upload, the website no longer shows, counts or uses photos and clips. It says how many were deleted, and that finished videos stay. Backblaze does the deleting. It doesn't tell the website, so the website looks at the age of each file, and stops half a day early. The render laptop follows the same rule.
@@ -848,7 +849,7 @@ None right now.
 | 26 Dec 2026 | The admin can delete the photos and clips of approved videos early, on the page "Free up space" | You chose it (question 6, and later a page that shows the files first). Nothing is deleted early without you |
 | 26 Dec 2026 | Approving a final video deletes the older final versions of the same video | You chose it (question 7). Only the newest approved one is needed, and it saves space |
 | 26 Dec 2026 | The builder's laptop makes the videos, and the office only uses the link | You chose it. The project can't be installed on the office laptop |
-| 26 Dec 2026 | Windows starts the worker every minute if it isn't running, instead of only at the start | The same rule covers a restart and a crash |
+| 26 Dec 2026 | Nothing of this project starts with Windows on your laptop | You want your laptop as it was. `backend/laptop/setup.cmd` stays as an option for another laptop |
 | 26 Dec 2026 | The website works out from a file's age that it is gone | Backblaze sends no message, and this needs no extra program that could stop |
 | 26 Dec 2026 | Previews are deleted after 30 days, like uploads | Only final videos are kept long-term, and a preview can be made again |
 | 26 Dec 2026 | Deleting an event deletes its files first, then the event | If something breaks off, the event is still there to try again, and no school media is forgotten in the storage |

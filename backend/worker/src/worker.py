@@ -2,7 +2,7 @@
 
 Run it inside backend/worker/, and stop it with Ctrl+C. It needs the values in backend/.env.
     .venv\\Scripts\\python src\\worker.py
-Usually nobody has to do that: Windows starts it, and there are icons for Start and Stop (docs/render-laptop.md).
+Windows can also start it by itself, with icons for Start and Stop. That is optional (docs/render-laptop.md).
 
 With --check it only tests the programs, the settings and the connections, and makes no videos.
 

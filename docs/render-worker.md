@@ -18,7 +18,7 @@ The code is in `backend/worker/src/`: `worker.py` (these steps), `services.py` (
 
 ## First-time setup
 
-**The easy way is `backend/laptop/setup.cmd`** (see [render-laptop.md](render-laptop.md)). It does step 1 by itself, tests the
+**To let Windows do all this, run `backend/laptop/setup.cmd`** (optional, see [render-laptop.md](render-laptop.md)). It does step 1 by itself, tests the
 settings of step 2, and lets Windows start the worker. These are the same steps by hand. The laptop needs Python, Node.js
 and FFmpeg.
 
@@ -58,8 +58,8 @@ email or a file that Git saves.
 
 ## Start and stop
 
-After the setup, Windows starts it without a window, and there are icons for Start, Stop and Status. To see it work in a
-window, use Stop first. Then, inside `backend/worker/`:
+Start it when you need videos, and leave the window open until they are finished. If `setup.cmd` was run on this laptop,
+Windows starts it instead, and there are icons for Start and Stop. Inside `backend/worker/`:
 
 ```powershell
 .venv\Scripts\python src\worker.py

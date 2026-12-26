@@ -3,6 +3,10 @@
 The website can be opened anywhere, but the videos are made by **one laptop**: the render laptop. When it is off or
 asleep, new videos wait in the queue. They are made as soon as it is on again.
 
+**On the builder's laptop, this automatic start is not in use** (decided on 26 Dec 2026). There, the worker is started by
+hand when videos are needed ([render-worker.md](render-worker.md)), and so is the backup ([backup.md](backup.md)). This page
+is for a laptop where `setup.cmd` was run.
+
 ## Every day
 
 1. **Switch the laptop on, log in to Windows and plug in the charger.** The video maker starts by itself within a
