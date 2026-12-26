@@ -1,13 +1,25 @@
 "use client";
 
-import { Check, ImageOff, ListChecks, Play, Trash2, Undo2, VideoOff, X } from "lucide-react";
+import {
+  Check,
+  ImageOff,
+  ListChecks,
+  Play,
+  Scissors,
+  Trash2,
+  Undo2,
+  VideoOff,
+  VolumeX,
+  X,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { countsText } from "@/components/events/counts-text";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { useMessage } from "@/components/ui/messages";
+import { formatLength } from "@/lib/clip-rules";
 import type { Media } from "@/lib/videos";
-import { MediaViewer } from "./media-viewer";
+import { editPage, MediaViewer } from "./media-viewer";
 
 const SHORTEST_PAUSE = 60_000; // milliseconds
 
@@ -32,11 +44,13 @@ export const countKinds = (media: Pick<Media, "kind">[]) => ({
 export function MediaGrid({
   media,
   isReel,
+  videoPage,
   canEdit,
   onChange,
 }: {
   media: Media[];
   isReel: boolean;
+  videoPage: string;
   canEdit: boolean;
   onChange: ChangeRemoved;
 }) {
@@ -128,7 +142,7 @@ export function MediaGrid({
                   type="button"
                   aria-pressed={view === one}
                   onClick={() => handleView(one)}
-                  className={`min-h-11 rounded-control border px-3 font-medium tabular-nums transition-colors ${
+                  className={`min-h-11 rounded-button border px-3 font-medium tabular-nums transition-[color,background-color,border-color,scale] motion-safe:active:scale-95 ${
                     view === one
                       ? "border-main bg-main text-on-main"
                       : "border-field hover:bg-hover active:bg-line"
@@ -174,14 +188,22 @@ export function MediaGrid({
       </ul>
 
       {isReel && canEdit && view === "all" && shown.length > 0 && (
-        <Button
-          variant="secondary"
-          icon={<Trash2 aria-hidden="true" />}
-          onClick={() => handleChange(shown)}
-          className="mt-4"
-        >
-          Remove clip
-        </Button>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <ButtonLink
+            href={editPage(videoPage, shown[0].id)}
+            variant="secondary"
+            icon={<Scissors aria-hidden="true" />}
+          >
+            Edit clip
+          </ButtonLink>
+          <Button
+            variant="secondary"
+            icon={<Trash2 aria-hidden="true" />}
+            onClick={() => handleChange(shown)}
+          >
+            Remove clip
+          </Button>
+        </div>
       )}
       {isSelecting && (
         <SelectionBar
@@ -198,6 +220,7 @@ export function MediaGrid({
         <MediaViewer
           items={opened.ids.flatMap((id) => media.find((one) => one.id === id) ?? [])}
           startId={opened.startId}
+          videoPage={videoPage}
           canEdit={canEdit}
           onChange={onChange}
           onError={handleError}
@@ -241,12 +264,12 @@ function SelectionBar({
 }) {
   const isAll = count > 0 && count === total;
   return (
-    <div className="on-dark sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-5 mt-4 flex flex-wrap items-center gap-x-1 gap-y-2 rounded-control bg-navy p-2 text-white shadow-overlay md:bottom-6 dark:bg-navy-soft">
+    <div className="on-dark sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-5 mt-4 flex flex-wrap items-center gap-x-1 gap-y-2 rounded-2xl bg-navy p-2 text-white shadow-overlay md:bottom-6 dark:bg-navy-soft">
       <button
         type="button"
         aria-label="Stop selecting"
         onClick={onStop}
-        className="flex size-11 items-center justify-center rounded-control transition-colors hover:bg-white/15"
+        className="flex size-11 items-center justify-center rounded-button transition-colors hover:bg-white/15"
       >
         <X aria-hidden="true" className="size-5" />
       </button>
@@ -256,7 +279,7 @@ function SelectionBar({
       <button
         type="button"
         onClick={isAll ? onSelectNone : onSelectAll}
-        className="ml-auto min-h-11 rounded-control px-3 font-medium underline decoration-on-navy underline-offset-4 transition-colors hover:bg-white/15 sm:ml-2"
+        className="ml-auto min-h-11 rounded-button px-3 font-medium underline decoration-on-navy underline-offset-4 transition-colors hover:bg-white/15 sm:ml-2"
       >
         {isAll ? "Select none" : "Select all"}
       </button>
@@ -283,9 +306,11 @@ type TileProps = {
 };
 
 const Tile = memo(function Tile({ media, isTall, isSelected, onPress, onError }: TileProps) {
-  const { id, kind, name, seconds = 0 } = media;
+  const { id, kind, name, seconds = 0, trim, isMuted } = media;
+  const length = formatLength(trim ? trim.end - trim.start : seconds);
+  const edits = [trim && "cut", isMuted && "without its sound"].filter(Boolean).join(" and ");
   // It begins with the words on the picture, so that somebody who controls the phone by voice can say them.
-  const label = kind === "clip" ? `${formatLength(seconds)} clip, ${name}` : name;
+  const label = kind === "clip" ? `${length} clip, ${edits && `${edits}, `}${name}` : name;
   return (
     <li
       className={`relative overflow-clip rounded-control bg-line ${isTall ? "aspect-[9/16]" : "aspect-square"}`}
@@ -312,8 +337,13 @@ const Tile = memo(function Tile({ media, isTall, isSelected, onPress, onError }:
         )}
         {kind === "clip" && (
           <span className="absolute bottom-1.5 left-1.5 flex items-center gap-1 rounded-control bg-navy px-2 py-0.5 text-sm font-medium text-white tabular-nums">
-            <Play aria-hidden="true" className="size-3.5 fill-current" />
-            {formatLength(seconds)}
+            {trim ? (
+              <Scissors aria-hidden="true" className="size-3.5" />
+            ) : (
+              <Play aria-hidden="true" className="size-3.5 fill-current" />
+            )}
+            {length}
+            {isMuted && <VolumeX aria-hidden="true" className="size-3.5" />}
           </span>
         )}
       </button>
@@ -345,10 +375,4 @@ function SmallPicture({ media, onError }: { media: Media; onError: () => void })
       <span className="max-w-full truncate text-sm">{name}</span>
     </div>
   );
-}
-
-/** 72 seconds: "1:12" */
-function formatLength(seconds: number) {
-  const whole = Math.round(seconds);
-  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
 }

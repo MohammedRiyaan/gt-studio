@@ -74,14 +74,15 @@ export async function EventSpace({ eventId }: { eventId: string }) {
   );
 }
 
-/** On the right of a video in the list: what its files take up. Empty if the storage doesn't answer. */
+/** In the list of videos: what all files of a video take up, also its photos and clips. */
 export async function VideoSpace({ eventId, videoId }: { eventId: string; videoId: string }) {
   const space = await getSpaceOf({ eventId, videoId });
-  if (!space) return null;
-  return (
-    <p className="text-right text-sm whitespace-nowrap tabular-nums">
-      <span className="block font-medium">{space.size}</span>
-      <span className="block text-muted">{space.share}</span>
-    </p>
+  return space ? (
+    <>
+      <span className="font-medium">{space.size}</span>{" "}
+      <span className="whitespace-nowrap text-muted lg:block">{space.share}</span>
+    </>
+  ) : (
+    <span className="text-muted">No answer</span>
   );
 }

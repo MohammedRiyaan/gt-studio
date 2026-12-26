@@ -1,6 +1,7 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, CircleSlash, Trash2, Undo2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, CircleSlash, Scissors, Trash2, Undo2, X } from "lucide-react";
+import Link from "next/link";
 import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
@@ -11,6 +12,9 @@ import type { ChangeRemoved } from "./media-grid";
 const NEAR = 2; // How many neighbours on each side are ready, so swiping never shows an empty screen
 const STAY = 300; // milliseconds. Full photos are large, so only those that somebody stops at are loaded.
 
+/** Where a clip is cut */
+export const editPage = (videoPage: string, clipId: string) => `${videoPage}/clips/${clipId}`;
+
 /**
  * One photo or clip at a time on the whole screen. All of them lie side by side in a row that the browser scrolls:
  * that gives the swipe of the phone, and it stops at each one.
@@ -18,6 +22,7 @@ const STAY = 300; // milliseconds. Full photos are large, so only those that som
 export function MediaViewer({
   items,
   startId,
+  videoPage,
   canEdit,
   onChange,
   onError,
@@ -25,6 +30,7 @@ export function MediaViewer({
 }: {
   items: Media[];
   startId: string;
+  videoPage: string;
   canEdit: boolean;
   onChange: ChangeRemoved;
   onError: () => void;
@@ -113,11 +119,20 @@ export function MediaViewer({
             <span className="sr-only">This file is </span>Removed
           </StatusLabel>
         )}
+        {canEdit && current.kind === "clip" && !current.isRemoved && (
+          <Link
+            href={editPage(videoPage, current.id)}
+            className="flex min-h-12 shrink-0 items-center gap-2 rounded-button px-3 font-semibold underline decoration-on-navy underline-offset-4 transition-colors hover:bg-white/15 focus-visible:-outline-offset-4"
+          >
+            <Scissors aria-hidden="true" className="size-5" />
+            Edit clip
+          </Link>
+        )}
         <button
           type="button"
           aria-label="Close"
           onClick={() => dialog.current?.close()}
-          className="flex size-12 shrink-0 items-center justify-center rounded-control transition-colors hover:bg-white/15 focus-visible:-outline-offset-4"
+          className="flex size-12 shrink-0 items-center justify-center rounded-button transition-colors hover:bg-white/15 focus-visible:-outline-offset-4"
         >
           <X aria-hidden="true" className="size-6" />
         </button>

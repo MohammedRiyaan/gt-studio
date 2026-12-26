@@ -9,13 +9,14 @@ import { DeleteVideo } from "@/components/events/delete-video";
 import { EventSky } from "@/components/events/event-sky";
 import { EventStatus } from "@/components/events/event-status";
 import { EventSpace, VideoSpace } from "@/components/events/storage-space";
-import { VideoShape } from "@/components/events/video-shape";
+import { VideoPicture } from "@/components/events/video-picture";
+import { statusOf, VideoStatus } from "@/components/events/video-status";
 import { ButtonLink } from "@/components/ui/button";
 import { LoadingArea, Placeholder } from "@/components/ui/placeholder";
-import { requireAccount } from "@/lib/account";
+import { withAccount } from "@/lib/account";
 import { formatDay } from "@/lib/dates";
 import { VIDEO_TYPE_NAMES } from "@/lib/event-rules";
-import { getEvent, type Video, type VideoStage } from "@/lib/events";
+import { getEvent, type ListedVideo } from "@/lib/events";
 
 export const metadata: Metadata = { title: "Event" };
 
@@ -37,8 +38,8 @@ export default function EventPage({ params }: PageProps<"/events/[id]">) {
 }
 
 async function EventDetails({ params }: Pick<PageProps<"/events/[id]">, "params">) {
-  const { role } = await requireAccount();
-  const { id, name, day, counts, videos, stage } = await getEvent((await params).id);
+  const { role, data } = await withAccount(getEvent((await params).id));
+  const { id, name, day, counts, videos, stage } = data;
   const isAdmin = role === "admin";
   const media = countsText({ ...counts, videos: 0 });
 
@@ -106,12 +107,6 @@ async function EventDetails({ params }: Pick<PageProps<"/events/[id]">, "params"
   );
 }
 
-const STAGE_NAMES: Record<VideoStage, string> = {
-  started: "",
-  ready: ", ready to check",
-  approved: ", approved",
-};
-
 const LIST_ID = "videos";
 
 /** Photos and clips are added to a video, so each video has its own page for them. */
@@ -121,39 +116,55 @@ function VideoList({
   isAdmin,
 }: {
   eventId: string;
-  videos: Video[];
+  videos: ListedVideo[];
   /** Also show how much storage each video takes up, and a button to delete it */
   isAdmin: boolean;
 }) {
   return (
     <ul className="divide-y divide-line border-y border-line">
       {videos.map((video) => (
-        <li key={video.id}>
-          <div className="relative -mx-2 flex items-center gap-3 rounded-control px-2 py-4 transition-colors hover:bg-hover active:bg-hover sm:gap-4">
-            <VideoShape type={video.type} isLit={video.stage === "approved"} />
-            <div className="min-w-0 flex-1">
-              <h3 className="text-lg font-medium wrap-anywhere">
-                {/* "after" stretches the link over the whole row. The button to delete lies above it. */}
-                <Link
-                  href={`/events/${eventId}/videos/${video.id}`}
-                  className="outline-none after:absolute after:inset-0 after:rounded-control focus-visible:after:outline-3 focus-visible:after:outline-mark"
-                >
-                  {video.title}
-                </Link>
-              </h3>
-              <p className="text-sm text-muted">
-                {VIDEO_TYPE_NAMES[video.type]}
-                {STAGE_NAMES[video.stage]}
-              </p>
+        // A video that was just deleted goes away at once, before the page has read the list again.
+        <li key={video.id} className="has-data-deleted:hidden">
+          <div className="relative -mx-2 flex items-center gap-3 rounded-control px-2 py-4 transition-colors hover:bg-hover active:bg-hover sm:gap-5">
+            <VideoPicture
+              type={video.type}
+              src={video.picture}
+              isLit={video.stage === "approved"}
+            />
+            <div className="grid min-w-0 flex-1 items-center gap-x-6 gap-y-2.5 lg:grid-cols-[minmax(0,1fr)_auto]">
+              <div>
+                <h3 className="text-lg/snug font-medium wrap-anywhere">
+                  {/* "after" stretches the link over the whole row. The button to delete lies above it. */}
+                  <Link
+                    href={`/events/${eventId}/videos/${video.id}`}
+                    className="outline-none after:absolute after:inset-0 after:rounded-control focus-visible:after:outline-3 focus-visible:after:outline-mark"
+                  >
+                    {video.title}
+                  </Link>
+                </h3>
+                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                  <p className="text-sm text-muted">{VIDEO_TYPE_NAMES[video.type]}</p>
+                  <VideoStatus status={statusOf(video)} />
+                </div>
+              </div>
+              {/* Phones have one line for the details. From 1024 px wide they are columns with a name. */}
+              <dl className="flex flex-wrap gap-x-4 gap-y-0.5 text-sm tabular-nums lg:grid lg:grid-cols-[3.5rem_6.5rem_4.5rem_5.5rem] lg:items-start">
+                <Detail name="Length">{video.length}</Detail>
+                <Detail name="Resolution">{video.resolution}</Detail>
+                <Detail name="Video size">{video.size}</Detail>
+                {isAdmin && (
+                  <div className="max-lg:flex max-lg:basis-full max-lg:gap-1.5">
+                    <dt className="text-muted">Storage</dt>
+                    <dd>
+                      <Suspense fallback={<Placeholder className="h-5 w-14" />}>
+                        <VideoSpace eventId={eventId} videoId={video.id} />
+                      </Suspense>
+                    </dd>
+                  </div>
+                )}
+              </dl>
             </div>
-            {isAdmin && (
-              <>
-                <Suspense fallback={<Placeholder className="h-9 w-14" />}>
-                  <VideoSpace eventId={eventId} videoId={video.id} />
-                </Suspense>
-                <DeleteVideo eventId={eventId} video={video} listId={LIST_ID} />
-              </>
-            )}
+            {isAdmin && <DeleteVideo eventId={eventId} video={video} listId={LIST_ID} />}
             <ChevronRight
               aria-hidden="true"
               className={`size-5 shrink-0 text-muted ${isAdmin ? "max-sm:hidden" : ""}`}
@@ -162,5 +173,22 @@ function VideoList({
         </li>
       ))}
     </ul>
+  );
+}
+
+/** One detail of a finished video. Before the first render it is a dash in its column, and nothing on a phone. */
+function Detail({ name, children }: { name: string; children?: string }) {
+  return (
+    <div className={children ? "" : "max-lg:hidden"}>
+      <dt className="text-muted max-lg:sr-only">{name}</dt>
+      <dd className="font-medium">
+        {children ?? (
+          <>
+            <span aria-hidden="true">–</span>
+            <span className="sr-only">Not known yet</span>
+          </>
+        )}
+      </dd>
+    </div>
   );
 }

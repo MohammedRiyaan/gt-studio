@@ -10,7 +10,7 @@ import { StorageMeter, StorageWarning } from "@/components/events/storage-space"
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/page-states";
 import { LoadingArea, Placeholder } from "@/components/ui/placeholder";
-import { requireAccount } from "@/lib/account";
+import { requireAccount, withAccount } from "@/lib/account";
 import { formatDay, splitDay } from "@/lib/dates";
 import { getEvents, type Overview } from "@/lib/events";
 
@@ -65,8 +65,7 @@ async function ForAdmin({ children }: { children: ReactNode }) {
 }
 
 async function EventList() {
-  await requireAccount();
-  const events = await getEvents();
+  const { data: events } = await withAccount(getEvents());
   if (events.length === 0) {
     return (
       <div className="edges">

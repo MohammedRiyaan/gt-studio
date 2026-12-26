@@ -26,6 +26,8 @@ from pathlib import Path
 from dotenv import dotenv_values
 
 from awake import keep_awake
+from clips import Edit
+from details import describe
 from log import keep_log
 from pipeline import BACKEND, OUTPUT, VideoProblem, check_programs, make_video, name_order, working_folder
 from services import Jobs, NoConnection, ServiceProblem, Storage
@@ -153,8 +155,10 @@ def work_on_next(jobs: Jobs, storage: Storage, folder: Path) -> bool:
         give_back(jobs, job)
         raise
     if not exists and "result_key" in result:
-        # The event was deleted in the meantime, so nobody could ever find this video
-        patiently(storage.delete, result["result_key"])
+        # The video or its event was deleted in the meantime, so nobody could ever find these files
+        for key in (result["result_key"], result.get("thumbnail_key")):
+            if key:
+                patiently(storage.delete, key)
     say(f"{result['status'].capitalize()} after {time.monotonic() - started:.0f} s. {result.get('error', '')}\n")
     return True
 
@@ -168,14 +172,20 @@ def render(job: dict, jobs: Jobs, storage: Storage, folder: Path) -> dict:
         files = download(patiently(jobs.list_media, video["id"]), storage, folder / "media")
         day = video["events"]["event_date"]
         preview = job["quality"] == "preview"
-        make_video(video["type"], list(files), video["title"], day, output, preview, job["music"])
+        make_video(video["type"], list(files), video["title"], day, output, preview, job["music"], read_edits(files))
 
         say("Uploading the video...")
         # Everything in "uploads" is deleted after 30 days. That is right for a preview, and only final videos stay.
         place = "uploads" if preview else "videos"
-        key = f"{place}/{video['event_id']}/{video['id']}/{job['id']}.mp4"
-        patiently(storage.upload, output, key)
-        result = {"status": "done", "result_key": key}
+        name = f"{place}/{video['event_id']}/{video['id']}/{job['id']}"
+        patiently(storage.upload, output, f"{name}.mp4")
+        result = {"status": "done", "result_key": f"{name}.mp4"}
+        # For the list of videos on the website
+        thumbnail = folder / "thumbnail.jpg"
+        result |= describe(output, thumbnail)
+        if thumbnail.exists():
+            patiently(storage.upload, thumbnail, f"{name}-small.jpg")
+            result["thumbnail_key"] = f"{name}-small.jpg"
     except (VideoProblem, ServiceProblem) as problem:
         result = {"status": "failed", "error": use_real_names(str(problem), files)}
     except Exception:
@@ -208,6 +218,15 @@ def download(media: list[dict], storage: Storage, folder: Path) -> dict[Path, di
             "Uploads are deleted after 30 days. Upload them again, or remove them from the video."
         )
     return files
+
+
+def read_edits(files: dict[Path, dict]) -> dict[Path, Edit]:
+    """What the admin changed about the clips on the website."""
+    return {
+        file: Edit(one.get("trim_start") or 0, one.get("trim_end"), one.get("is_muted", False))
+        for file, one in files.items()
+        if one["kind"] == "clip"
+    }
 
 
 def summarize(report: Path, files: dict[Path, dict]) -> dict:

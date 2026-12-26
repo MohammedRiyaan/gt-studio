@@ -87,6 +87,15 @@ class Part:
 
 
 @dataclass
+class Edit:
+    """What the admin changed about a clip on the website."""
+
+    start: float = 0  # seconds. Only what lies between the start and the end is used
+    end: float | None = None  # None: until the end of the clip
+    is_muted: bool = False  # the clip's own sound is not used
+
+
+@dataclass
 class ClipResult:
     """One line of the report."""
 
@@ -193,6 +202,18 @@ def sharp_parts(blurry: list[bool], count: int) -> list[Part]:
         else:
             parts.append(Part(start, end))
     return [part for part in parts if part and part.seconds >= SHORTEST_PART]
+
+
+def chosen_part(edit: Edit, count: int) -> Part:
+    """The part that the admin chose. "count" is the number of pictures in the clip."""
+    end = count if edit.end is None else min(count, round(edit.end * FPS))
+    return Part(round(edit.start * FPS), end)
+
+
+def only_inside(parts: list[Part], chosen: Part) -> list[Part]:
+    """Leaves out everything outside the chosen part."""
+    inside = [Part(max(part.start, chosen.start), min(part.end, chosen.end)) for part in parts]
+    return [part for part in inside if part.seconds >= SHORTEST_PART]
 
 
 def find_scenes(copy: Path, count: int) -> list[Part]:
@@ -328,8 +349,10 @@ def process_clip(
     video_types=VIDEO_TYPES,
     used_names: set[str] | None = None,
     most_pieces: int = PIECES_PER_CLIP,
+    edit: Edit | None = None,
 ) -> list[ClipResult]:
     """Makes the clips for the wanted video types in output/reel and output/youtube. Gives one ClipResult per type."""
+    edit = edit or Edit()
     used_names = set() if used_names is None else used_names
     output.mkdir(parents=True, exist_ok=True)
     try:
@@ -345,14 +368,17 @@ def process_clip(
     except UnusableClip as problem:
         return [ClipResult(file.name, kind, "removed", problem.code, str(problem)) for kind in video_types]
 
-    parts = sharp_parts(blurry, count)
+    if edit.is_muted:
+        info.has_sound = False
+    chosen = chosen_part(edit, count)
+    parts = only_inside(sharp_parts(blurry, count), chosen)
     sharp_seconds = sum(part.seconds for part in parts)
     results = []
     for kind in video_types:
         # A reel is one clip made of all sharp parts. For YouTube, every piece becomes its own clip.
         if kind == "reel":
             wanted = [parts] if sharp_seconds >= SHORTEST_CLIP else []
-            cut = count / FPS - sharp_seconds
+            cut = chosen.seconds - sharp_seconds
             reason = f"{cut:.1f} seconds of blurry parts were cut out" if cut else "Sharp from start to end"
         else:
             wanted = [[piece] for piece in sharpest_pieces(parts, scenes, sharpness, most_pieces)]

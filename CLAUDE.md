@@ -89,7 +89,7 @@ npx skills add greensock/gsap-skills   # only if we use GSAP
 
 ## Uploads
 - Photos: JPG/PNG/HEIC, max ~15 MB each. Max ~200 photos for a YouTube video.
-- Clips: max 60 seconds and ~200 MB each. Exactly 1 clip for a Reel, max ~50 clips for a YouTube video.
+- Clips: max 60 seconds and ~300 MB each. Exactly 1 clip for a Reel, max ~50 clips for a YouTube video.
   Expected input: 10-30 second Full HD 60 fps clips from a Galaxy S24.
 - Upload directly from the browser to B2 with presigned URLs created by a Next.js server route.
   - B2 keys live only in Vercel server env vars (never `NEXT_PUBLIC_`).
@@ -116,7 +116,7 @@ npx skills add greensock/gsap-skills   # only if we use GSAP
 
 ## Video types and output formats
 The admin picks one type for each video:
-- **Reel:** made from exactly 1 clip, giving 1 finished video. Vertical 1080x1920, about as long as the clip (10-30 seconds).
+- **Reel:** made from exactly 1 clip, giving 1 finished video. Vertical 1080x1920, about as long as the clip (up to 60 seconds, plus about 6 for the intro and ending).
   Short logo intro -> title -> the clip without its blurry parts -> ending, with music.
 - **YouTube video:** made from many clips and photos of one event. Landscape 1920x1080, 2-5 minutes.
   Logo intro -> title + date -> best parts -> ending, with music.
@@ -157,7 +157,7 @@ school-video-maker/
     src/components/       # parts of the pages; ui/ holds the design system
   backend/                # everything the office laptop needs. Settings: .env.example -> .env
     worker/               # Python render worker
-      src/                # pipeline.py, filters.py, clips.py, choose.py, report.py, worker.py, backup.py
+      src/                # pipeline.py, filters.py, clips.py, choose.py, details.py, report.py, worker.py, backup.py
       tests/
       requirements.txt
     laptop/               # optional automatic start: setup.cmd, Start, Stop and Status (guide: docs/render-laptop.md)

@@ -66,10 +66,14 @@
   --color-lit-high: light-dark(#ffd27c, #ffe3a8);
 
   --radius-control: 3px;
+  --radius-button: 0.75rem; /* everything that is pressed */
   --radius-card: 4px;
 
   /* Only for things that float above the page: dialogs and short messages */
   --shadow-overlay: 0 1rem 2.5rem -0.75rem rgb(3 24 53 / 0.45);
+
+  /* A main button under the mouse */
+  --shadow-raised: 0 0.4rem 1rem -0.35rem rgb(3 24 53 / 0.45);
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --default-transition-duration: 180ms;
@@ -127,6 +131,15 @@
     -webkit-text-size-adjust: 100%;
     accent-color: var(--color-main);
     scrollbar-color: var(--color-field) transparent;
+  }
+
+  /* A phone waits after a tap, in case a second one follows to zoom in. Here the tap counts at once. */
+  a,
+  button,
+  label,
+  summary {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
   ::selection {

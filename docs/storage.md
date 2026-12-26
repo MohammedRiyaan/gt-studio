@@ -17,7 +17,7 @@ one file of them. Parts of a cancelled upload are deleted right away, and forgot
 | Folder in the bucket | What is in it | How long it stays |
 |---|---|---|
 | `uploads/` | Photos and clips from the phone, with their small pictures, and previews of videos | 30 days (Backblaze can take a day longer) |
-| `videos/` | Final videos from the render laptop | Until a newer version is approved, or the video or its event is deleted |
+| `videos/` | Final videos from the render laptop, each with its small picture | Until a newer version is approved, or the video or its event is deleted |
 
 **After 30 days**, Backblaze deletes everything in `uploads/` by itself. The website looks at the age of each file: from
 then on it says how many were deleted, and no longer counts or uses them. Final videos stay.

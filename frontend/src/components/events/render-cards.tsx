@@ -1,7 +1,7 @@
 "use client";
 
-import { Clapperboard, Clock, type LucideIcon, TriangleAlert, WifiOff } from "lucide-react";
-import { type ComponentProps, useState } from "react";
+import { Clapperboard, WifiOff } from "lucide-react";
+import { useState } from "react";
 import { ButtonLink } from "@/components/ui/button";
 import { StatusLabel } from "@/components/ui/status-label";
 import type { VideoType } from "@/lib/event-rules";
@@ -13,15 +13,7 @@ import { RenderReport } from "./render-report";
 import { RepeatButton } from "./repeat-button";
 import { useLiveRender } from "./use-live-render";
 import { RenderStage } from "./video-stage";
-
-const states: Record<
-  Exclude<RenderStatus, "done">,
-  { tone: ComponentProps<typeof StatusLabel>["tone"]; icon: LucideIcon; label: string }
-> = {
-  queued: { tone: "neutral", icon: Clock, label: "Waiting" },
-  rendering: { tone: "info", icon: Clapperboard, label: "Rendering" },
-  failed: { tone: "danger", icon: TriangleAlert, label: "Failed" },
-};
+import { VideoStatus } from "./video-status";
 
 /**
  * The renders of a video, which change by themselves: the finished video, and above it the state of the newest render
@@ -126,13 +118,10 @@ const whatHappensNow = (status?: RenderStatus) =>
 
 function RenderState({ render: { status, quality, startedAt, error } }: { render: Render }) {
   if (status === "done") return null; // Then the finished video is shown instead.
-  const { tone, icon, label } = states[status];
   return (
     <>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <StatusLabel tone={tone} icon={icon}>
-          {label}
-        </StatusLabel>
+        <VideoStatus status={status} />
         <p className="text-muted">
           {QUALITY_NAMES[quality]}, {startedAt}
         </p>

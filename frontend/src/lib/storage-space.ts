@@ -1,5 +1,4 @@
 import "server-only";
-import { cache } from "react";
 import { formatSize, GB } from "./file-size";
 import { measureStorage } from "./storage";
 
@@ -8,17 +7,26 @@ import { measureStorage } from "./storage";
 const FREE = 10 * GB;
 const WARN_FROM = 8 * GB;
 
-/**
- * Undefined if the storage doesn't answer. Then only the sizes are missing, not the whole page.
- * ("cache" means: ask only once, even if several parts of a page call it.)
- */
-export const readStorage = cache(async () => {
-  try {
-    return await measureStorage();
-  } catch (error) {
+// Measuring means listing every file, which takes about a second. So the answer is remembered for a minute, and shared
+// by all pages. "globalThis" is the one place that all parts of the website have in common.
+const REMEMBER = 60_000; // milliseconds
+type Measured = Promise<Awaited<ReturnType<typeof measureStorage>> | undefined>;
+const memory = globalThis as { storage?: { measured: Measured; until: number } };
+
+/** Undefined if the storage doesn't answer. Then only the sizes are missing, not the whole page. */
+export function readStorage(): Measured {
+  if (memory.storage && Date.now() < memory.storage.until) return memory.storage.measured;
+  const measured = measureStorage().catch((error) => {
     console.error("The storage can't be measured:", error);
-  }
-});
+    forgetStorage();
+    return undefined;
+  });
+  memory.storage = { measured, until: Date.now() + REMEMBER };
+  return measured;
+}
+
+/** After files were added or deleted, so the next page shows the new sizes. */
+export const forgetStorage = () => void delete memory.storage;
 
 /** All files together, ready to show */
 export async function getStorageSpace() {

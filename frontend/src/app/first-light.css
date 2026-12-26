@@ -272,6 +272,21 @@
   .frame.is-lit {
     background: linear-gradient(var(--color-lit-low), var(--color-lit-high));
   }
+  /* In the list of videos, the frame is larger and has a picture of the video in it */
+  .frame.is-picture {
+    width: auto;
+    height: 5rem;
+    aspect-ratio: 9 / 16;
+    overflow: clip;
+    @media (min-width: 640px) {
+      height: 6rem;
+    }
+  }
+  .frame.is-picture.is-wide {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
   .band .frame.is-lit {
     box-shadow: 0 0 26px light-dark(rgb(226 160 64 / 0.4), rgb(247 200 126 / 0.55));
   }
@@ -639,5 +654,82 @@
   .is-over .upload-scene {
     outline: 3px dashed var(--color-gold);
     outline-offset: -8px;
+  }
+}
+
+/* ---- Cutting a clip ---- */
+@layer components {
+  /* A strip with pictures of the clip. The chosen part has a gold edge, and the rest is dark. */
+  .trimmer {
+    --thumb: 2.75rem; /* The handles are thin, but the area for a finger is this wide. */
+    position: relative;
+    height: 4rem;
+    /* A handle stands in the middle of its area, so the strip begins and ends half an area further in. */
+    margin-inline: calc(var(--thumb) / 2);
+    background: #2b4a78 0 0 / auto 100% repeat-x; /* the colour for a clip without a picture */
+    user-select: none;
+  }
+  .trimmer .chosen {
+    position: absolute;
+    inset-block: 0;
+    left: calc(var(--from) * 100%);
+    right: calc((1 - var(--to)) * 100%);
+    border-block: 4px solid var(--color-gold);
+  }
+  .trimmer::before,
+  .trimmer::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    background: rgb(3 24 53 / 0.75);
+  }
+  .trimmer::before {
+    left: 0;
+    width: calc(var(--from) * 100%);
+  }
+  .trimmer::after {
+    right: 0;
+    width: calc((1 - var(--to)) * 100%);
+  }
+  /* Two sliders lie on top of each other. Only their handles can be touched. */
+  .trimmer input {
+    appearance: none;
+    position: absolute;
+    inset-block: 0;
+    left: calc(var(--thumb) / -2);
+    width: calc(100% + var(--thumb));
+    height: 100%;
+    margin: 0;
+    background: none;
+    outline: none;
+    pointer-events: none;
+    touch-action: pan-y;
+  }
+  /* Browsers don't accept these two in one rule. */
+  .trimmer input::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--thumb);
+    height: 4rem;
+    border: 0;
+    background: linear-gradient(var(--color-gold), var(--color-gold)) center / 12px 100% no-repeat;
+    pointer-events: auto;
+    cursor: ew-resize;
+  }
+  .trimmer input::-moz-range-thumb {
+    width: var(--thumb);
+    height: 4rem;
+    border: 0;
+    border-radius: 0;
+    background: linear-gradient(var(--color-gold), var(--color-gold)) center / 12px 100% no-repeat;
+    pointer-events: auto;
+    cursor: ew-resize;
+  }
+  .trimmer input:focus-visible::-webkit-slider-thumb {
+    outline: 3px solid var(--color-mark);
+    outline-offset: 2px;
+  }
+  .trimmer input:focus-visible::-moz-range-thumb {
+    outline: 3px solid var(--color-mark);
+    outline-offset: 2px;
   }
 }

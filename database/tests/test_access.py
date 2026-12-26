@@ -394,3 +394,18 @@ def test_deleting_a_video_keeps_its_event(world):
     world.db.execute("delete from public.videos where id = %s", (event["video"],))
     assert [world.visible(table, event) for table in EVENT_TABLES] == [1, 0, 0, 0, 0]
     assert [world.visible(table, world.demo_event) for table in EVENT_TABLES] == [1] * 5
+
+
+@pytest.mark.parametrize(
+    ("start", "end", "is_fine"),
+    [(None, None, True), (0, 3, True), (2.5, 9, True), (None, 5, False), (5, None, False), (4, 6, False), (-1, 5, False)],
+)
+def test_a_clip_can_only_be_cut_to_a_real_part(world, start, end, is_fine):
+    world.become("admin")
+    cut = "update public.video_media set trim_start = %s, trim_end = %s where media_id = %s"
+    words = (start, end, world.private_event["media"])
+    if is_fine:
+        assert world.db.execute(cut, words).rowcount == 1
+    else:
+        with pytest.raises(CheckViolation):
+            world.db.execute(cut, words)

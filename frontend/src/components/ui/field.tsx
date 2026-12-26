@@ -98,7 +98,7 @@ export function PasswordField({
           type="button"
           aria-label={isShown ? "Hide password" : "Show password"}
           onClick={() => setIsShown(!isShown)}
-          className="absolute top-0.5 right-0.5 flex size-11 items-center justify-center rounded-control text-muted transition-colors hover:text-ink"
+          className="absolute top-0.5 right-0.5 flex size-11 items-center justify-center rounded-button text-muted transition-colors hover:text-ink"
         >
           <Icon aria-hidden="true" className="size-5" />
         </button>
@@ -153,7 +153,7 @@ export function ChoiceField({
         {options.map((option) => (
           <label
             key={option.value}
-            className={`flex cursor-pointer gap-3 rounded-control border bg-input p-4 transition-colors hover:border-ink has-checked:border-gold has-checked:bg-hover has-checked:ring-1 has-checked:ring-gold has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-mark ${error ? "border-danger" : "border-field"}`}
+            className={`flex cursor-pointer gap-3 rounded-button border bg-input p-4 transition-colors hover:border-ink has-checked:border-gold has-checked:bg-hover has-checked:ring-1 has-checked:ring-gold has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-mark ${error ? "border-danger" : "border-field"}`}
           >
             <input
               {...props}

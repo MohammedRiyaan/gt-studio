@@ -76,7 +76,7 @@ function MessageBox({ message, onRemove }: { message: Message; onRemove: (id: nu
         type="button"
         aria-label="Close message"
         onClick={() => onRemove(id)}
-        className="flex size-11 shrink-0 items-center justify-center rounded-control transition-colors hover:bg-white/15 focus-visible:outline-current!"
+        className="flex size-11 shrink-0 items-center justify-center rounded-button transition-colors hover:bg-white/15 focus-visible:outline-current!"
       >
         <X aria-hidden="true" className="size-5" />
       </button>

@@ -1,22 +1,25 @@
 import { LoaderCircle } from "lucide-react";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
+import { LinkIcon } from "./link-icon";
 
 const styles = {
   // The one main action on a screen
-  primary: "bg-main text-on-main hover:bg-main-hover active:bg-main-hover",
+  primary:
+    "bg-main text-on-main hover:bg-main-hover hover:shadow-raised active:bg-main-hover active:shadow-none",
   // Other actions next to it
-  secondary: "border border-field hover:bg-hover active:bg-line",
+  secondary: "border border-field hover:border-ink hover:bg-hover active:bg-line",
   // Small actions inside cards and messages
   quiet: "underline decoration-field underline-offset-4 hover:bg-hover active:bg-line",
   // Deleting things
-  danger: "bg-danger-fill text-white hover:bg-danger-strong active:bg-danger-strong",
+  danger:
+    "bg-danger-fill text-white hover:bg-danger-strong hover:shadow-raised active:bg-danger-strong active:shadow-none",
   // On areas that are navy in both modes
   onNavy: "bg-white text-navy hover:bg-on-navy active:bg-on-navy",
 };
 
 const buttonClass =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-control px-5 py-2 font-semibold transition-[color,background-color,border-color,scale] motion-safe:active:scale-98 disabled:cursor-not-allowed disabled:border-transparent disabled:bg-line disabled:text-muted disabled:no-underline aria-disabled:cursor-progress [&_svg]:size-5 [&_svg]:shrink-0";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-button px-5 py-2 font-semibold transition-[color,background-color,border-color,box-shadow,scale] active:duration-75 motion-safe:active:scale-95 disabled:cursor-not-allowed disabled:border-transparent disabled:bg-line disabled:text-muted disabled:no-underline aria-disabled:cursor-progress [&_svg]:size-5 [&_svg]:shrink-0";
 
 type ButtonProps = ComponentProps<"button"> & {
   variant?: keyof typeof styles;
@@ -69,7 +72,7 @@ export function ButtonLink({
 }: ComponentProps<typeof Link> & Pick<ButtonProps, "variant" | "icon">) {
   return (
     <Link {...props} className={`${buttonClass} ${styles[variant]} ${className}`}>
-      {icon}
+      {icon && <LinkIcon>{icon}</LinkIcon>}
       {children}
     </Link>
   );

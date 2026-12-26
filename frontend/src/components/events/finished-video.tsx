@@ -40,7 +40,7 @@ export function FinishedVideo({
   /** Loads the newest state */
   ask: () => Promise<State | undefined>;
 }) {
-  const { id, quality, finishedAt, approvedAt, link, hasOlder, counts } = finished;
+  const { id, quality, finishedAt, approvedAt, link, hasOlder, musicCredit, counts } = finished;
   const isReel = video.type === "reel";
   const isPreview = quality === "preview";
   const hasMedia = media.some(({ isRemoved }) => !isRemoved);
@@ -119,6 +119,12 @@ export function FinishedVideo({
                   Start new render
                 </ButtonLink>
               )}
+            </div>
+          )}
+          {canEdit && approvedAt && musicCredit && (
+            <div className="mt-6 max-w-prose text-sm">
+              <p className="font-medium">When you post the video, add this line below it</p>
+              <p className="mt-1 wrap-anywhere text-muted select-all">{musicCredit}</p>
             </div>
           )}
           {canEdit && approvedBefore && (

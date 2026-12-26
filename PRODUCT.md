@@ -22,7 +22,8 @@ It works when the admin can go from upload to download on a phone without help.
 
 ## Operating Context
 
-- Reel: made from exactly 1 clip. Vertical, 10-30 seconds.
+- Reel: made from exactly 1 clip. Vertical, from a clip of up to 60 seconds.
+- Basic editing: cut the start and end of a clip, turn its own sound off, change a video's title.
 - YouTube video: made from many photos and clips of one event. Landscape, 2-5 minutes.
 - Rendering happens on the school's office laptop, one video at a time, and takes minutes. The app must always show
   what is waiting, what is running and what went wrong.

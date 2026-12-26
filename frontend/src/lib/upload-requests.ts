@@ -1,6 +1,7 @@
 import "server-only";
 import { explainIfNotAdmin } from "./account";
 import { isId, type VideoType } from "./event-rules";
+import { forgetStorage } from "./storage-space";
 import { createClient } from "./supabase/server";
 import { oldestUpload } from "./upload-age";
 
@@ -104,6 +105,7 @@ export async function addToVideo(supabase: Database, video: Video, media: NewMed
   // 23503: the event or video was deleted in the meantime
   if (error?.code === "23503") return refuse(VIDEO_IS_GONE, 404);
   if (error) throw new Error(`The file can't be saved: ${error.message}`);
+  forgetStorage();
   return Response.json({ id: media.id });
 }
 

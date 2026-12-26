@@ -52,7 +52,8 @@ export function MediaSection({
   gone,
   canEdit,
 }: {
-  video: { id: string; type: VideoType };
+  /** "page" is the address of the video's own page. The pages for editing are below it. */
+  video: { id: string; type: VideoType; page: string };
   media: Media[];
   /** How many files were deleted, after 30 days or to make room */
   gone: Counts;
@@ -122,7 +123,13 @@ export function MediaSection({
           <Problems videoId={video.id} uploads={uploads} />
         </>
       )}
-      <MediaGrid media={all} isReel={isReel} canEdit={canEdit} onChange={changeRemoved} />
+      <MediaGrid
+        media={all}
+        isReel={isReel}
+        videoPage={video.page}
+        canEdit={canEdit}
+        onChange={changeRemoved}
+      />
     </DropArea>
   );
 }

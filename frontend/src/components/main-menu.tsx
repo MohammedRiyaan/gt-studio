@@ -15,7 +15,7 @@ import { logOut } from "@/lib/login-actions";
 const pages = [{ href: "/events", label: "Events", icon: CalendarDays }];
 
 const itemClass =
-  "flex min-h-16 w-full flex-col items-center justify-center gap-1 px-2 text-sm font-medium transition-colors focus-visible:-outline-offset-4 md:min-h-12 md:flex-row md:gap-2.5 md:rounded-control md:px-3.5 md:text-base md:focus-visible:outline-offset-0";
+  "flex min-h-16 w-full flex-col items-center justify-center gap-1 px-2 text-sm font-medium transition-colors focus-visible:-outline-offset-4 md:min-h-12 md:flex-row md:gap-2.5 md:rounded-button md:px-3.5 md:text-base md:focus-visible:outline-offset-0";
 const iconClass = "size-6 md:size-5";
 const otherItemClass = "text-muted hover:text-ink active:text-ink";
 

@@ -22,6 +22,7 @@ They run in the order of their numbers, and each one runs only once.
 | `0010_approval.sql` | When the admin approved a finished video |
 | `0011_deleted_media.sql` | Marks photos and clips that the admin deleted early to make room |
 | `0012_count_made_videos.sql` | Counts the finished videos for the login page. Visitors get only the two totals |
+| `0013_video_details_and_clip_edits.sql` | Length, resolution, size and small picture of a finished video, and which part of a clip a video uses |
 
 ## How the tables belong together
 

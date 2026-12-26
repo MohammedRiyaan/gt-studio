@@ -33,6 +33,17 @@ export async function requireAccount() {
   return account;
 }
 
+/**
+ * requireAccount() together with the page's data. Both are asked for at the same time, because one after the other
+ * makes a page slower. That is safe: the rules in database/ decide what is given out, and nothing is shown before the
+ * login is checked.
+ */
+export async function withAccount<Data>(data: Promise<Data>) {
+  data.catch(() => {}); // Without a login, only the way to the login page matters, not what went wrong here.
+  const account = await requireAccount();
+  return { ...account, data: await data };
+}
+
 const LOGIN_EXPIRED =
   "Your login has expired. Log in again in a new tab, then come back and try again.";
 

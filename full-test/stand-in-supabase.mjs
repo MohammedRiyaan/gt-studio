@@ -32,7 +32,7 @@ export function startSupabase(port) {
   };
   /** What the real database fills in by itself */
   const DEFAULTS = {
-    video_media: () => ({ is_removed: false }),
+    video_media: () => ({ is_removed: false, trim_start: null, trim_end: null, is_muted: false }),
     jobs: () => ({ status: "queued", attempts: 0, approved_at: null, result_key: null, summary: null }),
   };
 
@@ -74,6 +74,7 @@ export function startSupabase(port) {
   function fits(value, condition) {
     const [, word, wanted] = /^(\w+)\.([\s\S]*)$/.exec(condition);
     if (word === "eq" || word === "is") return String(value) === wanted;
+    if (word === "not") return !fits(value, wanted);
     if (word === "neq") return String(value) !== wanted;
     if (word === "like") return String(value).startsWith(wanted.replace(/%$/, "")); // only "begins with"
     if (word === "gt") return Date.parse(value) > Date.parse(wanted);
@@ -82,13 +83,11 @@ export function startSupabase(port) {
     throw new Error(`The stand-in for Supabase doesn't know the condition "${condition}".`);
   }
 
-  /** The conditions for one table. "photos.kind" belongs to the part "photos", and "kind" to the table itself. */
-  const conditionsFor = (query, part) =>
-    [...query]
-      .filter(([name]) => !["select", "order", "limit", "on_conflict", "columns"].includes(name))
-      .map(([name, condition]) => [name.split("."), condition])
-      .filter(([names]) => (part ? names.length === 2 && names[0] === part : names.length === 1))
-      .map(([names, condition]) => [names.at(-1), condition]);
+  /** The conditions for the table itself. One like "photos.kind" belongs to the part "photos" (see "show"). */
+  const conditionsFor = (query) =>
+    [...query].filter(
+      ([name]) => !name.includes(".") && !["select", "order", "limit", "on_conflict", "columns"].includes(name),
+    );
 
   const find = (rows, conditions) =>
     rows.filter((row) => conditions.every(([name, condition]) => fits(row[name], condition)));
@@ -108,9 +107,16 @@ export function startSupabase(port) {
       const way = `${table} ${name}`;
       const [here, there] = LINKS[way];
       const linked = tables[name].filter((one) => one[there] === row[here]);
-      const found = find(linked, conditionsFor(query, as));
+      // "videos.jobs.status" is about the "status" of "videos.jobs"
+      const inside_query = new URLSearchParams(
+        [...query].filter(([key]) => key.startsWith(`${as}.`)).map(([key, value]) => [key.slice(as.length + 1), value]),
+      );
+      const found = find(linked, conditionsFor(inside_query));
       if (inner && found.length === 0) return;
-      const shown = found.map((one) => show(name, one, inside, new URLSearchParams()));
+      const shown = found
+        .map((one) => show(name, one, inside, inside_query))
+        .filter(Boolean)
+        .slice(0, Number(inside_query.get("limit") ?? found.length));
       if (inside[0].name === "count") result[as] = [{ count: found.length }];
       else result[as] = TO_ONE.includes(way) ? (shown[0] ?? null) : shown;
     }

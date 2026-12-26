@@ -1,6 +1,6 @@
 import "server-only";
 import { formatTime } from "./dates";
-import type { Quality, RenderStatus } from "./render-rules";
+import { MUSIC_CREDITS, type Quality, type RenderStatus } from "./render-rules";
 import { viewLink } from "./storage";
 import type { createClient } from "./supabase/server";
 import { isGone } from "./upload-age";
@@ -39,6 +39,8 @@ export type Finished = {
   link: string;
   /** There are older final versions. Approving this one deletes them. */
   hasOlder: boolean;
+  /** What to write below a post. Missing for a video without music. */
+  musicCredit?: string;
   counts?: Counts;
 };
 
@@ -57,13 +59,14 @@ export type Laptop = { isOnline: boolean; lastSeen?: string };
 const OFFLINE_AFTER = 150_000; // milliseconds
 
 // The whole summary can be long, so only the numbers in it are read here. report/route.ts reads the rest.
-const COLUMNS = `id, status, quality, error, created_at, finished_at, approved_at, result_key,
+const COLUMNS = `id, status, quality, music, error, created_at, finished_at, approved_at, result_key,
   kept:summary->kept, removed:summary->removed, reason:summary->files->0->>reason`;
 
 type Row = {
   id: string;
   status: RenderStatus;
   quality: Quality;
+  music: string;
   error: string | null;
   created_at: string;
   finished_at: string | null;
@@ -118,6 +121,7 @@ const toFinished = async (row: Row, all: Row[]): Promise<Finished> => ({
   hasOlder: all
     .slice(all.indexOf(row) + 1)
     .some(({ quality, result_key }) => quality === "final" && !!result_key),
+  musicCredit: MUSIC_CREDITS[row.music],
   counts: toCounts(row),
 });
 

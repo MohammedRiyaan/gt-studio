@@ -61,10 +61,11 @@ class Jobs:
 
     def list_media(self, video_id: str) -> list[dict]:
         """The photos and clips of a video, without the ones that were removed on the review screen or are too old."""
-        columns = "media!inner(id, kind, file_name, file_type, storage_key)"
+        columns = "trim_start, trim_end, is_muted, media!inner(id, kind, file_name, file_type, storage_key)"
         query = {"select": columns, "video_id": f"eq.{video_id}", "is_removed": "is.false", "media.status": "eq.ready"}
         query["media.created_at"] = f"gt.{(datetime.now(UTC) - UPLOADS_LAST).isoformat()}"
-        return [row["media"] for row in self.ask("GET", "video_media", query)]
+        # The edits of a clip belong to the video, not to the file. Here they are one thing.
+        return [row.pop("media") | row for row in self.ask("GET", "video_media", query)]
 
     def ask(self, method: str, table: str, query: dict, changes: dict | None = None) -> list[dict]:
         try:
@@ -127,8 +128,9 @@ class Storage:
         return True
 
     def upload(self, file: Path, key: str) -> None:
-        with file.open("rb") as video:
-            self.ask(self.client.upload_fileobj, video, self.bucket, key, ExtraArgs={"ContentType": "video/mp4"})
+        kind = {".mp4": "video/mp4", ".jpg": "image/jpeg"}[file.suffix]
+        with file.open("rb") as content:
+            self.ask(self.client.upload_fileobj, content, self.bucket, key, ExtraArgs={"ContentType": kind})
 
     def delete(self, key: str) -> None:
         # Backblaze keeps older versions of a file. Without naming the version, it would only hide the file.

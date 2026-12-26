@@ -31,6 +31,7 @@ export function DeleteVideo({
   const [isOpen, setIsOpen] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
   const [problem, setProblem] = useState<string>();
+  const [isDeleted, setIsDeleted] = useState(false);
   const deleted = `${VIDEO_TYPE_NAMES[type]} deleted`;
   const what = type === "reel" ? "reel" : "YouTube video";
 
@@ -60,6 +61,7 @@ export function DeleteVideo({
       else if (!listId) return leave(`/events/${eventId}`, deleted);
       else {
         close();
+        setIsDeleted(true);
         // This button is about to disappear, so the keyboard goes on from the heading of the list.
         document.getElementById(listId)?.focus();
         showMessage(deleted);
@@ -73,6 +75,7 @@ export function DeleteVideo({
 
   return (
     <>
+      {isDeleted && <span data-deleted hidden />}
       <Button
         variant="quiet"
         aria-label={listId && `Delete ${what} ${title}`}
@@ -80,7 +83,7 @@ export function DeleteVideo({
         onClick={() => setIsOpen(true)}
         // "relative" puts it above the link that covers the whole row.
         className={
-          listId ? "relative size-12 shrink-0 px-0! text-muted hover:text-danger" : "mt-2 -ml-5"
+          listId ? "relative size-12 shrink-0 px-0! text-muted hover:text-danger" : undefined
         }
       >
         {!listId && "Delete video"}

@@ -1,7 +1,8 @@
 "use server";
 
+import { after } from "next/server";
 import { explainIfNotAdmin } from "./account";
-import { explainTooManyClips, MAX_CLIPS } from "./clip-rules";
+import { explainTooManyClips, MAX_CLIPS, readTrim } from "./clip-rules";
 import {
   checkEventDate,
   checkEventName,
@@ -15,6 +16,7 @@ import { MAX_PHOTOS, TOO_MANY_PHOTOS } from "./photo-rules";
 import { checkMusic, checkQuality } from "./render-rules";
 import type { Result } from "./result";
 import { deleteEventFiles, deleteFolder, deleteVideoFiles } from "./storage";
+import { forgetStorage } from "./storage-space";
 import { createClient } from "./supabase/server";
 import { isGone } from "./upload-age";
 import { deleteUsed } from "./used-uploads";
@@ -77,7 +79,8 @@ export async function deleteEvent(id: string): Promise<Result> {
       await deleteEventFiles(id);
       const { error } = await supabase.from("events").delete().eq("id", id);
       if (error) return explain(error);
-      await deleteEventFiles(id); // Once more, for a file that arrived in the meantime
+      forgetStorage();
+      deleteLateFiles(() => deleteEventFiles(id));
       return {};
     } catch (error) {
       console.error("The files of an event can't be deleted:", error);
@@ -92,6 +95,7 @@ export async function deleteUsedUploads(videoIds: string[]): Promise<Result> {
   return asAdmin(async (supabase) => {
     try {
       const deleted = await deleteUsed(supabase, videoIds);
+      forgetStorage();
       return deleted === 0 ? { problem: NOTHING_TO_DELETE } : {};
     } catch (error) {
       console.error("Used uploads can't be deleted:", error);
@@ -136,12 +140,77 @@ export async function deleteVideo(eventId: string, videoId: string): Promise<Res
         .delete()
         .match({ id: videoId, event_id: eventId });
       if (error) return explain(error);
-      await deleteVideoFiles(eventId, videoId); // Once more, for a file that arrived in the meantime
+      forgetStorage();
+      deleteLateFiles(() => deleteVideoFiles(eventId, videoId));
       return {};
     } catch (error) {
       console.error("The files of a video can't be deleted:", error);
       return { problem: SOME_FILES_ARE_LEFT };
     }
+  });
+}
+
+/** Deletes once more, for a file that arrived in the meantime. The admin doesn't have to wait for that. */
+function deleteLateFiles(deleteFiles: () => Promise<void>) {
+  after(async () => {
+    try {
+      await deleteFiles();
+    } catch (error) {
+      console.error("Files that arrived late can't be deleted:", error);
+    }
+  });
+}
+
+/** Changes the title. The next render shows it. */
+export async function renameVideo(videoId: string, form: FormData): Promise<Result> {
+  if (typeof videoId !== "string" || !isId(videoId)) return { problem: VIDEO_IS_GONE };
+  const title = text(form, "title");
+  const problem = checkVideoTitle(title);
+  if (problem) return { problem };
+  return asAdmin(async (supabase) => {
+    const { data, error } = await supabase
+      .from("videos")
+      .update({ title: tidy(title) })
+      .eq("id", videoId)
+      .select("id");
+    if (error) return explain(error);
+    return data.length === 0 ? { problem: VIDEO_IS_GONE } : {};
+  });
+}
+
+/**
+ * Saves which part of a clip a video uses, and if the clip's own sound is heard. Only this video changes: the file in
+ * the storage stays whole, so the admin can always go back.
+ */
+export async function editClip(videoId: string, clipId: string, form: FormData): Promise<Result> {
+  if (typeof videoId !== "string" || !isId(videoId)) return { problem: VIDEO_IS_GONE };
+  if (typeof clipId !== "string" || !isId(clipId)) return { problem: FILES_ARE_GONE };
+  return asAdmin(async (supabase) => {
+    const thisClip = { video_id: videoId, media_id: clipId };
+    const { data, error } = await supabase
+      .from("video_media")
+      .select("media(kind, duration_seconds, created_at, status)")
+      .match(thisClip)
+      .maybeSingle();
+    if (error) return explain(error);
+    const clip = data?.media as unknown as ClipRow | undefined;
+    if (!clip || clip.kind !== "clip" || isGone(clip)) return { problem: FILES_ARE_GONE };
+
+    const { trim, problem } = readTrim(
+      text(form, "start"),
+      text(form, "end"),
+      Number(clip.duration_seconds),
+    );
+    if (problem) return { problem };
+    const { error: changeError } = await supabase
+      .from("video_media")
+      .update({
+        trim_start: trim?.start ?? null,
+        trim_end: trim?.end ?? null,
+        is_muted: text(form, "sound") !== "on",
+      })
+      .match(thisClip);
+    return changeError ? explain(changeError) : {};
   });
 }
 
@@ -247,6 +316,7 @@ export async function approveVideo(videoId: string, renderId: string): Promise<R
     if (data.length === 0) return { problem: VIDEO_IS_GONE };
     try {
       await deleteOlderVersions(supabase, videoId, data[0].created_at);
+      forgetStorage();
     } catch (error) {
       // The approval itself worked. What is left is deleted with the next approval, or with the event.
       console.error("Older versions of a video can't be deleted:", error);
@@ -265,7 +335,8 @@ async function deleteOlderVersions(supabase: Database, videoId: string, before: 
   if (error) throw new Error(error.message);
   for (const { id, result_key } of data) {
     // The file first: without its row, nobody would know that it is still there.
-    if (result_key) await deleteFolder(result_key);
+    // Without the ending, this also means its small picture.
+    if (result_key) await deleteFolder(result_key.replace(/\.mp4$/, ""));
     const { error: rowError } = await supabase.from("jobs").delete().eq("id", id);
     if (rowError) throw new Error(rowError.message);
   }
@@ -297,6 +368,7 @@ async function addRender(
   return jobError ? explain(jobError) : {};
 }
 
+type ClipRow = { kind: string; duration_seconds: number; created_at: string; status: string };
 type VideoFile = {
   media_id: string;
   is_removed: boolean;

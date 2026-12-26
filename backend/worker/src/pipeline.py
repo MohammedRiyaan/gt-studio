@@ -25,7 +25,7 @@ from datetime import date
 from pathlib import Path
 
 from choose import Item, choose
-from clips import CLIP_TYPES, ClipResult, process_clip
+from clips import CLIP_TYPES, ClipResult, Edit, process_clip
 from filters import BLUR_LIMIT, DUPLICATE_LIMIT, PHOTO_TYPES, SHAKE_LIMIT, PhotoResult, filter_photos
 from report import write_report
 
@@ -43,6 +43,41 @@ MUSIC = {
         "repeatFrom": 15.36,
         "repeatTo": 215.04,
         "credit": "Fresh Lift by Shane Ivers",
+    },
+    "carefree": {
+        "file": str(BACKEND / "assets" / "music" / "carefree.mp3"),
+        "start": 0,
+        "repeatFrom": 34.64,
+        "repeatTo": 154.64,
+        "credit": "Carefree by Kevin MacLeod",
+    },
+    "life-of-riley": {
+        "file": str(BACKEND / "assets" / "music" / "life-of-riley.mp3"),
+        "start": 0,
+        "repeatFrom": 23.64,
+        "repeatTo": 211.875,
+        "credit": "Life of Riley by Kevin MacLeod",
+    },
+    "inspired": {
+        "file": str(BACKEND / "assets" / "music" / "inspired.mp3"),
+        "start": 0,
+        "repeatFrom": 49.42,
+        "repeatTo": 193.42,
+        "credit": "Inspired by Kevin MacLeod",
+    },
+    "dreamer": {
+        "file": str(BACKEND / "assets" / "music" / "dreamer.mp3"),
+        "start": 0,
+        "repeatFrom": 70.9,
+        "repeatTo": 186.1,
+        "credit": "Dreamer by Kevin MacLeod",
+    },
+    "wholesome": {
+        "file": str(BACKEND / "assets" / "music" / "wholesome.mp3"),
+        "start": 0,
+        "repeatFrom": 26.26,
+        "repeatTo": 326.266,
+        "credit": "Wholesome by Kevin MacLeod",
     },
     "none": None,
 }
@@ -62,8 +97,12 @@ def make_video(
     output: Path,
     preview: bool = False,
     music: str = "fresh-lift",
+    edits: dict[Path, Edit] | None = None,
 ) -> None:
-    """Makes one video ("reel" or "youtube") and a report beside it. "files" are shown in the given order."""
+    """Makes one video ("reel" or "youtube") and a report beside it. "files" are shown in the given order.
+
+    "edits" says which clips are cut or lose their sound.
+    """
     check_programs()
     if video_type == "reel" and (len(files) != 1 or not is_clip(files[0])):
         raise VideoProblem("A reel is made from exactly 1 clip (MP4 or MOV).")
@@ -82,7 +121,7 @@ def make_video(
             delete_old(old)
 
         started = time.monotonic()
-        photos, clips = filter_media(video_type, files, work)
+        photos, clips = filter_media(video_type, files, work, edits or {})
         filtered = time.monotonic()
         if video_type == "youtube":
             media = choose_media(photos, clips, work)
@@ -123,7 +162,9 @@ def check_programs() -> None:
             raise VideoProblem(f"{message} - then open a new window and try again.")
 
 
-def filter_media(video_type: str, files: list[Path], work: Path) -> tuple[list[PhotoResult], list[ClipResult]]:
+def filter_media(
+    video_type: str, files: list[Path], work: Path, edits: dict[Path, Edit]
+) -> tuple[list[PhotoResult], list[ClipResult]]:
     """Runs the photo filter and the clip processing. Gives one result for every file."""
     photo_files = [file for file in files if not is_clip(file)]
     clip_files = [file for file in files if is_clip(file)]
@@ -135,7 +176,7 @@ def filter_media(video_type: str, files: list[Path], work: Path) -> tuple[list[P
         photos = filter_photos(photo_files, work / "photos")
     for number, file in enumerate(clip_files, start=1):
         print(f"Checking clip {number} of {len(clip_files)}: {file.name}")
-        clips += process_clip(file, work, (video_type,), used_names, most_pieces)
+        clips += process_clip(file, work, (video_type,), used_names, most_pieces, edits.get(file))
     return photos, clips
 
 

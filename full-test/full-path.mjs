@@ -25,6 +25,7 @@ const website = `http://localhost:${PORTS.website}`;
 const LONGEST_RENDER = 8 * 60_000; // milliseconds
 const EVENT = "Test Day";
 const REEL = "The big test";
+const NEW_TITLE = "The final test";
 
 // These values win over the ones in the .env files.
 const settings = {
@@ -147,9 +148,27 @@ async function run() {
     await createVideo(/Reel/, REEL);
     await addFiles(["demo-clip-upright.mp4"]);
   });
+  await step("Cut the clip, and change the title", async () => {
+    await link("Edit clip").click();
+    const [first, last] = [page.getByLabel("Start of the clip"), page.getByLabel("End of the clip")];
+    await first.focus();
+    for (let i = 0; i < 2; i++) await first.press("PageUp"); // 1 second each
+    await last.focus();
+    await last.press("PageDown");
+    await page.getByLabel("Use the clip's own sound").uncheck();
+    await button("Save clip").click();
+    await page.getByRole("button", { name: /^Open .* cut and without its sound/ }).waitFor();
+    const { trim_start, trim_end, is_muted } = tables.video_media.at(-1);
+    check(trim_start === 2 && trim_end > 5 && is_muted, `Saved: ${trim_start} to ${trim_end}, muted: ${is_muted}`);
+    await link("Edit title").click();
+    await page.getByRole("textbox", { name: "Title" }).fill(NEW_TITLE);
+    await button("Save title").click();
+    await page.getByRole("heading", { level: 1, name: NEW_TITLE }).waitFor();
+  });
   await step("Start the render", async () => {
     await link("Start render").click();
     await page.getByRole("radio", { name: /Final video/ }).check();
+    await page.getByRole("combobox", { name: "Music" }).selectOption("carefree");
     await button("Start render").click();
     await page.getByText("Rendering", { exact: true }).waitFor({ timeout: 60_000 });
   });
@@ -181,6 +200,7 @@ async function run() {
     await button("Approve video").click();
     await page.getByRole("dialog").getByRole("button", { name: "Approve video" }).click();
     await button("Download video").waitFor();
+    await page.getByText('Music: "Carefree" by Kevin MacLeod').waitFor(); // The licence asks for it
     check(job.approved_at, "The database doesn't know about the approval.");
   });
   await step("Download it: a vertical Full HD video with sound", async () => {
@@ -196,7 +216,10 @@ async function run() {
       streams.some((one) => one.codec_type === "audio"),
       "The video has no sound.",
     );
-    check(format.duration > 8 && format.duration < 60, `The video is ${format.duration} s long.`);
+    // The logo, the title and the ending take 5.8 seconds.
+    const { trim_start, trim_end } = tables.video_media.at(-1);
+    const wanted = trim_end - trim_start + 5.8;
+    check(Math.abs(format.duration - wanted) < 0.2, `The video is ${format.duration} s long, not ${wanted}.`);
     console.log(`      ${download.suggestedFilename()}, ${Math.round(format.duration)} s`);
   });
   await step("A visitor can't download it, and can't open the file without a link", async () => {
@@ -207,11 +230,16 @@ async function run() {
       `Answers: ${answers.map(({ status }) => status)}`,
     );
   });
-  await step("Delete the reel, and nothing else", async () => {
+  await step("The list shows what is known about the video", async () => {
     await link(EVENT).click();
-    await button(`Delete reel ${REEL}`).click();
+    const row = page.getByRole("listitem").filter({ has: link(NEW_TITLE) });
+    for (const text of ["Approved", /^0:1\d$/, "1080 × 1920"]) await row.getByText(text, { exact: true }).waitFor();
+    await page.waitForFunction((picture) => picture.naturalWidth > 100, await row.locator("img").elementHandle());
+  });
+  await step("Delete the reel, and nothing else", async () => {
+    await button(`Delete reel ${NEW_TITLE}`).click();
     await page.getByRole("dialog").getByRole("button", { name: "Delete video" }).click();
-    await page.getByRole("link", { name: REEL }).waitFor({ state: "detached" });
+    await page.getByRole("link", { name: NEW_TITLE }).waitFor({ state: "detached" });
     const left = [tables.videos.length, tables.media.length, tables.video_media.length, tables.jobs.length];
     check(String(left) === "1,3,3,0", `Left in the database (videos, media, links, renders): ${left}`);
     check(![...files.keys()].some((key) => key.includes(job.video_id)), "The storage still has files of the reel.");

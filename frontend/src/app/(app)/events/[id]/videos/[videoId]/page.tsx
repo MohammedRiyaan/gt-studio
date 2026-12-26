@@ -1,14 +1,17 @@
+import { Pencil } from "lucide-react";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BackLink } from "@/components/events/back-link";
 import { DeleteVideo } from "@/components/events/delete-video";
 import { RenderCards } from "@/components/events/render-cards";
 import { VideoShape } from "@/components/events/video-shape";
+import { ButtonLink } from "@/components/ui/button";
 import { LoadingArea, Placeholder } from "@/components/ui/placeholder";
 import { MediaSection } from "@/components/uploads/media-section";
-import { requireAccount } from "@/lib/account";
+import { withAccount } from "@/lib/account";
 import { formatDay } from "@/lib/dates";
-import { VIDEO_TYPE_NAMES } from "@/lib/event-rules";
+import { isId, VIDEO_TYPE_NAMES } from "@/lib/event-rules";
 import { getLaptop, getRenders } from "@/lib/renders";
 import { createClient } from "@/lib/supabase/server";
 import { getVideo } from "@/lib/videos";
@@ -36,16 +39,19 @@ export default function VideoPage({ params }: Props) {
   );
 }
 
-async function VideoDetails({ params }: Pick<Props, "params">) {
-  const { role } = await requireAccount();
-  const { id, videoId } = await params;
-  const canEdit = role === "admin";
+/** Everything the page shows, asked for at the same time */
+async function readVideo(id: string, videoId: string) {
+  if (!isId(id) || !isId(videoId)) notFound();
   const supabase = await createClient();
-  const [{ type, title, event, media, gone }, renders, laptop] = await Promise.all([
-    getVideo(id, videoId),
-    getRenders(supabase, videoId),
-    canEdit ? getLaptop(supabase) : undefined,
-  ]);
+  return Promise.all([getVideo(id, videoId), getRenders(supabase, videoId), getLaptop(supabase)]);
+}
+
+async function VideoDetails({ params }: Pick<Props, "params">) {
+  const { id, videoId } = await params;
+  const { role, data } = await withAccount(readVideo(id, videoId));
+  const canEdit = role === "admin";
+  const [{ type, title, event, media, gone }, renders, laptop] = data;
+  const page = `/events/${id}/videos/${videoId}`;
 
   const { finished, approvedBefore } = renders;
   const isApproved = Boolean(finished?.approvedAt || approvedBefore);
@@ -59,16 +65,28 @@ async function VideoDetails({ params }: Pick<Props, "params">) {
         <VideoShape type={type} isLit={Boolean(renders.finished?.approvedAt)} className="" />
         {VIDEO_TYPE_NAMES[type]}, {formatDay(event.day)}
       </p>
-      {canEdit && <DeleteVideo eventId={id} video={{ id: videoId, type, title, stage }} />}
+      {canEdit && (
+        <div className="mt-2 -ml-5 flex flex-wrap">
+          <ButtonLink variant="quiet" href={`${page}/edit`} icon={<Pencil aria-hidden="true" />}>
+            Edit title
+          </ButtonLink>
+          <DeleteVideo eventId={id} video={{ id: videoId, type, title, stage }} />
+        </div>
+      )}
       <RenderCards
         video={{ id: videoId, type, title }}
         media={media}
         renders={renders}
-        laptop={laptop}
-        startPage={`/events/${id}/videos/${videoId}/render`}
+        laptop={canEdit ? laptop : undefined}
+        startPage={`${page}/render`}
         canEdit={canEdit}
       />
-      <MediaSection video={{ id: videoId, type }} media={media} gone={gone} canEdit={canEdit} />
+      <MediaSection
+        video={{ id: videoId, type, page }}
+        media={media}
+        gone={gone}
+        canEdit={canEdit}
+      />
     </>
   );
 }

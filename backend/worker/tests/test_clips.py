@@ -146,6 +146,34 @@ def test_sharp_clip_keeps_every_picture(tmp_path):
     assert [read_number(picture) for picture in pictures(tmp_path / "reel/a.mp4")] == list(range(120))
 
 
+def test_only_the_chosen_part_is_used(tmp_path):
+    make_clip(tmp_path / "a.mp4", 12, blurry=[(5, 6)])
+    [result] = clips.process_clip(tmp_path / "a.mp4", tmp_path / "out", ("reel",), edit=clips.Edit(2, 9.5))
+    [saved] = result.saved
+    numbers = [read_number(picture) for picture in pictures(tmp_path / "out" / saved["file"])]
+    assert (numbers[0], numbers[-1]) == (60, 284)  # 2 seconds, and the last picture before 9.5 seconds
+    assert not set(numbers) & set(range(151, 179))  # blur inside the part is still cut out
+    assert result.reason.startswith("1.")  # and only that blur is counted, not what the admin cut off
+
+
+def test_a_youtube_piece_stays_inside_the_chosen_part(tmp_path):
+    make_clip(tmp_path / "a.mp4", 20)
+    [result] = clips.process_clip(tmp_path / "a.mp4", tmp_path / "out", ("youtube",), edit=clips.Edit(10, 14))
+    assert [saved["from"] for saved in result.saved] == [[[10, 14]]]
+
+
+def test_muted_clip_loses_its_sound(tmp_path):
+    make_clip(tmp_path / "a.mp4", 4)
+    [result] = clips.process_clip(tmp_path / "a.mp4", tmp_path / "out", ("reel",), edit=clips.Edit(is_muted=True))
+    assert "audio" not in streams(tmp_path / "out" / result.saved[0]["file"])
+
+
+def test_a_60_second_clip_becomes_a_reel(tmp_path):
+    make_clip(tmp_path / "a.mp4", 60)
+    [result] = clips.process_clip(tmp_path / "a.mp4", tmp_path / "out", ("reel",))
+    assert result.saved[0]["length"] == 60
+
+
 def test_blurry_clip_is_refused(tmp_path):
     result = reel(make_clip(tmp_path / "a.mp4", 6, blurry=[(1, 6)]), tmp_path)
     assert (result.result, result.code, result.saved) == ("removed", "blurry", [])

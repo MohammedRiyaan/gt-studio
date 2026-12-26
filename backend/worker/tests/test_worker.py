@@ -1,6 +1,7 @@
 """Tests for the render worker. The database, the storage and the video maker are replaced by simple stand-ins."""
 
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -11,6 +12,7 @@ import awake
 import log
 import pipeline
 import worker
+from clips import Edit
 from services import NoConnection, ServiceProblem
 
 DEMO = pipeline.BACKEND / "demo"
@@ -110,7 +112,7 @@ def quick(monkeypatch):
 def no_filters(monkeypatch):
     """Skips the whole pipeline, for tests that are only about the worker."""
 
-    def make(video_type, files, title, day, output, preview, music):
+    def make(video_type, files, title, day, output, preview, music, edits):
         output.write_bytes(b"video")
         results = [{"file": file.name, "result": "kept", "code": "good", "reason": "Sharp"} for file in files]
         report = {"kept": len(files), "removed": 0, "photos": [], "clips": results}
@@ -142,6 +144,34 @@ def test_a_final_video_is_kept_apart_from_what_is_deleted_after_30_days(jobs, st
     jobs.add(REEL, [("VID 1.mp4", "demo-clip-upright.mp4")])
     assert worker.work_on_next(jobs, storage, folder)
     assert list(storage.uploads) == ["videos/e1/v1/j0.mp4"]
+
+
+def test_the_website_gets_the_details_and_a_small_picture(jobs, storage, folder, monkeypatch):
+    def make(*words):
+        shutil.copy(DEMO / "demo-clip-sideways.mp4", words[4])
+
+    monkeypatch.setattr(worker, "make_video", make)
+    job = jobs.add(REEL, [("VID 1.mp4", "demo-clip-upright.mp4")])
+    assert worker.work_on_next(jobs, storage, folder)
+    video, picture = storage.uploads.values()
+    assert list(storage.uploads) == [job["result_key"], job["thumbnail_key"]]
+    assert job["thumbnail_key"] == "videos/e1/v1/j0-small.jpg"
+    assert picture.startswith(b"\xff\xd8")  # a JPG
+    assert job["size_bytes"] == len(video)
+    assert (job["width"], job["height"]) == (1920, 1080)
+    assert 5 < job["duration_seconds"] < 60
+
+
+def test_the_edits_of_a_clip_reach_the_video_maker(jobs, storage, folder, monkeypatch):
+    seen = []
+    monkeypatch.setattr(worker, "make_video", lambda *words: (seen.append(words[7]), words[4].write_bytes(b"video")))
+    jobs.add(
+        YOUTUBE, [("a.mp4", "demo-clip-upright.mp4"), ("b.mp4", "demo-clip-upright.mp4"), ("c.jpg", "demo-art.jpg")]
+    )
+    jobs.media[0] |= {"trim_start": 2.5, "trim_end": 7, "is_muted": True}
+    jobs.media[1] |= {"trim_start": None, "trim_end": None, "is_muted": False}
+    assert worker.work_on_next(jobs, storage, folder)
+    assert list(seen[0].values()) == [Edit(2.5, 7, True), Edit(0, None, False)]  # photos have no edits
 
 
 def test_photos_are_shown_in_the_order_of_their_names(jobs, storage, folder):
@@ -351,3 +381,14 @@ def test_the_stop_icon_presses_ctrl_c(tmp_path, monkeypatch):
     worker.watch_for_stop()
     assert waits == [1] * 3 and pressed == [(0, worker.signal.CTRL_C_EVENT)]
     assert not stop.exists()
+
+
+def test_website_and_laptop_offer_the_same_music():
+    """They are kept in two places, because the frontend and the backend don't share files."""
+    website = pipeline.BACKEND.parent / "frontend"
+    rules = (website / "src" / "lib" / "render-rules.ts").read_text(encoding="utf-8")
+    names = rules.split("MUSIC_NAMES = {")[1].split("};")[0]
+    offered = re.findall(r'^  "?([a-z-]+)"?: ', names, re.MULTILINE)
+    assert offered == list(pipeline.MUSIC)
+    for name, track in pipeline.MUSIC.items():
+        assert name == "none" or (Path(track["file"]).exists() and (website / f"public/music/{name}.mp3").exists())

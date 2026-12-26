@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useForm } from "@/components/use-form";
 import { ChoiceField, SelectField } from "@/components/ui/field";
 import { useIsUploading } from "@/components/uploads/upload-queue";
@@ -28,6 +29,7 @@ function checkField({ name, form }: HTMLInputElement) {
 
 export function RenderForm({ videoId, videoPage }: { videoId: string; videoPage: string }) {
   const leave = useLeave();
+  const [music, setMusic] = useState("fresh-lift");
   const isUploading = useIsUploading(videoId);
   const form = useForm(
     checkField,
@@ -48,7 +50,8 @@ export function RenderForm({ videoId, videoPage }: { videoId: string; videoPage:
       <SelectField
         label="Music"
         name="music"
-        defaultValue="fresh-lift"
+        value={music}
+        onChange={({ target }) => setMusic(target.value)}
         hint="The music gets quiet while a clip's own sound plays."
       >
         {Object.entries(MUSIC_NAMES).map(([value, name]) => (
@@ -57,6 +60,17 @@ export function RenderForm({ videoId, videoPage }: { videoId: string; videoPage:
           </option>
         ))}
       </SelectField>
+      {/* 25 seconds of the track. Nothing is loaded before "play" is pressed. */}
+      {music !== "none" && (
+        <audio
+          key={music}
+          src={`/music/${music}.mp3`}
+          aria-label="Listen to the music"
+          controls
+          preload="none"
+          className="-mt-2 w-full"
+        />
+      )}
     </FormBody>
   );
 }

@@ -1,6 +1,10 @@
 import "server-only";
 import { notFound } from "next/navigation";
+import { formatLength } from "./clip-rules";
 import { isId, type VideoType } from "./event-rules";
+import { formatSize } from "./file-size";
+import type { RenderStatus } from "./render-rules";
+import { viewLink } from "./storage";
 import { createClient } from "./supabase/server";
 import { isGone, oldestUpload } from "./upload-age";
 
@@ -12,6 +16,17 @@ export type Counts = { photos: number; clips: number; videos: number };
 /** How far a video is. "ready" waits for the admin, who has to watch and approve it. */
 export type VideoStage = "started" | "ready" | "approved";
 export type Video = { id: string; type: VideoType; title: string; stage: VideoStage };
+/** A video in the list of its event. What isn't known yet is missing. The texts are ready to show. */
+export type ListedVideo = Video & {
+  /** The state of a render that waits, runs or has failed */
+  render?: Exclude<RenderStatus, "done">;
+  /** A private link to a small picture: of the finished video, or else of something that was uploaded for it */
+  picture?: string;
+  length?: string;
+  resolution?: string;
+  /** The size of the finished video, without its photos and clips */
+  size?: string;
+};
 /** How far a whole event is, worked out from what is in it. */
 export type EventStage = "new" | VideoStage;
 export type Overview = SchoolEvent & {
@@ -41,6 +56,21 @@ type JobRow = { status: string; quality: string; approved_at: string | null; cre
 type VideoRow = { id: string; type: VideoType; title: string; created_at: string; jobs: JobRow[] };
 const VIDEO_COLUMNS =
   "videos(id, type, title, created_at, jobs(status, quality, approved_at, created_at))";
+/** Only for the page of one event, which shows more about each video */
+type ListedRow = Omit<VideoRow, "jobs"> & {
+  jobs: (JobRow & {
+    duration_seconds: number | null;
+    width: number | null;
+    height: number | null;
+    size_bytes: number | null;
+    thumbnail_key: string | null;
+  })[];
+  video_media: { media: { thumbnail_key: string } }[];
+};
+const LISTED_COLUMNS = `videos(id, type, title, created_at,
+  jobs(status, quality, approved_at, created_at, duration_seconds, width, height, size_bytes, thumbnail_key),
+  video_media(media!inner(thumbnail_key)))`;
+
 const toEvent = (row: Row): SchoolEvent => ({ id: row.id, name: row.name, day: row.event_date });
 const countMedia = (row: Row) => ({ photos: row.photos[0].count, clips: row.clips[0].count });
 
@@ -52,10 +82,27 @@ const toVideos = (rows: VideoRow[]): Video[] =>
 
 function videoStage(jobs: JobRow[]): VideoStage {
   if (jobs.some(({ approved_at }) => approved_at)) return "approved";
-  // Previews are deleted after 30 days, like uploads. Then there is nothing left to check.
-  const isThere = (job: JobRow) =>
-    job.status === "done" && !(job.quality === "preview" && isGone({ created_at: job.created_at }));
   return jobs.some(isThere) ? "ready" : "started";
+}
+
+/** Previews are deleted after 30 days, like uploads. Then there is nothing left to check. */
+const isThere = ({ status, quality, created_at }: JobRow) =>
+  status === "done" && !(quality === "preview" && isGone({ created_at }));
+
+async function toListedVideo(video: Video, row: ListedRow): Promise<ListedVideo> {
+  const jobs = row.jobs.toSorted((a, b) => b.created_at.localeCompare(a.created_at));
+  // The approved video counts, even if somebody has made a newer preview since then.
+  const shown = jobs.find(({ approved_at }) => approved_at) ?? jobs.find(isThere);
+  const picture = shown?.thumbnail_key ?? row.video_media[0]?.media.thumbnail_key;
+  const newest = jobs[0]?.status as RenderStatus | undefined;
+  return {
+    ...video,
+    render: newest === "done" ? undefined : newest,
+    picture: picture && (await viewLink(picture)),
+    length: shown?.duration_seconds ? formatLength(Number(shown.duration_seconds)) : undefined,
+    resolution: shown?.width ? `${shown.width} × ${shown.height}` : undefined,
+    size: shown?.size_bytes ? formatSize(shown.size_bytes) : undefined,
+  };
 }
 
 function eventStage({ photos, clips, videos: count }: Counts, videos: Video[]): EventStage {
@@ -90,19 +137,32 @@ export async function getEvents(): Promise<Overview[]> {
 }
 
 /** One event with its videos, the newest first. Shows the "not found" page if there is no such event. */
-export async function getEvent(id: string): Promise<Overview & { videos: Video[] }> {
+export async function getEvent(id: string): Promise<Overview & { videos: ListedVideo[] }> {
   if (!isId(id)) notFound();
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("events")
-    .select(`${COLUMNS}, ${VIDEO_COLUMNS}`)
+    .select(`${COLUMNS}, ${LISTED_COLUMNS}`)
     .match(WHAT_TO_COUNT)
     .gt("photos.created_at", oldestUpload())
     .gt("clips.created_at", oldestUpload())
+    // One small picture for each video, of a file that is used and still there
+    .eq("videos.video_media.is_removed", false)
+    .eq("videos.video_media.media.status", "ready")
+    .gt("videos.video_media.media.created_at", oldestUpload())
+    .not("videos.video_media.media.thumbnail_key", "is", null)
+    .limit(1, { referencedTable: "videos.video_media" })
     .eq("id", id)
     .maybeSingle();
   if (error) throw new Error(`The event can't be read: ${error.message}`);
   if (!data) notFound();
-  const videos = toVideos(data.videos as VideoRow[]);
-  return { ...toOverview(data, videos), videos };
+  const rows = data.videos as unknown as ListedRow[];
+  const videos = toVideos(rows);
+  const listed = videos.map((video) =>
+    toListedVideo(
+      video,
+      rows.find((row) => row.id === video.id)!,
+    ),
+  );
+  return { ...toOverview(data, videos), videos: await Promise.all(listed) };
 }

@@ -452,6 +452,21 @@ Done when
 
 ## Daily Log
 
+### 26 Dec 2026: after Day 20, video details, editing, longer reels, music and speed
+- Built, as you asked:
+  - The videos of an event show a small picture, the length, resolution and size, and a status: Not rendered yet, Waiting, Rendering, Failed, Ready to check or Approved.
+  - "Edit clip": cut the start and the end, or turn the clip's own sound off. "Edit title" on the video's page. The next render uses both. The uploaded file never changes.
+  - Reels from clips of up to 60 seconds. The limit of 200 MB was too small for that (a 60-second test clip has 209 MB), so it is now 300 MB.
+  - Five more tracks by Kevin MacLeod (CC BY 4.0), 25 seconds of each to listen to before a render, and the credit line next to an approved video.
+  - Round buttons that react at the moment of pressing, and a spinner on links to slow pages.
+- The delays, measured: each page asked for the login first and only then for its data; the sizes were counted anew on each visit (0.2 to 1.7 s); and connections to the database were closed after 4 seconds. Now both questions go out together, the sizes are remembered for a minute, and connections stay open for a minute. A deleted video disappears at once.
+- Speed of a reel from a 60-second clip on this laptop: 2 min 44 s for a video of 1 min 6 s.
+- Database: `0013_video_details_and_clip_edits.sql` was run. It only adds columns.
+- Tests: 74 for the database, 127 for the worker, and the full test, which now also cuts a clip, changes a title and looks at the list. No accessibility problems on the new screens, 320 to 1440 px, and no sideways scrolling.
+- Videos that were made before today show no length, resolution or size until they are rendered again.
+- **Not tested:** the new pages with your real login, a real phone, and how the tracks sound to a person (only measured: even loudness, no gaps, repeats exactly on the beat).
+- For Day 23: choose the Vercel region next to the Supabase project, because every question to the database travels that way.
+
 ### 26 Dec 2026: after Day 20, deleting one video
 - Built, as you asked: a bin next to the MB of each reel and YouTube video on the event page. It asks first, then deletes the video, its photos and clips and its finished versions, also from the storage. The event and its other videos stay. The demo account doesn't see the bin.
 - Built, as you asked: "Delete video" also on the video's own page, under the title. It leads back to the event. Files that are still uploading to this video are stopped first.
@@ -902,3 +917,7 @@ None yet.
 | 26 Dec 2026 | On the Events page, a tall frame stands for a reel and a wide one for a YouTube video: gold when approved, empty when not | You wanted only these, without the moon |
 | 26 Dec 2026 | The full test uses stand-ins for Supabase and Backblaze | It needs no password or internet, runs the same way every time, and can never touch the school's data. `database/tests/` checks the real access rules |
 | 26 Dec 2026 | The website gets a dark mode (the First Light look) and a light mode (the same scene in the morning), with a switch. The first time it follows the phone or laptop, then it remembers the choice | You asked for both |
+| 26 Dec 2026 | Five more tracks, all from incompetech.com under CC BY 4.0 | You asked for free music. This licence allows YouTube and keeping the files in the public repo, but every post needs the credit line |
+| 26 Dec 2026 | Editing a clip belongs to one video and never changes the uploaded file | It can always be undone |
+| 26 Dec 2026 | Buttons have round corners; pictures, frames and labels stay nearly square | You asked for round buttons. The frames stand for videos |
+| 26 Dec 2026 | Clips may have up to 300 MB (it was 200) | A 60-second clip from the S24 can be a little over 200 MB |

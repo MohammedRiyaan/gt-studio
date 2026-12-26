@@ -42,6 +42,7 @@ typography:
     lineHeight: 1.45
 rounded:
   control: "3px"
+  button: "12px"
   card: "4px"
 ---
 
@@ -117,7 +118,8 @@ Text lines stay under about 65 characters. Numbers that change use equal-width d
 ## Elevation & Shapes
 
 Flat. Dialogs and short messages float above the page, so they have one soft shadow (`--shadow-overlay`). Corners are
-nearly square (3-4 px), like picture frames.
+nearly square (3-4 px), like picture frames. Only what is pressed is round (12 px, `--radius-button`): buttons, choices
+and checkboxes with a box around them. So a button is never mistaken for a picture or a label.
 
 **Frames** stand for videos: a tall one is a reel, a wide one is a YouTube video. Empty means not approved yet, filled
 with light means approved.
@@ -142,7 +144,8 @@ A scene moves only for a few seconds, or while something is really happening. It
 ## Components
 
 - **Button:** main, secondary, quiet and danger. One main button per screen. While working it keeps its place, shows a
-  spinner and says what it is doing.
+  spinner and says what it is doing. It gets a little smaller at the moment of pressing. Under the mouse, a main button
+  gets a soft shadow. A link that looks like a button shows a spinner when its page takes long.
 - **Text field and Select:** a quiet ground with a line below, which turns gold from the middle when you type. The label is always visible above. The hint sits below, and an error replaces it. The
   select opens the phone's own list. A password field has a button to show what is typed.
 - **Choice field:** two or three choices, all visible, each in a box that can be tapped anywhere. Nothing is chosen
@@ -159,12 +162,19 @@ A scene moves only for a few seconds, or while something is really happening. It
   or in the notice when there is one, never in both.
 - **Free up space:** the approved videos as checkboxes, each with its files, small pictures and sizes. The red button says how
   much it frees, and asks once more. Videos whose files are still needed stand below, with the reason.
-- **Sizes in the event's list:** on the right of each video, MB above and the share of the 10 GB below. Only for the admin.
+- **Videos in the event's list:** a small picture in a frame, the title, the type and the status in one word. Then the length,
+  resolution and size of the approved video, or of the newest one. The storage (with photos and clips) is only for the admin.
+  From 1024 px wide these are columns; on a phone they are one line. Without any picture, the frame has a play sign.
+- **Music:** a list with one or two words about each track, and below it the browser's own player with 25 seconds of it.
+  After the approval, the credit line for posts stands below the buttons.
+- **Edit clip:** the player, and below it a strip with two gold handles; what is cut off is dark. The handles also work
+  with the arrow keys (0.1 seconds) and Page Up or Down (1 second). "Start here" and "End here" take the time from the
+  player. At least 3 seconds stay. The uploaded file never changes.
 - **Uploads:** one button for photos and clips; on a computer, files can also be dropped there. While uploading: one large
   percentage and one bar for all files together (it counts bytes, because clips are much larger), how many are done, and
   "Cancel upload", which asks first. The pictures themselves are the kites in the sky. Files that didn't work are listed below by reason, with "Try again" if that can help.
 - **Media grid:** square small pictures, 3 in a row on phones. They are cut to a square only here, never in a video.
-  A clip has a play sign and its length in the corner. A reel's one clip is shown upright and larger. Above the grid,
+  A clip has a play sign and its length in the corner; scissors and the shorter length if it is cut, and a crossed-out speaker without its sound. A reel's one clip is shown upright and larger. Above the grid,
   buttons with counts choose what is shown: all, photos, clips or removed.
 - **Selecting several:** "Select" puts a circle on each picture. A navy bar stays at the bottom, above the phone's menu,
   with the number, "Select all" and "Remove" or "Restore". Removing doesn't ask first, because it can be undone.

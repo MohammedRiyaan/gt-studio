@@ -52,5 +52,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Everything except Next.js' own files, pictures, and the health check (which has no login).
-  matcher: ["/((?!_next/static|_next/image|api/health|.*\\.(?:ico|png|webp|svg)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|api/health|.*\\.(?:ico|png|webp|svg|mp3)$).*)"],
 };
