@@ -147,30 +147,59 @@ async function run() {
     );
     await link(EVENT).click();
   });
-  await step("Reel: upload a clip", async () => {
+  await step("Reel: choose two clips together, and upload them", async () => {
     await createVideo(/Reel/, REEL);
-    await addFiles(["demo-clip-upright.mp4"]);
+    await addFiles(["demo-clip-upright.mp4", "demo-clip-sideways.mp4"]);
+    await page.getByText(/2 clips, 0:40 of up to 1:00/).waitFor();
   });
-  await step("The list shows the clip's details before the render", async () => {
+  await step("The list shows the clips' details before the render", async () => {
     await link(EVENT).click();
     const row = page.getByRole("listitem").filter({ has: link(REEL) });
-    for (const text of ["Not rendered yet", "0:10", "1080 × 1920"])
-      await row.getByText(text, { exact: true }).waitFor();
-    await page.getByText("Clip length", { exact: true }).waitFor();
+    for (const text of ["Not rendered yet", "2 clips", "0:40"]) await row.getByText(text, { exact: true }).waitFor();
+    await page.getByText("Total length", { exact: true }).waitFor();
     await link(REEL).click();
   });
-  await step("Cut the clip, and change the title", async () => {
-    await link("Edit clip").click();
-    const [first, last] = [page.getByLabel("Start of the clip"), page.getByLabel("End of the clip")];
+  const rowOf = (name) => {
+    const { id } = tables.media.find((one) => one.file_name === name && one.event_id && inReel(one.id));
+    return tables.video_media.find((one) => one.media_id === id && one.video_id === reelId());
+  };
+  const reelId = () => tables.videos.find(({ type }) => type === "reel").id;
+  const inReel = (id) => tables.video_media.some((one) => one.media_id === id && one.video_id === reelId());
+  await step("Clips that are too long together can't be rendered", async () => {
+    const clip = tables.media.find(({ id }) => id === rowOf("demo-clip-sideways.mp4").media_id);
+    const seconds = clip.duration_seconds;
+    clip.duration_seconds = 55;
+    await link("Start render").click();
+    await page.getByRole("radio", { name: /Preview/ }).check();
+    await button("Start render").click();
+    // Next.js keeps the page before this one hidden, and it says the same.
+    await page.getByText(/The clips are 1:05 long together/).filter({ visible: true }).waitFor();
+    check(tables.jobs.length === 0, "The render was started.");
+    clip.duration_seconds = seconds;
+    await link(REEL).click();
+  });
+  const openEditor = async (name) => {
+    await page.getByRole("button", { name: new RegExp(`^Open .*${name}`) }).click();
+    await page.getByRole("dialog").getByRole("link", { name: "Edit clip" }).click();
+    return ["Start of the clip", "End of the clip"].map((name) => page.getByRole("slider", { name }));
+  };
+  await step("Cut both clips, and change the title", async () => {
+    let [first, last] = await openEditor("demo-clip-upright");
     await first.focus();
-    for (let i = 0; i < 2; i++) await first.press("PageUp"); // 1 second each
+    for (let i = 0; i < 4; i++) await first.press("PageUp"); // 1 second each
     await last.focus();
     await last.press("PageDown");
     await page.getByLabel("Use the clip's own sound").uncheck();
     await button("Save clip").click();
     await page.getByRole("button", { name: /^Open .* cut and without its sound/ }).waitFor();
-    const { trim_start, trim_end, is_muted } = tables.video_media.at(-1);
-    check(trim_start === 2 && trim_end > 5 && is_muted, `Saved: ${trim_start} to ${trim_end}, muted: ${is_muted}`);
+    const { trim_start, trim_end, is_muted } = rowOf("demo-clip-upright.mp4");
+    check(trim_start === 4 && trim_end > 7 && is_muted, `Saved: ${trim_start} to ${trim_end}, muted: ${is_muted}`);
+
+    [first, last] = await openEditor("demo-clip-sideways");
+    await last.focus();
+    for (let i = 0; i < 25; i++) await last.press("PageDown");
+    await button("Save clip").click();
+    await page.getByText(/2 clips, 0:10 of up to 1:00/).filter({ visible: true }).waitFor();
     await link("Edit title").click();
     await page.getByRole("textbox", { name: "Title" }).fill(NEW_TITLE);
     await button("Save title").click();
@@ -227,9 +256,9 @@ async function run() {
       streams.some((one) => one.codec_type === "audio"),
       "The video has no sound.",
     );
-    // The logo, the title and the ending take 5.8 seconds.
-    const { trim_start, trim_end } = tables.video_media.at(-1);
-    const wanted = trim_end - trim_start + 5.8;
+    // The logo, the title and the ending take 5.8 seconds. The second clip covers the last 0.8 seconds of the first.
+    const parts = ["demo-clip-upright.mp4", "demo-clip-sideways.mp4"].map(rowOf);
+    const wanted = parts.reduce((sum, { trim_start, trim_end }) => sum + trim_end - trim_start, 0) + 5.8 - 0.8;
     check(Math.abs(format.duration - wanted) < 0.2, `The video is ${format.duration} s long, not ${wanted}.`);
     console.log(`      ${download.suggestedFilename()}, ${Math.round(format.duration)} s`);
   });

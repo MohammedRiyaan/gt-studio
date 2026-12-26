@@ -20,10 +20,10 @@
 
 | | Reel | YouTube video |
 |---|---|---|
-| Made from | Exactly 1 clip | Many clips and photos of one event |
+| Made from | 1 to 10 clips | Many clips and photos of one event |
 | Shape | Vertical 1080x1920 | Landscape 1920x1080 |
-| Length | About as long as the clip (10-30 seconds) | 2-5 minutes |
-| Contents | Short logo intro, title, the clip without its blurry parts, music, ending | Logo intro, title and date, best parts, music, ending |
+| Length | About as long as the clips together (up to 60 seconds) | 2-5 minutes |
+| Contents | Short logo intro, title, the clips without their blurry parts, music, ending | Logo intro, title and date, best parts, music, ending |
 
 | Part | Days | What you have at the end |
 |---|---|---|
@@ -452,9 +452,18 @@ Done when
 
 ## Daily Log
 
+### 26 Dec 2026: after Day 20, reels from several clips
+- You decided: a reel is no longer made from exactly one clip. Now it takes 1 to 10 clips, together up to 60 seconds.
+- Each next clip rises through the gold doorway, like the first one. Upright and sideways clips can be mixed.
+- The clips play in the order of the time in their names, as in a YouTube video. They can't be moved by hand.
+- The page shows the length of all clips together. If it is more than 60 seconds, it says so, and the render isn't started. The render laptop checks it again.
+- If one clip is too blurry, the reel is made from the others, and the report says why.
+- **Restart the render program once**, so it knows the new rules. The database didn't change.
+- Tests: the full test now makes a reel from two clips. The worker has 2 new tests. **Not tested:** real clips from the S24.
+
 ### 26 Dec 2026: after Day 20, choosing several files at once
 - You could choose only one photo or clip at a time. For a YouTube video the website already allowed several, but nothing said how. Now a short tip under the button does, with other words on a phone than on a computer.
-- A reel still takes exactly one clip, as planned.
+- A reel still took exactly one clip then (changed later that day).
 - The full test now presses the real button and chooses three photos and a clip together. It passes. **Not tested:** the photo window of a real phone.
 
 ### 26 Dec 2026: after Day 20, details right after uploading

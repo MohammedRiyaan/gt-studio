@@ -1,6 +1,6 @@
 import "server-only";
 import { notFound } from "next/navigation";
-import { formatLength } from "./clip-rules";
+import { formatLength, usedSeconds } from "./clip-rules";
 import { isId, type VideoType } from "./event-rules";
 import { formatSize } from "./file-size";
 import type { RenderStatus } from "./render-rules";
@@ -22,7 +22,7 @@ export type ListedVideo = Video & {
   render?: Exclude<RenderStatus, "done">;
   /** A private link to a small picture: of the finished video, or else of something that was uploaded for it */
   picture?: string;
-  /** True: the three details below are about the uploaded clip of a reel, because no finished video has any yet. */
+  /** True: the three details below are about the uploaded clips of a reel, all together, because no finished video has any yet. */
   isUpload: boolean;
   length?: string;
   resolution?: string;
@@ -111,7 +111,7 @@ async function toListedVideo(video: Video, row: ListedRow): Promise<ListedVideo>
   const files = row.video_media.map(({ media }) => media);
   const picture = shown?.thumbnail_key ?? files.find((file) => file.thumbnail_key)?.thumbnail_key;
   const isUpload = video.type === "reel" && files.length > 0 && !shown?.duration_seconds;
-  const details = isUpload ? { ...files[0], duration_seconds: usedSeconds(row) } : shown;
+  const details = isUpload ? describeClips(row) : shown;
   const newest = jobs[0]?.status as RenderStatus | undefined;
   return {
     ...video,
@@ -126,9 +126,21 @@ async function toListedVideo(video: Video, row: ListedRow): Promise<ListedVideo>
   };
 }
 
-/** How much of a reel's clip is used. The admin may have cut it. */
-function usedSeconds({ video_media: [{ trim_start, trim_end, media }] }: ListedRow) {
-  return trim_end ? Number(trim_end) - Number(trim_start) : media.duration_seconds;
+/** The clips of a reel together. They only have a resolution if it is the same for all of them. */
+function describeClips({ video_media: clips }: ListedRow) {
+  const [{ width, height }] = clips.map(({ media }) => media);
+  const isSame = clips.every(({ media }) => media.width === width && media.height === height);
+  return {
+    duration_seconds: usedSeconds(
+      clips.map(({ trim_start, trim_end, media }) => ({
+        seconds: Number(media.duration_seconds),
+        trim: trim_end ? { start: Number(trim_start), end: Number(trim_end) } : undefined,
+      })),
+    ),
+    width: isSame ? width : null,
+    height: isSame ? height : null,
+    size_bytes: clips.reduce((sum, { media }) => sum + media.size_bytes, 0),
+  };
 }
 
 function eventStage({ photos, clips, videos: count }: Counts, videos: Video[]): EventStage {

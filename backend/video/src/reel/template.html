@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- The reel: logo, title, clip, ending. Words in double curly brackets are filled in by scenes.mjs.
+<!-- The reel: logo, title, clips, ending. Words in double curly brackets are filled in by scenes.mjs.
      The idea: the crest's shield has a pointed top edge, a "threshold". The clip rises through that shape
      with a gold line on its edge, and at the end a navy one rises over the clip.
      Phone apps cover the top, bottom and right side of a reel, so all text stays inside x 192-888, y 288-1248. -->
@@ -64,7 +64,15 @@
       @keyframes picture-open { from { transform: translateY(-1360px); } to { transform: translateY(120px); } }
       #glide { animation: glide calc({{doorTime}}s * 0.7) {{clipStart}}s cubic-bezier(0.65, 0, 0.35, 1) both; }
       @keyframes glide { from { transform: translateY({{pictureStart}}px); } to { transform: none; } }
-      #picture img, #picture video { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+      /* The next clips. Each one waits below the screen, then rises over the clip before it. Its picture stays in place. */
+      .next-door { animation: next-rise {{doorTime}}s cubic-bezier(0.65, 0, 0.35, 1) both; }
+      @keyframes next-rise { from { transform: translateY(1960px); } to { transform: translateY(-120px); } }
+      .next-picture {
+        position: absolute; left: 0; top: 0; width: 1080px; height: 1920px;
+        animation: next-picture {{doorTime}}s cubic-bezier(0.65, 0, 0.35, 1) both;
+      }
+      @keyframes next-picture { from { transform: translateY(-1960px); } to { transform: translateY(120px); } }
+      #picture img, #picture video, .next-picture video { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
 
       /* ---------- Sideways clips only: the title stays in the free space above the picture ---------- */
       #label { animation: label-in 0.5s ease-out both; }
@@ -104,13 +112,14 @@
         <div id="clip-door" class="door" data-layout-allow-overflow>
           <div class="opening">
             <div id="picture"><div id="glide">
-              <img src="assets/clip.png" alt="" />
-              <video id="clip" class="clip" src="assets/clip.mp4" muted playsinline
+              <img src="assets/clip-0.png" alt="" />
+              <video id="clip-0" class="clip" src="assets/clip-0.mp4" muted playsinline
                 data-start="{{clipStart}}" data-duration="{{clipLength}}" data-track-index="1"></video>
             </div></div>
           </div>
           <svg class="edge" viewBox="0 0 1080 130"><path d="M0 92C216 108 427 81 540 8C653 81 864 108 1080 92" /></svg>
         </div>
+{{nextClips}}
       </div>
 
       {{label}}

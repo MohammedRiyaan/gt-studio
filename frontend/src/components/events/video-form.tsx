@@ -18,7 +18,7 @@ const types = [
   {
     value: "reel",
     label: VIDEO_TYPE_NAMES.reel,
-    description: "Tall, for phones. Made from 1 clip of up to 60 seconds.",
+    description: "Tall, for phones. Made from 1 to 10 clips, up to 60 seconds together.",
     picture: <VideoShape type="reel" />,
   },
   {

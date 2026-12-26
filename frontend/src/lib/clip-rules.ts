@@ -5,7 +5,8 @@ import type { VideoType } from "./event-rules";
 // and the server uses them again. The render laptop has the same limits (backend/worker/src/clips.py) and measures
 // each clip itself.
 
-export const MAX_CLIPS: Record<VideoType, number> = { reel: 1, youtube: 50 };
+export const MAX_CLIPS: Record<VideoType, number> = { reel: 10, youtube: 50 };
+export const LONGEST_REEL = 60; // seconds, all clips of a reel together
 // A phone writes up to 210 MB for 60 seconds in Full HD with 60 pictures a second.
 export const MAX_CLIP_MB = 300;
 export const MAX_CLIP_BYTES = MAX_CLIP_MB * 1024 * 1024;
@@ -77,9 +78,34 @@ export function formatLength(seconds: number) {
 }
 
 export const explainTooManyClips = (type: VideoType) =>
-  type === "reel"
-    ? "A reel is made from exactly one clip. To use another one, remove the current clip first."
-    : `A YouTube video can have at most ${MAX_CLIPS.youtube} clips.`;
+  `A ${type === "reel" ? "reel" : "YouTube video"} can have at most ${MAX_CLIPS[type]} clips.`;
+
+/** How many seconds a video uses of these clips together. Any of them may be cut. */
+export const usedSeconds = (clips: { seconds?: number; trim?: Trim }[]) =>
+  clips.reduce((sum, { seconds = 0, trim }) => sum + (trim ? trim.end - trim.start : seconds), 0);
+
+/** Says why a reel can't be made from clips of this length together. Undefined if it is fine. */
+export function explainReelLength(seconds: number) {
+  if (seconds <= LONGEST_REEL + 0.5) return; // As for one clip
+  return `The clips are ${formatLength(seconds)} long together, and a reel can use up to ${formatLength(LONGEST_REEL)}. Cut or remove some of them.`;
+}
+
+/**
+ * Sorts clips as the render laptop does, by the time in their names: VID_20261220_103045.mp4 comes before
+ * 20261220_103101.mp4. It must stay the same as name_order() in backend/worker/src/pipeline.py.
+ */
+export function comparePlayOrder(a: { name: string }, b: { name: string }) {
+  const [first, second] = [a, b].map(({ name }) => {
+    const stem = name.replace(/(?<=.)\.[^.]*$/, "");
+    return (stem.match(/\d+/g) ?? []).map(BigInt); // Some names have more digits than a normal number can hold.
+  });
+  for (let i = 0; i < Math.min(first.length, second.length); i++) {
+    if (first[i] !== second[i]) return first[i] < second[i] ? -1 : 1;
+  }
+  if (first.length !== second.length) return first.length - second.length;
+  const [one, other] = [a.name.toLowerCase(), b.name.toLowerCase()];
+  return one < other ? -1 : one > other ? 1 : 0;
+}
 
 // Clips are uploaded in parts, so a bad connection only costs one part and not the whole clip.
 const PART_BYTES = 5 * 1024 * 1024; // The storage doesn't accept smaller ones, except for the last.

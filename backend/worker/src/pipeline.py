@@ -1,6 +1,6 @@
 """Makes a finished video from original photos and clips, in one command.
 
-Run it inside backend/worker/. One clip becomes a reel, a folder becomes a YouTube video:
+Run it inside backend/worker/. One or more clips become a reel, a folder becomes a YouTube video:
     .venv\\Scripts\\python src\\pipeline.py ..\\demo\\demo-clip-upright.mp4 --title "Sports Day" --date 2026-12-20
     .venv\\Scripts\\python src\\pipeline.py ..\\demo --title "Sports Day" --date 2026-12-20
 
@@ -32,6 +32,9 @@ from report import write_report
 BACKEND = Path(__file__).resolve().parents[2]
 OUTPUT = BACKEND / "output"
 MAKE_VIDEO = BACKEND / "video" / "src" / "make-video.mjs"
+# The website has the same two limits (frontend/src/lib/clip-rules.ts).
+MOST_REEL_CLIPS = 10
+LONGEST_REEL = 60  # seconds, all clips together
 LONGEST_RENDER = 2  # hours. The longest video takes far less, so a render that is still running then hangs.
 
 # The website offers the same short names (frontend/src/lib/render-rules.ts).
@@ -104,8 +107,8 @@ def make_video(
     "edits" says which clips are cut or lose their sound.
     """
     check_programs()
-    if video_type == "reel" and (len(files) != 1 or not is_clip(files[0])):
-        raise VideoProblem("A reel is made from exactly 1 clip (MP4 or MOV).")
+    if video_type == "reel" and not (0 < len(files) <= MOST_REEL_CLIPS and all(map(is_clip, files))):
+        raise VideoProblem(f"A reel is made from 1 to {MOST_REEL_CLIPS} clips (MP4 or MOV).")
     if music not in MUSIC:
         raise VideoProblem(f'The render laptop doesn\'t have the music "{music}".')
     manifest = {"type": video_type, "title": title, "date": day, "music": MUSIC[music]}
@@ -131,6 +134,13 @@ def make_video(
         print_summary(photos, clips)
         if not media:
             raise VideoProblem(nothing_left(video_type, photos + clips))
+        length = sum(saved["length"] for clip in clips for saved in clip.saved)
+        # Phones stop a little late, so a second more is fine
+        if video_type == "reel" and length > LONGEST_REEL + 1:
+            raise VideoProblem(
+                f"The clips are {length:.0f} seconds long together. A reel can use up to {LONGEST_REEL}. "
+                "Cut or remove some of them."
+            )
 
         write_manifest(work, manifest, media)
         try:
@@ -272,11 +282,12 @@ def print_summary(photos: list[PhotoResult], clips: list[ClipResult]) -> None:
 
 
 def nothing_left(video_type: str, results: list) -> str:
-    if video_type == "reel":
+    if video_type == "reel" and len(results) == 1:
         return f"This clip can't become a reel. {results[0].reason}. Choose another clip."
     reasons = sorted({f"{result.file}: {result.reason}" for result in results})
     more = f" (and {len(reasons) - 3} more)" if len(reasons) > 3 else ""
-    return f"None of the photos and clips can be used. {'. '.join(reasons[:3])}.{more} Add other ones."
+    what = "clips" if video_type == "reel" else "photos and clips"
+    return f"None of the {what} can be used. {'. '.join(reasons[:3])}.{more} Add other ones."
 
 
 # ---------- Files ----------
@@ -334,8 +345,8 @@ def delete_folder(folder: Path) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Makes a reel from one clip, or a YouTube video from a folder.")
-    parser.add_argument("source", type=Path, help="one clip, or a folder with photos and clips")
+    parser = argparse.ArgumentParser(description="Makes a reel from clips, or a YouTube video from a folder.")
+    parser.add_argument("source", type=Path, nargs="+", help="one or more clips, or one folder with photos and clips")
     parser.add_argument("--title", required=True, help='the title in the video, for example "Sports Day"')
     parser.add_argument("--date", default=date.today().isoformat(), help="the event's date, like 2026-12-20 (or today)")
     parser.add_argument("--music", choices=MUSIC, default="fresh-lift", help="the track, or none")
@@ -345,9 +356,11 @@ def main() -> None:
     sys.stdout.reconfigure(errors="replace", line_buffering=True)
     sys.stderr.reconfigure(errors="replace")
 
-    source = options.source.resolve()
-    if not source.exists():
-        sys.exit(f"This folder or file doesn't exist: {source}")
+    sources = [source.resolve() for source in options.source]
+    for source in sources:
+        if not source.exists():
+            sys.exit(f"This folder or file doesn't exist: {source}")
+    source = sources[0]
     if source.is_dir():
         video_type, name = "youtube", source.name
         files = [file for file in source.iterdir() if file.suffix.lower() in PHOTO_TYPES | CLIP_TYPES]
@@ -355,7 +368,7 @@ def main() -> None:
         if not files:
             sys.exit(f"There are no photos (JPG, PNG, HEIC) or clips (MP4, MOV) in {source}")
     else:
-        video_type, name, files = "reel", source.stem, [source]
+        video_type, name, files = "reel", source.stem, sources
 
     output = OUTPUT / f"{name}-{video_type}{'-preview' if options.preview else ''}.mp4"
     try:

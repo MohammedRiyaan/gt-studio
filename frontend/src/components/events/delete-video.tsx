@@ -109,7 +109,7 @@ export function DeleteVideo({
       >
         <p>
           This {what} will be deleted with{" "}
-          {type === "reel" ? "its uploaded clip" : "all its uploaded photos and clips"}, also from
+          {type === "reel" ? "its uploaded clips" : "all its uploaded photos and clips"}, also from
           the storage. The event stays.{" "}
           {stage === "approved" && "First download the finished video if you want to keep it. "}
           {stage === "ready" && "Its finished video will be lost too. "}

@@ -87,8 +87,8 @@ async function EventDetails({ params }: Pick<PageProps<"/events/[id]">, "params"
         </div>
         {videos.length === 0 ? (
           <p className="max-w-prose text-muted">
-            No videos yet. Make a short reel from one clip, or a YouTube video from many photos and
-            clips.
+            No videos yet. Make a short reel from a few clips, or a YouTube video from many photos
+            and clips.
           </p>
         ) : (
           <VideoList eventId={id} videos={videos} isAdmin={isAdmin} />
@@ -146,7 +146,7 @@ function VideoList({
                   <p className="text-sm text-muted">{VIDEO_TYPE_NAMES[video.type]}</p>
                   <VideoStatus status={statusOf(video)} />
                 </div>
-                {video.type === "youtube" && video.photos + video.clips > 0 && (
+                {(video.type === "youtube" ? video.photos + video.clips > 0 : video.clips > 1) && (
                   <p className="mt-1.5 text-sm text-muted">
                     {countsText({ photos: video.photos, clips: video.clips, videos: 0 })}
                   </p>
@@ -157,13 +157,15 @@ function VideoList({
                 {/* So nobody takes these for the details of the finished video */}
                 {video.isUpload && (
                   <div className="basis-full lg:hidden">
-                    <dt className="text-muted">Uploaded clip</dt>
+                    <dt className="text-muted">
+                      {video.clips > 1 ? "Uploaded clips, together" : "Uploaded clip"}
+                    </dt>
                     <dd className="sr-only">Not the finished video</dd>
                   </div>
                 )}
-                <Detail name={video.isUpload ? "Clip length" : "Length"}>{video.length}</Detail>
+                <Detail name={lengthName(video)}>{video.length}</Detail>
                 <Detail name="Resolution">{video.resolution}</Detail>
-                <Detail name={video.isUpload ? "Clip size" : "Video size"}>{video.size}</Detail>
+                <Detail name={sizeName(video)}>{video.size}</Detail>
                 {isAdmin && (
                   <div className="max-lg:flex max-lg:basis-full max-lg:gap-1.5">
                     <dt className="text-muted">Storage</dt>
@@ -187,6 +189,12 @@ function VideoList({
     </ul>
   );
 }
+
+/** "Total" for the clips of a reel together, before there is a finished video */
+const lengthName = ({ isUpload, clips }: ListedVideo) =>
+  !isUpload ? "Length" : clips > 1 ? "Total length" : "Clip length";
+const sizeName = ({ isUpload, clips }: ListedVideo) =>
+  !isUpload ? "Video size" : clips > 1 ? "Total size" : "Clip size";
 
 /** One detail of a video. If it isn't known yet, it is a dash in its column, and nothing on a phone. */
 function Detail({ name, children }: { name: string; children?: string }) {

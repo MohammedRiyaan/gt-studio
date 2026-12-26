@@ -164,7 +164,7 @@ A scene moves only for a few seconds, or while something is really happening. It
   much it frees, and asks once more. Videos whose files are still needed stand below, with the reason.
 - **Videos in the event's list:** a small picture in a frame, the title, the type and the status in one word. Then the length,
   resolution and size of the approved video, or of the newest one. Before the first render, a reel shows those of its
-  uploaded clip ("Clip length", "Clip size"), and a YouTube video always shows how many photos and clips it uses. The storage (with photos and clips) is only for the admin.
+  uploaded clip ("Clip length", "Clip size") or of its clips together ("Total length", "Total size"), and a YouTube video always shows how many photos and clips it uses. The storage (with photos and clips) is only for the admin.
   From 1024 px wide these are columns; on a phone they are one line. Without any picture, the frame has a play sign.
 - **Music:** a list with one or two words about each track, and below it the browser's own player with 25 seconds of it.
   After the approval, the credit line for posts stands below the buttons.
@@ -175,7 +175,7 @@ A scene moves only for a few seconds, or while something is really happening. It
   percentage and one bar for all files together (it counts bytes, because clips are much larger), how many are done, and
   "Cancel upload", which asks first. The pictures themselves are the kites in the sky. Files that didn't work are listed below by reason, with "Try again" if that can help.
 - **Media grid:** square small pictures, 3 in a row on phones. They are cut to a square only here, never in a video.
-  A clip has a play sign and its length in the corner; scissors and the shorter length if it is cut, and a crossed-out speaker without its sound. A reel's one clip is shown upright and larger. Above the grid,
+  A clip has a play sign and its length in the corner; scissors and the shorter length if it is cut, and a crossed-out speaker without its sound. A reel's clips are shown upright, in the order they play, with their length together above them. Above the grid,
   buttons with counts choose what is shown: all, photos, clips or removed.
 - **Selecting several:** "Select" puts a circle on each picture. A navy bar stays at the bottom, above the phone's menu,
   with the number, "Select all" and "Remove" or "Restore". Removing doesn't ask first, because it can be undone.
@@ -193,7 +193,7 @@ A scene moves only for a few seconds, or while something is really happening. It
   video can leave the app after it, and because older final versions are then deleted. A reel has its text beside it from 1024 px, and below it on smaller screens. While a
   new render waits, runs or has failed, the render part is back on top and the last video stays below as "Earlier video".
 - **What was used:** the numbers in one sentence, and two lists that open: the files that were not used, each with its small
-  picture and the reason, and the used ones. A reel has only one file, so its reason is shown right away.
+  picture and the reason, and the used ones. A reel with only one clip shows its reason right away.
 - **Loading placeholder:** the shape of what is coming. It fades gently and never slides.
 - **Empty state:** a tall and a wide empty frame on the horizon. It says what will be here and how to begin.
 - **Error state:** says what happened, then offers the way forward.
@@ -217,7 +217,9 @@ a gold edge. The doorway rises and the viewer is inside. At the end a navy doorw
   65% navy, so white text on it stays readable.
 
 **Reel (1080x1920).** Everything is centred. Text stays between 192-888 px across and 288-1248 px down, because phone apps
-cover the rest with their buttons. A sideways clip keeps the title in the free space above it.
+cover the rest with their buttons. A sideways clip keeps the title in the free space above it, if
+all clips of the reel have that space. Every clip after the first rises over the one before it through the same doorway,
+in 0.7 s.
 
 **YouTube video (1920x1080).** The logo is on the left with the title and date beside it, left-aligned. The doorway runs
 along the bottom and rises in the same way. Text keeps 140 px from the sides and 80 px from the top and bottom.

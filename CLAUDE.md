@@ -89,7 +89,7 @@ npx skills add greensock/gsap-skills   # only if we use GSAP
 
 ## Uploads
 - Photos: JPG/PNG/HEIC, max ~15 MB each. Max ~200 photos for a YouTube video.
-- Clips: max 60 seconds and ~300 MB each. Exactly 1 clip for a Reel, max ~50 clips for a YouTube video.
+- Clips: max 60 seconds and ~300 MB each. 1 to 10 clips for a Reel (together max 60 seconds), max ~50 clips for a YouTube video.
   Expected input: 10-30 second Full HD 60 fps clips from a Galaxy S24.
 - Upload directly from the browser to B2 with presigned URLs created by a Next.js server route.
   - B2 keys live only in Vercel server env vars (never `NEXT_PUBLIC_`).
@@ -116,8 +116,8 @@ npx skills add greensock/gsap-skills   # only if we use GSAP
 
 ## Video types and output formats
 The admin picks one type for each video:
-- **Reel:** made from exactly 1 clip, giving 1 finished video. Vertical 1080x1920, about as long as the clip (up to 60 seconds, plus about 6 for the intro and ending).
-  Short logo intro -> title -> the clip without its blurry parts -> ending, with music.
+- **Reel:** made from 1 to 10 clips, giving 1 finished video. Vertical 1080x1920, about as long as the clips together (up to 60 seconds, plus about 6 for the intro and ending).
+  Short logo intro -> title -> the clips without their blurry parts, in the order of the time in their names -> ending, with music.
 - **YouTube video:** made from many clips and photos of one event. Landscape 1920x1080, 2-5 minutes.
   Logo intro -> title + date -> best parts -> ending, with music.
 - Both: MP4, H.264, 30 fps. Fast 720p preview option.
@@ -143,7 +143,7 @@ The admin picks one type for each video:
 - Uses the Supabase secret key and B2 keys from its local `.env` only.
 
 ## Templates (build in this order)
-1. Reel (1 clip, vertical).
+1. Reel (1 to 10 clips, vertical).
 2. YouTube video (many clips and photos, landscape).
 3. Later: monthly parent update, achievement post, admission promo.
 

@@ -32,7 +32,7 @@ export async function forUploadsTo(videoId: string, kind: Kind, request: Request
     if (!data) return refuse(VIDEO_IS_GONE, 404);
     const video: Video = { id: videoId, eventId: data.event_id, type: data.type };
     if (kind === "photo" && video.type === "reel") {
-      return refuse("A reel is made from one clip, not from photos.");
+      return refuse("A reel is made from clips, not from photos.");
     }
 
     const body = await request.json().catch(() => null);

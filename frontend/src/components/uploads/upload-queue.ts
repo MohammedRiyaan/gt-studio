@@ -171,7 +171,7 @@ async function check(file: File, videoType: VideoType): Promise<Partial<Upload>>
     const type = readPhotoType(start);
     if (videoType === "reel") {
       return {
-        problem: type ? "A reel is made from a clip, not a photo." : "Not an MP4 or MOV clip.",
+        problem: type ? "A reel is made from clips, not from photos." : "Not an MP4 or MOV clip.",
       };
     }
     if (!type) return { problem: "Not a photo (JPG, PNG, HEIC) or a clip (MP4, MOV)." };

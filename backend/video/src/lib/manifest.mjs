@@ -4,7 +4,7 @@
 //     "type": "youtube",                 "reel" or "youtube"
 //     "title": "Sports Day",             shown on the title screen
 //     "date": "2026-12-20",              the event's date: year-month-day
-//     "media": [                         shown in this order. A reel has exactly 1 clip and nothing else
+//     "media": [                         shown in this order. A reel has only clips
 //       { "type": "photo", "file": "a.jpg" },
 //       { "type": "clip", "file": "b.mp4", "start": 4, "length": 6 }
 //     ],                                 "start" and "length" (seconds) are optional, for YouTube videos only:
@@ -59,7 +59,7 @@ export function readManifest(manifestPath) {
 
   const media = Array.isArray(manifest.media) ? manifest.media : [];
   if (manifest.type === "reel") {
-    need(media.length === 1 && media[0].type === "clip", `a reel needs exactly 1 clip in "media".`);
+    need(media.length > 0 && media.every((item) => item?.type === "clip"), `a reel needs 1 or more clips in "media", and nothing else.`);
   } else {
     need(media.length > 0, `"media" is empty.`);
   }
@@ -81,7 +81,7 @@ export function readManifest(manifestPath) {
     title,
     date: formatDate(manifest.date, need),
     media: media.map((item, i) => {
-      const name = manifest.type === "reel" ? "The clip" : `Number ${i + 1} in "media"`;
+      const name = `Number ${i + 1} in "media"`;
       need(item?.type === "photo" || item?.type === "clip", `${name} must have the type "photo" or "clip".`);
       const file = findFile(item.file, name);
       if (item.type === "photo" || manifest.type === "reel") return { type: item.type, file };

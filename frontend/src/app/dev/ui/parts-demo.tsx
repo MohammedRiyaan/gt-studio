@@ -42,7 +42,7 @@ const colors = [
 const stages = ["new", "started", "ready", "approved"] as const;
 
 const videoTypes = [
-  { value: "reel", label: "Reel", description: "Tall, from 1 clip." },
+  { value: "reel", label: "Reel", description: "Tall, from 1 to 10 clips." },
   { value: "youtube", label: "YouTube video", description: "Wide, from many photos and clips." },
 ];
 
@@ -107,8 +107,8 @@ export function PartsDemo() {
         <p className="title">Annual Day 2026</p>
         <p className="mt-5 heading">Choose the video type</p>
         <p className="mt-5 max-w-prose">
-          Body text. A reel uses one clip and stays about as long as that clip. A YouTube video uses
-          many photos and clips from the same event.
+          Body text. A reel uses up to 10 clips and stays about as long as they are together. A
+          YouTube video uses many photos and clips from the same event.
         </p>
         <p className="mt-3 text-muted">Secondary text, for dates and details.</p>
         <p className="mt-3 text-sm text-muted">Small text, for hints.</p>
@@ -144,7 +144,7 @@ export function PartsDemo() {
           <TextField label="Event name" defaultValue="Sports Day" disabled />
           <PasswordField label="Password" autoComplete="off" hint="At least 10 characters." />
           <PasswordField label="Password" autoComplete="off" error="Enter your password." />
-          <SelectField label="Video type" hint="A reel uses exactly one clip." defaultValue="reel">
+          <SelectField label="Video type" hint="A reel uses only clips." defaultValue="reel">
             <option value="reel">Reel</option>
             <option value="youtube">YouTube video</option>
           </SelectField>

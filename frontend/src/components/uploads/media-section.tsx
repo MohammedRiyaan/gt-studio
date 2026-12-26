@@ -17,7 +17,15 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { useMessage } from "@/components/ui/messages";
 import { Notice } from "@/components/ui/notice";
-import { explainTooManyClips, isClipType, MAX_CLIPS } from "@/lib/clip-rules";
+import {
+  comparePlayOrder,
+  explainReelLength,
+  formatLength,
+  isClipType,
+  LONGEST_REEL,
+  MAX_CLIPS,
+  usedSeconds,
+} from "@/lib/clip-rules";
 import { setRemoved } from "@/lib/event-actions";
 import type { VideoType } from "@/lib/event-rules";
 import type { Counts } from "@/lib/events";
@@ -43,7 +51,7 @@ const countUploads = (uploads: Upload[]) =>
   countKinds(uploads.map((upload) => ({ kind: kindOf(upload) })));
 
 /**
- * The photos and clips of a YouTube video, or the one clip of a reel. The admin can add new ones here, and remove what
+ * The photos and clips of a YouTube video, or the clips of a reel. The admin can add new ones here, and remove what
  * shouldn't be used.
  */
 export function MediaSection({
@@ -78,29 +86,24 @@ export function MediaSection({
       isRemoved: false,
     }))
     .reverse();
-  const { all, changeRemoved } = useRemoving(video.id, [...arrived, ...media]);
+  const { all: newestFirst, changeRemoved } = useRemoving(video.id, [...arrived, ...media]);
 
   const hasGone = gone.photos + gone.clips > 0;
   const isReel = video.type === "reel";
-  const { clips } = countKinds(all.filter(({ isRemoved }) => !isRemoved));
-  const reelIsFull =
-    isReel &&
-    (clips > 0 || uploads.some((upload) => isActive(upload) || upload.state === "failed"));
-
+  const all = isReel ? newestFirst.toSorted(comparePlayOrder) : newestFirst;
+  const used = all.filter(({ isRemoved }) => !isRemoved);
   const isEmpty = all.length === 0;
 
   return (
-    <DropArea
-      isOn={canEdit && !reelIsFull}
-      onDrop={(files) => addFiles(video, isReel ? files.slice(0, 1) : files, all)}
-    >
-      <h2 className="mb-3 heading">{isReel ? "Clip" : "Photos and clips"}</h2>
+    <DropArea isOn={canEdit} onDrop={(files) => addFiles(video, files, all)}>
+      <h2 className="mb-3 heading">{isReel ? "Clips" : "Photos and clips"}</h2>
       {!isReel && !isEmpty && (
         <p className="mb-3 max-w-prose text-muted">
           Tap a picture to see it large. A YouTube video can have up to {MAX_PHOTOS} photos and{" "}
           {MAX_CLIPS.youtube} clips.
         </p>
       )}
+      {isReel && used.length > 0 && <ReelLength clips={used} canEdit={canEdit} />}
       {hasGone && (
         <p className="mb-3 max-w-prose text-muted">
           {explainGone(gone)}
@@ -108,17 +111,16 @@ export function MediaSection({
         </p>
       )}
       {isEmpty && !hasGone && !canEdit && (
-        <p className="text-muted">{isReel ? "No clip yet." : "No photos or clips yet."}</p>
+        <p className="text-muted">{isReel ? "No clips yet." : "No photos or clips yet."}</p>
       )}
       {canEdit && (
         <>
-          {isReel && clips > 0 && <p className="text-muted">{explainTooManyClips("reel")}</p>}
           <UploadArea
             video={video}
             uploads={uploads}
             isEmpty={isEmpty}
             hint={explainLimits(isReel)}
-            chooseFiles={!reelIsFull && <ChooseFiles video={video} media={all} />}
+            chooseFiles={<ChooseFiles video={video} media={all} />}
           />
           <Problems videoId={video.id} uploads={uploads} />
         </>
@@ -131,6 +133,27 @@ export function MediaSection({
         onChange={changeRemoved}
       />
     </DropArea>
+  );
+}
+
+/** How long the clips of a reel are together, how long they may be, and in which order they play */
+function ReelLength({ clips, canEdit }: { clips: Media[]; canEdit: boolean }) {
+  const seconds = usedSeconds(clips);
+  const problem = explainReelLength(seconds);
+  return (
+    <div className="mb-3 max-w-prose">
+      <p className="text-muted tabular-nums">
+        {countsText(countKinds(clips))}, {formatLength(seconds)} of up to{" "}
+        {formatLength(LONGEST_REEL)}.
+        {clips.length > 1 && " They play in this order, by the time in their names."}
+        {clips.length > 1 && canEdit && " Tap a clip to watch, cut or remove it."}
+      </p>
+      {problem && canEdit && (
+        <div className="mt-3">
+          <Notice tone="warning">{problem}</Notice>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -203,13 +226,13 @@ const explainGone = (gone: Counts) =>
   `${countsText(gone)} ${gone.photos + gone.clips === 1 ? "was" : "were"} deleted from the storage: after 30 days, or earlier to make room. Finished videos stay.`;
 
 const explainLimits = (isReel: boolean) =>
-  `${isReel ? "A reel is made from exactly one clip." : `Choose up to ${MAX_PHOTOS} photos and ${MAX_CLIPS.youtube} clips.`} A clip can be 3 to 60 seconds long.`;
+  `${isReel ? `Choose 1 to ${MAX_CLIPS.reel} clips, up to ${LONGEST_REEL} seconds together.` : `Choose up to ${MAX_PHOTOS} photos and ${MAX_CLIPS.youtube} clips.`} A clip can be 3 to 60 seconds long.`;
 
 function ChooseFiles({ video, media }: { video: { id: string; type: VideoType }; media: Media[] }) {
   const input = useRef<HTMLInputElement>(null);
   const [isChecking, setIsChecking] = useState(false);
   const isReel = video.type === "reel";
-  const label = isReel ? "Choose clip" : "Choose photos and clips";
+  const label = isReel ? "Choose clips" : "Choose photos and clips";
 
   async function handleChange({ target }: ChangeEvent<HTMLInputElement>) {
     const files = [...(target.files ?? [])];
@@ -224,7 +247,7 @@ function ChooseFiles({ video, media }: { video: { id: string; type: VideoType };
       <input
         ref={input}
         type="file"
-        multiple={!isReel}
+        multiple
         accept={isReel ? CLIPS : `${PHOTOS},${CLIPS}`}
         aria-label={label}
         onChange={handleChange}
@@ -241,18 +264,16 @@ function ChooseFiles({ video, media }: { video: { id: string; type: VideoType };
         {label}
       </Button>
       {/* The window for choosing files belongs to the phone or computer, and doesn't say this itself. */}
-      {!isReel && (
-        <p className="mt-2 max-w-96 text-sm">
-          <span className="pointer-coarse:hidden">
-            To choose several at once, hold Ctrl and click them, or press Ctrl + A for all in a
-            folder. You can also drag them here.
-          </span>
-          <span className="hidden pointer-coarse:inline">
-            You can choose many at once: tap each one, or press and hold the first one if a tap
-            opens it.
-          </span>
-        </p>
-      )}
+      <p className="mt-2 max-w-96 text-sm">
+        <span className="pointer-coarse:hidden">
+          To choose several at once, hold Ctrl and click them, or press Ctrl + A for all in a
+          folder. You can also drag them here.
+        </span>
+        <span className="hidden pointer-coarse:inline">
+          You can choose many at once: tap each one, or press and hold the first one if a tap opens
+          it.
+        </span>
+      </p>
     </>
   );
 }
@@ -275,7 +296,6 @@ function UploadArea({
   isEmpty: boolean;
   /** What can be uploaded */
   hint: string;
-  /** The button, or nothing if a reel already has its clip */
   chooseFiles: ReactNode;
 }) {
   const isOnline = useIsOnline();
@@ -348,7 +368,7 @@ function UploadArea({
         ) : (
           <>
             <p className="font-serif text-[2rem]/[1.15] tracking-tight">
-              {video.type === "reel" ? "No clip yet" : "Nothing here yet"}
+              {video.type === "reel" ? "No clips yet" : "Nothing here yet"}
             </p>
             <p className="mt-2 max-w-96">{hint}</p>
             {chooseFiles}

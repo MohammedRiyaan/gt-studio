@@ -129,7 +129,9 @@ export function MediaGrid({
   }
 
   if (media.length === 0) return null;
-  const hasViews = !isReel || views.removed.length > 0 || view === "removed";
+  // One clip alone has its own two buttons. Several are chosen like in a YouTube video.
+  const isOneClip = isReel && used.length === 1;
+  const hasViews = !isReel || used.length > 1 || views.removed.length > 0 || view === "removed";
   return (
     <div className="mt-6">
       {hasViews && (
@@ -153,7 +155,7 @@ export function MediaGrid({
               ),
             )}
           </div>
-          {canEdit && !isReel && shown.length > 0 && (
+          {canEdit && shown.length > 0 && !(isOneClip && view === "all") && (
             <Button
               ref={selectButton}
               variant="quiet"
@@ -171,7 +173,7 @@ export function MediaGrid({
       <ul
         className={`empty:hidden ${hasViews ? "mt-4" : ""} ${
           isReel
-            ? "flex flex-wrap gap-3 *:w-40"
+            ? "grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-2 *:only:col-span-2 sm:grid-cols-[repeat(auto-fill,10rem)] sm:gap-3 sm:*:only:col-span-1"
             : "grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2 sm:grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] sm:gap-3"
         }`}
       >
@@ -187,7 +189,7 @@ export function MediaGrid({
         ))}
       </ul>
 
-      {isReel && canEdit && view === "all" && shown.length > 0 && (
+      {isOneClip && canEdit && view === "all" && (
         <div className="mt-4 flex flex-wrap gap-3">
           <ButtonLink
             href={editPage(videoPage, shown[0].id)}
@@ -234,7 +236,7 @@ export function MediaGrid({
 const tileId = (id: string) => `media-${id}`;
 
 function viewName(view: View, isReel: boolean) {
-  if (view === "all") return isReel ? "Clip" : "All";
+  if (view === "all") return isReel ? "Clips" : "All";
   return { photo: "Photos", clip: "Clips", removed: "Removed" }[view];
 }
 

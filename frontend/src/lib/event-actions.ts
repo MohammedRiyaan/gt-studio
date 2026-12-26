@@ -2,7 +2,13 @@
 
 import { after } from "next/server";
 import { explainIfNotAdmin } from "./account";
-import { explainTooManyClips, MAX_CLIPS, readTrim } from "./clip-rules";
+import {
+  explainReelLength,
+  explainTooManyClips,
+  MAX_CLIPS,
+  readTrim,
+  usedSeconds,
+} from "./clip-rules";
 import {
   checkEventDate,
   checkEventName,
@@ -349,15 +355,27 @@ async function addRender(
 ): Promise<Result> {
   const { data: video, error } = await supabase
     .from("videos")
-    .select("type, video_media(is_removed, media(created_at, status))")
+    .select(
+      "type, video_media(is_removed, trim_start, trim_end, media(duration_seconds, created_at, status))",
+    )
     .eq("id", videoId)
     .maybeSingle();
   if (error) return explain(error);
   if (!video) return { problem: VIDEO_IS_GONE };
-  const files = video.video_media as unknown as VideoFile[];
-  if (files.every(({ is_removed, media }) => is_removed || isGone(media))) {
+  const files = (video.video_media as unknown as RenderFile[]).filter(
+    ({ is_removed, media }) => !is_removed && !isGone(media),
+  );
+  if (files.length === 0) {
     const what = video.type === "reel" ? "a clip" : "photos or clips";
     return { problem: `This video is still empty. Go back and add ${what} first.` };
+  }
+  if (video.type === "reel") {
+    const clips = files.map(({ trim_start, trim_end, media }) => ({
+      seconds: Number(media.duration_seconds),
+      trim: trim_end ? { start: Number(trim_start), end: Number(trim_end) } : undefined,
+    }));
+    const problem = explainReelLength(usedSeconds(clips));
+    if (problem) return { problem };
   }
 
   const { error: jobError } = await supabase.from("jobs").insert({ video_id: videoId, ...choices });
@@ -373,6 +391,14 @@ type VideoFile = {
   media_id: string;
   is_removed: boolean;
   media: { kind: "photo" | "clip"; created_at: string; status: string };
+};
+
+/** What the check before a render needs to know */
+type RenderFile = {
+  is_removed: boolean;
+  trim_start: number | null;
+  trim_end: number | null;
+  media: { duration_seconds: number | null; created_at: string; status: string };
 };
 
 function explainTooMany(type: VideoType, files: VideoFile[]) {

@@ -70,6 +70,22 @@ def test_reel(output, fake_render):
     assert left_in(output.parent) == ["video.json", "video.mp4"]
 
 
+def test_reel_from_several_clips(tmp_path, output, fake_render):
+    """In the given order. A blurry clip is left out, and the others still make a reel."""
+    second = DEMO / "demo-clip-sideways.mp4"
+    clips = [REEL_CLIP, make_blurry_clip(tmp_path / "blurry.mp4"), second]
+    make_video("reel", clips, "Sports Day", "2026-12-20", output)
+    assert [Path(item["file"]).stem for item in fake_render[0]["media"]] == [REEL_CLIP.stem, second.stem]
+    assert (report_of(output)["kept"], report_of(output)["removed"]) == (2, 1)
+
+
+def test_clips_that_are_too_long_together(output, monkeypatch):
+    monkeypatch.setattr(pipeline, "LONGEST_REEL", 15)
+    clips = [REEL_CLIP, DEMO / "demo-clip-sideways.mp4"]
+    message = problem(output, "reel", clips, "Sports Day", "2026-12-20")
+    assert "seconds long together. A reel can use up to 15." in message
+
+
 def test_youtube_from_the_demo_folder(output, fake_render, capsys):
     files = sorted(file for file in DEMO.iterdir() if file.suffix in (".jpg", ".heic", ".mp4"))
     make_video("youtube", files, "Sports Day", "2026-12-20", output)
@@ -144,9 +160,9 @@ def test_too_little_good_media(output):
     assert message.endswith("1 of the 3 files could not be used.")
 
 
-@pytest.mark.parametrize("files", [[], [DEMO / "demo-stage.jpg"], [REEL_CLIP, REEL_CLIP]])
-def test_a_reel_needs_exactly_one_clip(output, files):
-    assert "exactly 1 clip" in problem(output, "reel", files, "Sports Day", "2026-12-20")
+@pytest.mark.parametrize("files", [[], [DEMO / "demo-stage.jpg"], [REEL_CLIP] * 11])
+def test_a_reel_needs_one_to_ten_clips(output, files):
+    assert "1 to 10 clips" in problem(output, "reel", files, "Sports Day", "2026-12-20")
 
 
 @pytest.mark.parametrize("title, day, part", [("", "2026-12-20", "title"), ("Sports Day", "2026-02-30", "date")])
