@@ -147,6 +147,11 @@ class Storage:
                 raise FileNotFoundError(str(error)) from error
             if status >= 500 or status == 429:
                 raise NoConnection(f"The storage is not working right now ({status}).") from error
+            if "cap exceeded" in str(error):  # the daily limit of the free plan, see docs/storage.md
+                raise ServiceProblem(
+                    "Today's free downloads from the storage are used up. They start again at 5:30 in the morning. "
+                    "Press Retry after that."
+                ) from error
             raise ServiceProblem(
                 f"The storage refused the render laptop: {error}. "
                 "Check the S3_ values in backend/.env, and the limits on backblaze.com."

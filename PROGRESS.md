@@ -1,8 +1,8 @@
 # School Video Maker: Progress
 
-**Current Day: Day 21** (say `Start Day 21`; it needs photos and clips from one past event). Still open from Day 20: one speed number of the upload page, measured again on Day 23 (see the log). Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files. One check of Day 17 moved to Day 21: a YouTube video on the phone.
+**Current Day: Day 21** (say `Start Day 21`; it needs photos and clips from one past event). Still open from Day 20: one speed number of the upload page, measured again on Day 24 (see the log). Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files. One check of Day 17 moved to Day 21: a YouTube video on the phone.
 
-- The plan has 23 days. One "day" is one working session, not a calendar date.
+- The plan has 24 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
 - If a day's work doesn't fit, the rest moves to the next day and this file is updated.
 
@@ -31,8 +31,8 @@
 | Video engine | 3-8 | One command makes a reel from a clip, or a YouTube video from a folder |
 | Login and uploads | 9-14 | The admin logs in, uploads and reviews |
 | Rendering from the website | 15-17 | Press a button on the phone, get a video, approve it, download it |
-| Running it for real | 18-22 | Automatic cleanup, office laptop, quality checks, real event, README |
-| Launch | 23 | The live website |
+| Running it for real | 18-23 | Automatic cleanup, office laptop, quality checks, real event, README, final checks |
+| Launch | 24 | The live website |
 
 ### Day 1: Project setup, layout and first page
 **Goal:** The website runs on this laptop and opens on a branded login page that fits phones, tablets and laptops.
@@ -251,7 +251,7 @@ Tasks
 - [x] Check length (60 seconds) and size (200 MB) before the upload begins
 - [x] Upload in small parts and repeat only the part that failed
 - [x] Add a cancel button, and a warning before closing the page during an upload
-- [x] Keep the phone's screen on while uploading (phones allow this only on the live https site, so it is confirmed on Day 23)
+- [x] Keep the phone's screen on while uploading (phones allow this only on the live https site, so it is confirmed on Day 24)
 - [x] Show a still picture for each clip, and enforce the limits: exactly 1 clip for a reel, up to 200 photos and 50 clips for a YouTube video
 
 Done when
@@ -331,7 +331,7 @@ Tasks
 - [x] Delete an event's files when the event is deleted (all versions of a file, or Backblaze only hides it)
 - [x] Storage meter for the admin, with a warning near 8 GB
 - [x] `backup.py`: save the database to the local `backups/` folder, and test restoring from it
-- [x] Keep-alive workflow file for GitHub (switched on at Day 23)
+- [x] Keep-alive workflow file for GitHub (switched on at Day 24)
 
 Done when
 - [x] After you approve a test video, its raw files are still there
@@ -373,7 +373,7 @@ Tasks
 
 Done when
 - [x] You like the new look on your phone and on a laptop
-- [ ] Lighthouse (mobile) gives at least 90 for performance and accessibility on the login, events and upload pages (all but one: the upload page gets 86-88 for performance in the standard test, and 98 with a really slowed-down connection; measured again on the live site, Day 23)
+- [ ] Lighthouse (mobile) gives at least 90 for performance and accessibility on the login, events and upload pages (all but one: the upload page gets 86-88 for performance in the standard test, and 98 with a really slowed-down connection; measured again on the live site, Day 24)
 - [x] You can do everything on a phone and on a tablet without sideways scrolling
 - [x] The full-path test passes with one command
 - [x] The security checklist in the Daily Log has no open items
@@ -410,7 +410,49 @@ Done when
 - [ ] The README has no student, staff or private school information
 - [ ] Following the README's setup steps works in a fresh folder
 
-### Day 23: Deploy
+### Day 23: Final checks before deploying
+**Goal:** Every bug we can find is fixed, the folders are tidy, and you have an honest rating of the design.
+
+**Start it in a new session**, after Day 22. These checks began on 26 Dec 2026 and stopped halfway, so this list holds all that is left.
+Your rules for this day: bugs are fixed right away. The design is only rated and listed: nothing in it changes before you say so.
+
+Already done on 26 Dec 2026
+- [x] Full test on the latest code: passed (100 s)
+- [x] Search for leaked keys: the real values from the three `.env` files were compared with all project files, every version in Git and the website build. None was found. The only match is a made-up key in `full-test/`. There is no GitHub connection yet.
+- [x] Read the website's code: pages, forms, uploads, login, API routes and database questions
+
+Suspected bugs, found by reading (none is fixed; first confirm each one in the browser)
+- [ ] When a small picture can't load (for example, the daily limit is reached), its tile stays blank. The lists show a symbol instead (`media-grid.tsx`, `SmallPicture`)
+- [ ] When a clip can't load, the website always blames the browser, also when the daily limit is reached or the link is too old (`media-viewer.tsx`, `clip-form.tsx`)
+- [ ] After deleting a video in the list, the keyboard may lose its place (`delete-video.tsx`)
+- [ ] The render page would say "This render downloads 0 MB" for a video without files (`download-check.ts`)
+- [ ] "Retry" and "Make final video" start a render without the check of today's downloads (`repeat-button.tsx`)
+- [ ] A YouTube video with too little material for 2 minutes can be started. It fails only after downloading everything
+- [ ] The black Next.js button covers "Back" on the phone (only during development, `next.config.ts`)
+- [ ] The full test failed once on 26 Dec after the render, and the reason wasn't saved. It passed every complete run since. Save the full output of each run
+
+Tasks: checks
+- [ ] Read the rest of the code: `components/scene/`, `heic-worker.ts`, `dev/ui`, and what is left of the worker and the video maker
+- [ ] Look at every screen in a real browser with demo media: 360, 390, 768, 1024 and 1440 px, light and dark. Also the dialogs, the large view, selecting, uploading, all render states, empty pages, "not found" and error pages
+- [ ] Accessibility: axe on every screen, keyboard only, large text, "reduce motion", touch targets of at least 44 px
+- [ ] Security: login check on every page and API route, the database's access tests, headers, known problems in the installed packages
+- [ ] Speed: Lighthouse for the login, events and upload pages
+- [ ] Try the new messages about the daily download limit on a real phone
+- [ ] Search for leaked keys once more, also in the old `tmp/` folder (`tmp/quality/cookie.txt` wasn't checked)
+
+Tasks: after the checks
+- [ ] Fix the bugs, each with a test where possible. Then run everything: pytest, Ruff, TypeScript, ESLint, Prettier, the database tests and the full test
+- [ ] Tidy the folders: list what could move or go (`tmp/`, old demo videos in `backend/output/`, caches, the many files in `components/events/`), and ask before deleting anything
+- [ ] Correct old texts: `CLAUDE.md` and `PROGRESS.md` must agree with the app
+- [ ] Rate the design: accessibility, speed, colours, screen sizes and code out of 20, usability out of 40, and look for signs of AI slop
+
+Done when
+- [ ] Every suspected bug is fixed, or shown not to be one
+- [ ] All tests pass on the final code
+- [ ] No key and no student media is in the project files that Git saves, or in its history
+- [ ] You have the ratings and a short list of design problems, and you chose what to change
+
+### Day 24: Deploy
 **Goal:** The website is live and works with the render laptop.
 
 **Needed from you:** Your Vercel account, and your OK to push the code to GitHub.
@@ -452,6 +494,14 @@ Done when
 
 ## Daily Log
 
+### 26 Dec 2026: Day 21, real event trial (in progress)
+- You made a reel (21 s, 136 s of work) and a YouTube video (136 s, 189 MB, 13 minutes of work) from a real event on your phone.
+- **The finished YouTube video couldn't be loaded:** Backblaze's free plan has a daily download limit (about 1 GB), and it was used up. Every render downloads all photos and clips again: 61 + 236 + 664 MB for the three renders of this evening. It starts again at 5:30 in the morning.
+- Fixed: the website and the worker now say that the limit is reached. Before, they blamed the internet or the keys. The full test has a new step for it. Not checked on a real phone yet.
+- Built, as you asked: the page "Start render" says how much the render downloads, and whether today's free downloads are probably enough. It only informs. The full test covers it. Not checked on a real phone yet.
+- You asked for a check of the whole website, a search for leaked keys and tidier folders. The key search is done and most of the code is read. Nothing was fixed or moved yet. You moved the rest to the new **Day 23**, so deploying is now Day 24.
+- Still open: how to download less (see Decisions), watching the YouTube video, and all tasks of the day.
+
 ### 26 Dec 2026: after Day 20, reels from several clips
 - You decided: a reel is no longer made from exactly one clip. Now it takes 1 to 10 clips, together up to 60 seconds.
 - Each next clip rises through the gold doorway, like the first one. Upright and sideways clips can be mixed.
@@ -485,7 +535,7 @@ Done when
 - Tests: 74 for the database, 127 for the worker, and the full test, which now also cuts a clip, changes a title and looks at the list. No accessibility problems on the new screens, 320 to 1440 px, and no sideways scrolling.
 - Videos that were made before today show no length, resolution or size until they are rendered again.
 - **Not tested:** the new pages with your real login, a real phone, and how the tracks sound to a person (only measured: even loudness, no gaps, repeats exactly on the beat).
-- For Day 23: choose the Vercel region next to the Supabase project, because every question to the database travels that way.
+- For Day 24: choose the Vercel region next to the Supabase project, because every question to the database travels that way.
 
 ### 26 Dec 2026: after Day 20, deleting one video
 - Built, as you asked: a bin next to the MB of each reel and YouTube video on the event page. It asks first, then deletes the video, its photos and clips and its finished versions, also from the storage. The event and its other videos stay. The demo account doesn't see the bin.
@@ -550,7 +600,7 @@ Done when
 - Built, after your answer to question 6: the warning has a button, such as "Free up 2.1 GB". It lists the approved videos and asks first, then deletes their uploaded photos and clips. The finished videos stay. Left out are videos that aren't approved, and ones with a newer render or newer files. Later you asked to see the button all the time: below 8 GB it is in the Storage card. For this, the database has a small new migration (`0011`), and its 65 tests pass.
 - Changed, after you tried it: "Free up space" now opens its own page. It shows the approved videos with their files, small pictures and sizes, and you choose which videos to clean. Below, it lists the videos whose files are still needed, and why. The event page shows the admin what each video takes up, in MB and as a share of the 10 GB, and the event's total.
 - Built: `backup.py` saves the database into `backend/backups/`, and puts back what is missing after asking (`docs/backup.md`). It has no logins or passwords.
-- Built: `.github/workflows/keep-alive.yml` asks the database three small questions, twice a day (`docs/keep-alive.md`). Nothing is on GitHub yet, so it doesn't run before Day 23.
+- Built: `.github/workflows/keep-alive.yml` asks the database three small questions, twice a day (`docs/keep-alive.md`). Nothing is on GitHub yet, so it doesn't run before Day 24.
 - On the real services: the bucket has the 30-day rule. Your approved reel is there, and so is its raw clip. The bucket holds about 400 MB, 4% of the free 10 GB. Deleting 900 tiny test files took 1.7 s, and measuring takes 0.5 to 2 s. `npm run check:storage` has five new checks. The script of the keep-alive got its answers, and failed as it should with a wrong key.
 - Restore, on the real database: I added a test event with a video, saved, deleted it and got both back. Then I removed them again. Your own data has the same numbers as before.
 - **Not finished: the test with a shortened time.** Backblaze needs at least 1 day to hide a file and 1 more to delete it. The rule for the small test files is written, but only you can switch it on, because it needs a temporary key (step 2 in `docs/storage.md`). You did that later on 26 Dec, so the two days are running. The check moved to Day 19.
@@ -655,7 +705,7 @@ Done when
 - Limits: exactly 1 clip for a reel, 50 clips and 200 photos for a YouTube video. The server checks them again at the end, for example when two phones upload to the same reel.
 - "Cancel upload" asks first. What has already arrived stays, and the parts of the unfinished clip are deleted.
 - Closing or reloading the page during an upload gives a warning, and so does "Log out". iPhones don't show the first one: Safari has no such warning.
-- The screen stays on during an upload. Checked on this laptop; phones allow it only on the live https site (Day 23).
+- The screen stays on during an upload. Checked on this laptop; phones allow it only on the live https site (Day 24).
 - Tested with stand-ins for B2 and Supabase on this laptop: 105 MB with 20 seconds without internet (nothing sent twice), connections cut in the middle of the parts (4.6 MB of 127 MB sent again), and a failure of more than a minute (it went on at 30%).
 - Tested on the real storage with `npm run check:storage` (now 12 checks): parts become one file, a missing part is noticed, and a cancelled upload is gone. The bucket already allows uploads in parts, so its setup doesn't have to be repeated.
 - Wrong requests past the screen, and requests as the demo account and signed out, were all refused.
@@ -711,7 +761,7 @@ Done when
 - Database tests: 59, all pass, also with the real admin in the database. They now take about a minute.
 - **Changed after your second test:** a fresh reset link was refused, because it was opened in another browser than the one that asked for it. Now it works in every browser. The page has "New password" and "Confirm password", and saving opens the website right away. You tried it with a real email, and it works.
 - Good to know: the reset link works once and for an hour. Supabase sends 2 emails an hour, at least a minute apart. After a password change, a device that is already logged in can stay in for up to an hour.
-- For now the reset link only leads to this laptop (`localhost:3000`). Day 23 has a new task to change it to the live address.
+- For now the reset link only leads to this laptop (`localhost:3000`). Day 24 has a new task to change it to the live address.
 - You logged in on your phone over the same Wi-Fi, and it worked properly.
 - Not tested: Safari (iPhone and iPad).
 
@@ -872,6 +922,7 @@ None yet.
 
 ### Open (your answer is needed)
 
+- **Backblaze's daily download limit (about 1 GB).** The 14 clips of the trial have 631 MB, so 50 clips would never fit into one day. May the laptop keep the photos and clips of a video until it is approved, so that rendering it again downloads nothing? Today's rule in CLAUDE.md is to delete them after each render.
 
 ### Made
 

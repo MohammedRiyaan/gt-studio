@@ -30,7 +30,12 @@ usual way would only be hidden, and still take up space.
 Checked on 25 December 2026 on [backblaze.com/cloud-storage/pricing](https://www.backblaze.com/cloud-storage/pricing).
 
 - **Storage:** the first 10 GB.
-- **Downloads:** each month up to 3 times the average amount that was stored.
+- **Downloads:** each month up to 3 times the average amount that was stored. There is also a **daily limit**, about
+  1 GB without a payment method (measured on 26 December 2026; the page **Caps & Alerts** on Backblaze shows the exact
+  number). When it is reached, no photo or video can be shown, rendered or downloaded, and uploads can't be finished,
+  until 5:30 in the morning (midnight GMT). Every render downloads all photos and clips of its video.
+  The page "Start render" says how much that is, and whether today's limit is enough. It is an estimate: watching and
+  downloading videos isn't in it, and neither are the renders of deleted videos (`frontend/src/lib/download-check.ts`).
 - **Requests:** uploading, reading, listing and deleting are free.
 
 The Events page shows the admin how much is used, and gives a warning from 8 GB on. "Free up

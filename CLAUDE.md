@@ -246,4 +246,5 @@ The day-by-day plan, with tasks and checks, is in `PROGRESS.md`. This is the ove
 8. Auto-delete raw uploads after 30 days; storage warning; keep-alive workflow; laptop backup task. (Day 18)
 9. Office laptop: auto-start, start/stop, logs. (Day 19)
 10. Quality pass; test with a real past event; tune thresholds, timing, music; demo event + README. (Days 20-22)
-11. Deploy. (Day 23)
+11. Final checks: bugs, security, folders, design rating. (Day 23)
+12. Deploy. (Day 24)

@@ -74,7 +74,8 @@ export function VideoPlayer({
     return (
       <div role="alert" className="space-y-3 px-4 sm:px-0">
         <Notice tone="error">
-          The video can&apos;t be loaded. Check your internet, then try again.
+          The video can&apos;t be loaded. Either your internet is off, or today&apos;s free
+          downloads from the storage are used up. Those start again at 5:30 in the morning.
         </Notice>
         <Button variant="secondary" icon={<RotateCw aria-hidden="true" />} onClick={handleTryAgain}>
           Load video

@@ -1,6 +1,7 @@
 import "server-only";
 import { explainIfNotAdmin } from "./account";
 import { isId, type VideoType } from "./event-rules";
+import { LimitReached } from "./storage-limit";
 import { forgetStorage } from "./storage-space";
 import { createClient } from "./supabase/server";
 import { oldestUpload } from "./upload-age";
@@ -39,6 +40,7 @@ export async function forUploadsTo(videoId: string, kind: Kind, request: Request
     return await work(supabase, video, Object(body));
   } catch (error) {
     console.error("An upload request failed:", error);
+    if (error instanceof LimitReached) return refuse(error.message, 503);
     return refuse("The website couldn't reach the database or the storage.", 503);
   }
 }

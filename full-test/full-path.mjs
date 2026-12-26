@@ -82,7 +82,7 @@ async function run() {
   mkdirSync(work, { recursive: true });
 
   const { tables } = await startSupabase(PORTS.supabase);
-  const { files } = await startStorage(PORTS.storage, website);
+  const { files, limit } = await startStorage(PORTS.storage, website);
   await step("Build the website", () =>
     promisify(execFile)(process.execPath, [next, "build"], { cwd: frontend, env: settings }),
   );
@@ -205,8 +205,39 @@ async function run() {
     await button("Save title").click();
     await page.getByRole("heading", { level: 1, name: NEW_TITLE }).waitFor();
   });
-  await step("Start the render", async () => {
+  await step("Before the render, see whether today's free downloads are enough", async () => {
     await link("Start render").click();
+    const says = (words) => page.getByRole("status").getByText(words).waitFor();
+    const look = async (name, words) => {
+      await page.reload();
+      await says(words);
+      const { wide, view } = await page.evaluate(() => ({
+        wide: document.documentElement.scrollWidth,
+        view: innerWidth,
+      }));
+      check(wide <= view, `The page scrolls sideways (${name}).`);
+      await page.screenshot({ path: join(results, `downloads-${name}.png`) });
+    };
+    await look("fine", /^This render downloads [\d.]+ MB of photos and clips\. About 1 GB a day is free/);
+
+    const clip = tables.media.find(({ id }) => id === rowOf("demo-clip-upright.mp4").media_id);
+    const size = clip.size_bytes;
+    clip.size_bytes = 600_000_000;
+    // A render of this morning that used the same large clip
+    const earlier = { id: "earlier", video_id: rowOf("demo-clip-upright.mp4").video_id, status: "failed" };
+    const now = new Date().toISOString();
+    tables.jobs.push({ ...earlier, created_at: now, started_at: now, summary: { files: [{ id: clip.id }] } });
+    await look("tomorrow", /Today's other renders need 600 MB, .* It will probably fail today/);
+    tables.jobs.pop();
+    clip.size_bytes = 1_200_000_000;
+    await look("never", /^This render downloads 1\.2 GB .* Remove some clips first/);
+    clip.size_bytes = size;
+    limit.isReached = true;
+    await look("reached", /^Today's free downloads .* A render would fail before that/);
+    limit.isReached = false;
+    await page.reload();
+  });
+  await step("Start the render", async () => {
     await page.getByRole("radio", { name: /Final video/ }).check();
     await page.getByRole("combobox", { name: "Music" }).selectOption("carefree");
     await button("Start render").click();
@@ -269,6 +300,19 @@ async function run() {
       answers.every(({ status }) => status === 403),
       `Answers: ${answers.map(({ status }) => status)}`,
     );
+  });
+  await step("When the free downloads of the day are used up, the website says so", async () => {
+    const before = complaints.length;
+    limit.isReached = true;
+    await page.reload();
+    await page.getByText(/^The video can't be loaded.*free downloads/).waitFor();
+    await button("Download video").click();
+    await page.getByText(/^Today's free downloads .* are used up/).waitFor();
+    await page.screenshot({ path: join(results, "limit.png") });
+    limit.isReached = false;
+    await button("Load video").click();
+    await page.waitForFunction(() => document.querySelector("video")?.readyState > 0);
+    complaints.length = before; // The browser complains about the refused files. That is on purpose.
   });
   await step("The list shows what is known about the video", async () => {
     await link(EVENT).click();

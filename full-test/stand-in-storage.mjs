@@ -8,6 +8,7 @@ export const BUCKET = "test-bucket";
 export function startStorage(port, website) {
   const files = new Map(); // the place of a file, and its content and type
   const uploads = new Map(); // files that are sent in parts
+  const limit = { isReached: false }; // the free downloads of the day. The test can use them up.
 
   const cors = { "Access-Control-Allow-Origin": website, "Access-Control-Allow-Headers": "content-type" };
   const etag = (content) => `"${crypto.createHash("md5").update(content).digest("hex")}"`;
@@ -56,6 +57,7 @@ export function startStorage(port, website) {
       files.set(key, { type, content });
       return [200, "", { ETag: etag(content) }];
     }
+    if (limit.isReached) return [403, "<Error><Message>Cannot download file, download bandwidth cap exceeded.</Message></Error>"];
     const file = files.get(key);
     if (!file) return [404, "<Error>No such file</Error>"];
     const more = { "Content-Type": file.type, "Accept-Ranges": "bytes", ETag: etag(file.content) };
@@ -97,6 +99,6 @@ export function startStorage(port, website) {
     response.end(request.method === "HEAD" ? undefined : data);
   });
   return new Promise((ready, failed) =>
-    server.once("error", failed).listen(port, "localhost", () => ready({ files, server })),
+    server.once("error", failed).listen(port, "localhost", () => ready({ files, limit, server })),
   );
 }

@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { AwsV4Signer } from "aws4fetch";
+import { LimitReached } from "./storage-limit";
 
 // The private storage for photos and videos (Backblaze B2, see docs/storage.md). Files never pass through this
 // website: the browser gets a link that allows exactly one thing, for a short time.
@@ -58,7 +59,11 @@ export async function readStart(key: string, bytes: number) {
     headers: { Range: `bytes=0-${bytes - 1}` },
   });
   if (answer.status === 404) return undefined;
-  if (!answer.ok) throw new Error(`The storage answered ${answer.status}: ${await answer.text()}`);
+  if (!answer.ok) {
+    const text = await answer.text();
+    if (text.includes("cap exceeded")) throw new LimitReached();
+    throw new Error(`The storage answered ${answer.status}: ${text}`);
+  }
   // "bytes 0-63/123456": the number at the end is the size of the whole file.
   const size = Number(answer.headers.get("Content-Range")?.split("/")[1]);
   return { size, start: new Uint8Array(await answer.arrayBuffer()) };

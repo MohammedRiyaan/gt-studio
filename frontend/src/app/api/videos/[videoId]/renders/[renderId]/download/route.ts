@@ -2,6 +2,7 @@ import { explainIfNotAdmin } from "@/lib/account";
 import { formatDay } from "@/lib/dates";
 import { isId, VIDEO_TYPE_NAMES, type VideoType } from "@/lib/event-rules";
 import { downloadLink, readStart } from "@/lib/storage";
+import { LimitReached } from "@/lib/storage-limit";
 import { createClient } from "@/lib/supabase/server";
 
 /** Gives the admin a short-lived link that saves an approved video on the phone or laptop. */
@@ -37,6 +38,7 @@ export async function GET(
     return answer({ link: await downloadLink(data.result_key, fileName(video)) });
   } catch (error) {
     console.error("The download can't be prepared:", error);
+    if (error instanceof LimitReached) return answer({ problem: error.message }, 503);
     return answer(
       { problem: "The website couldn't reach the database or the storage. Try again in a moment." },
       503,
