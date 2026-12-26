@@ -56,7 +56,7 @@ export function ResetLink() {
       <div role="alert" className="mt-6">
         <Notice tone="error">{problem}</Notice>
       </div>
-      <Button className="mt-8 w-full focus-visible:outline-navy" onClick={open}>
+      <Button className="mt-8 w-full" onClick={open}>
         Try again
       </Button>
       <p className="mt-3 text-center">

@@ -10,13 +10,13 @@ export const metadata: Metadata = { title: "New event" };
 
 export default function NewEventPage() {
   return (
-    <>
+    <div className="edges">
       <BackLink href="/events">Events</BackLink>
       <h1 className="mb-6 title">New event</h1>
       <Suspense fallback={<FormPlaceholder />}>
         <NewEvent />
       </Suspense>
-    </>
+    </div>
   );
 }
 

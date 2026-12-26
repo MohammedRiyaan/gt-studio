@@ -152,7 +152,7 @@ function VideoChoice({
   const { type, title, eventName, size, files, otherSize } = video;
   return (
     <>
-      <label className="-mx-2 flex cursor-pointer items-center gap-4 rounded-control px-2 py-3 transition-colors hover:bg-canvas has-checked:bg-info-soft">
+      <label className="-mx-2 flex cursor-pointer items-center gap-4 rounded-control px-2 py-3 transition-colors hover:bg-hover has-checked:bg-info-soft">
         <input
           type="checkbox"
           checked={isSelected}
@@ -168,7 +168,7 @@ function VideoChoice({
         <span className="text-sm font-medium whitespace-nowrap tabular-nums">{size}</span>
       </label>
       <details open={files.length <= FEW_FILES} className="group pl-8">
-        <summary className="-mx-2 flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-control px-2 font-medium transition-colors hover:bg-canvas active:bg-canvas [&::-webkit-details-marker]:hidden">
+        <summary className="-mx-2 flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-control px-2 font-medium transition-colors hover:bg-hover active:bg-hover [&::-webkit-details-marker]:hidden">
           <ChevronRight
             aria-hidden="true"
             className="size-5 shrink-0 text-muted transition-transform group-open:rotate-90 motion-reduce:transition-none"

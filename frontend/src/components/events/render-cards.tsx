@@ -1,9 +1,8 @@
 "use client";
 
 import { Clapperboard, Clock, type LucideIcon, TriangleAlert, WifiOff } from "lucide-react";
-import type { ComponentProps } from "react";
+import { type ComponentProps, useState } from "react";
 import { ButtonLink } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { StatusLabel } from "@/components/ui/status-label";
 import type { VideoType } from "@/lib/event-rules";
 import { QUALITY_NAMES, type RenderStatus } from "@/lib/render-rules";
@@ -13,6 +12,7 @@ import { FinishedVideo } from "./finished-video";
 import { RenderReport } from "./render-report";
 import { RepeatButton } from "./repeat-button";
 import { useLiveRender } from "./use-live-render";
+import { RenderStage } from "./video-stage";
 
 const states: Record<
   Exclude<RenderStatus, "done">,
@@ -44,6 +44,8 @@ export function RenderCards({
 }) {
   const { renders, laptop, isActive, ask } = useLiveRender(video.id, fromPage, canEdit);
   const { newest, finished, approvedBefore } = renders;
+  const [hasWaited, setHasWaited] = useState(false);
+  if (isActive && !hasWaited) setHasWaited(true);
   const isDone = newest?.status === "done";
   const hasFailed = newest?.status === "failed";
   const hasMedia = media.some(({ isRemoved }) => !isRemoved);
@@ -51,8 +53,11 @@ export function RenderCards({
   return (
     <>
       {!isDone && (newest || canEdit) && (
-        <Card className="mt-6 px-4! sm:px-6!">
-          <h2 className="mb-3 heading">Render</h2>
+        <section className="mt-8">
+          {isActive && (
+            <RenderStage type={video.type} isRendering={newest?.status === "rendering"} />
+          )}
+          <h2 className={`mb-3 heading ${isActive ? "mt-6" : ""}`}>Render</h2>
           {/* aria-live: screen readers read out what has changed. */}
           <div aria-live="polite" className="space-y-3">
             {newest ? (
@@ -90,7 +95,7 @@ export function RenderCards({
               />
             </div>
           )}
-        </Card>
+        </section>
       )}
       {finished && (
         <FinishedVideo
@@ -99,6 +104,7 @@ export function RenderCards({
           finished={finished}
           approvedBefore={approvedBefore}
           isNewest={isDone}
+          isFresh={isDone && hasWaited}
           startPage={startPage}
           canEdit={canEdit}
           ask={ask}

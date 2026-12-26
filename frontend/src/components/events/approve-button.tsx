@@ -1,6 +1,7 @@
 "use client";
 
 import { CircleCheck } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { type ComponentProps, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -23,6 +24,7 @@ export function ApproveButton({
   variant: ComponentProps<typeof Button>["variant"];
   onDone: () => Promise<unknown>;
 }) {
+  const router = useRouter();
   const showMessage = useMessage();
   const [isOpen, setIsOpen] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
@@ -46,6 +48,7 @@ export function ApproveButton({
         await onDone();
         close();
         showMessage("Video approved");
+        router.refresh(); // The frames in the event and in the list of events are lit now.
       }
     } catch {
       setProblem("No connection. Check your internet, then try again.");

@@ -24,10 +24,10 @@ async function StartRender({ params }: Pick<Props, "params">) {
   const { title } = await getVideo(id, videoId);
   const videoPage = `/events/${id}/videos/${videoId}`;
   return (
-    <>
+    <div className="edges">
       <BackLink href={videoPage}>{title}</BackLink>
       <h1 className="mb-6 title">Start render</h1>
       <RenderForm videoId={videoId} videoPage={videoPage} />
-    </>
+    </div>
   );
 }

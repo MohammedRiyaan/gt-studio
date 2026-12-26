@@ -130,8 +130,8 @@ export function MediaGrid({
                   onClick={() => handleView(one)}
                   className={`min-h-11 rounded-control border px-3 font-medium tabular-nums transition-colors ${
                     view === one
-                      ? "border-navy bg-navy text-white"
-                      : "border-field bg-white hover:bg-canvas active:bg-line"
+                      ? "border-main bg-main text-on-main"
+                      : "border-field hover:bg-hover active:bg-line"
                   }`}
                 >
                   {viewName(one, isReel)} {views[one].length}
@@ -241,12 +241,12 @@ function SelectionBar({
 }) {
   const isAll = count > 0 && count === total;
   return (
-    <div className="on-dark sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-5 mt-4 flex flex-wrap items-center gap-x-1 gap-y-2 rounded-control bg-navy p-2 text-white shadow-overlay md:bottom-6">
+    <div className="on-dark sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-5 mt-4 flex flex-wrap items-center gap-x-1 gap-y-2 rounded-control bg-navy p-2 text-white shadow-overlay md:bottom-6 dark:bg-navy-soft">
       <button
         type="button"
         aria-label="Stop selecting"
         onClick={onStop}
-        className="flex size-11 items-center justify-center rounded-lg transition-colors hover:bg-white/15"
+        className="flex size-11 items-center justify-center rounded-control transition-colors hover:bg-white/15"
       >
         <X aria-hidden="true" className="size-5" />
       </button>
@@ -256,12 +256,12 @@ function SelectionBar({
       <button
         type="button"
         onClick={isAll ? onSelectNone : onSelectAll}
-        className="ml-auto min-h-11 rounded-lg px-3 font-medium underline decoration-on-navy underline-offset-4 transition-colors hover:bg-white/15 sm:ml-2"
+        className="ml-auto min-h-11 rounded-control px-3 font-medium underline decoration-on-navy underline-offset-4 transition-colors hover:bg-white/15 sm:ml-2"
       >
         {isAll ? "Select none" : "Select all"}
       </button>
       <Button
-        variant="secondary"
+        variant="onNavy"
         icon={isRestoring ? <Undo2 aria-hidden="true" /> : <Trash2 aria-hidden="true" />}
         disabled={count === 0}
         onClick={onChange}
@@ -284,7 +284,8 @@ type TileProps = {
 
 const Tile = memo(function Tile({ media, isTall, isSelected, onPress, onError }: TileProps) {
   const { id, kind, name, seconds = 0 } = media;
-  const label = kind === "clip" ? `${name}, clip of ${Math.round(seconds)} seconds` : name;
+  // It begins with the words on the picture, so that somebody who controls the phone by voice can say them.
+  const label = kind === "clip" ? `${formatLength(seconds)} clip, ${name}` : name;
   return (
     <li
       className={`relative overflow-clip rounded-control bg-line ${isTall ? "aspect-[9/16]" : "aspect-square"}`}
@@ -297,20 +298,20 @@ const Tile = memo(function Tile({ media, isTall, isSelected, onPress, onError }:
         aria-pressed={isSelected}
         onClick={() => onPress(id)}
         className={`absolute inset-0 rounded-control transition-colors hover:bg-navy/20 focus-visible:-outline-offset-4 active:bg-navy/30 ${
-          isSelected ? "bg-navy/35 inset-ring-4 inset-ring-navy" : ""
+          isSelected ? "bg-navy/35 inset-ring-4 inset-ring-gold" : ""
         }`}
       >
         {isSelected !== undefined && (
           <span
             className={`absolute top-1.5 right-1.5 flex size-7 items-center justify-center rounded-full border-2 ${
-              isSelected ? "border-white bg-navy text-white" : "border-navy bg-white/85"
+              isSelected ? "border-gold bg-gold text-navy" : "border-navy bg-white/85"
             }`}
           >
             {isSelected && <Check aria-hidden="true" className="size-4 stroke-3" />}
           </span>
         )}
         {kind === "clip" && (
-          <span className="absolute bottom-1.5 left-1.5 flex items-center gap-1 rounded-lg bg-navy px-2 py-0.5 text-sm font-medium text-white tabular-nums">
+          <span className="absolute bottom-1.5 left-1.5 flex items-center gap-1 rounded-control bg-navy px-2 py-0.5 text-sm font-medium text-white tabular-nums">
             <Play aria-hidden="true" className="size-3.5 fill-current" />
             {formatLength(seconds)}
           </span>
@@ -332,7 +333,8 @@ function SmallPicture({ media, onError }: { media: Media; onError: () => void })
         loading="lazy"
         decoding="async"
         onError={onError}
-        className="size-full object-cover"
+        // A picture that has just arrived is still in this browser's memory. It comes out of the light.
+        className={`size-full object-cover ${thumbnail.startsWith("blob:") ? "is-developing" : ""}`}
       />
     );
   }

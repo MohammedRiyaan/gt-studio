@@ -16,6 +16,13 @@
       "source": "heygen-com/hyperframes",
       "sourceType": "github"
     },
+    "motion-doctrine": {
+      "commit": "0b5788b77b0d3e3b65960ef3c16f3012ed9b89df",
+      "computedHash": "081e5f0dd2da758cc1b9e74b18ce39959ba6f4e6a298af8bf1051eade57eb5fc",
+      "skillPath": ".agents/skills/motion-doctrine/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
     "supabase": {
       "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
       "computedHash": "2fbff32fd63b7d31585cacf0ed43e5bf8d05dd20d6c0c751d256cb967a00eec1",

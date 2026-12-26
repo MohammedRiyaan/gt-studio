@@ -4,18 +4,19 @@ import type { ComponentProps, ReactNode } from "react";
 
 const styles = {
   // The one main action on a screen
-  primary: "bg-navy text-white hover:bg-navy-soft active:bg-navy-soft",
+  primary: "bg-main text-on-main hover:bg-main-hover active:bg-main-hover",
   // Other actions next to it
-  secondary: "border border-field bg-white text-navy hover:bg-canvas active:bg-line",
+  secondary: "border border-field hover:bg-hover active:bg-line",
   // Small actions inside cards and messages
-  quiet:
-    "text-navy underline decoration-field underline-offset-4 hover:bg-navy/6 active:bg-navy/12",
+  quiet: "underline decoration-field underline-offset-4 hover:bg-hover active:bg-line",
   // Deleting things
-  danger: "bg-danger text-white hover:bg-danger-strong active:bg-danger-strong",
+  danger: "bg-danger-fill text-white hover:bg-danger-strong active:bg-danger-strong",
+  // On areas that are navy in both modes
+  onNavy: "bg-white text-navy hover:bg-on-navy active:bg-on-navy",
 };
 
 const buttonClass =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-control px-5 py-2 font-semibold transition-colors disabled:cursor-not-allowed disabled:border-transparent disabled:bg-line disabled:text-muted disabled:no-underline aria-disabled:cursor-progress [&_svg]:size-5 [&_svg]:shrink-0";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-control px-5 py-2 font-semibold transition-[color,background-color,border-color,scale] motion-safe:active:scale-98 disabled:cursor-not-allowed disabled:border-transparent disabled:bg-line disabled:text-muted disabled:no-underline aria-disabled:cursor-progress [&_svg]:size-5 [&_svg]:shrink-0";
 
 type ButtonProps = ComponentProps<"button"> & {
   variant?: keyof typeof styles;

@@ -1,24 +1,38 @@
-import { ChevronRight, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { type ReactNode, Suspense } from "react";
+import { type CSSProperties, type ReactNode, Suspense } from "react";
 import { countsText } from "@/components/events/counts-text";
+import { EventSky, VideoFrames } from "@/components/events/event-sky";
 import { EventStatus } from "@/components/events/event-status";
+import { RisingList } from "@/components/events/rising-list";
 import { StorageMeter, StorageWarning } from "@/components/events/storage-space";
 import { ButtonLink } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/page-states";
 import { LoadingArea, Placeholder } from "@/components/ui/placeholder";
 import { requireAccount } from "@/lib/account";
-import { formatDay } from "@/lib/dates";
-import { getEvents } from "@/lib/events";
+import { formatDay, splitDay } from "@/lib/dates";
+import { getEvents, type Overview } from "@/lib/events";
 
 export const metadata: Metadata = { title: "Events" };
 
 export default function EventsPage() {
   return (
-    <div className="max-w-3xl">
-      <h1 className="mb-6 title">Events</h1>
+    <>
+      <div className="flex flex-wrap items-end justify-between gap-4 edges pb-6 md:pb-9">
+        <h1 className="title">Events</h1>
+        <Suspense>
+          <ForAdmin>
+            <ButtonLink
+              href="/events/new"
+              icon={<Plus aria-hidden="true" />}
+              className="w-full sm:w-auto"
+            >
+              New event
+            </ButtonLink>
+          </ForAdmin>
+        </Suspense>
+      </div>
       <Suspense>
         <ForAdmin>
           <StorageWarning />
@@ -27,8 +41,9 @@ export default function EventsPage() {
       <Suspense
         fallback={
           <LoadingArea label="Loading events">
-            <Placeholder className="mb-6 h-12 sm:w-40" />
-            <Placeholder className="h-72 rounded-card" />
+            <Placeholder className="mb-0.5 h-37 rounded-none" />
+            <Placeholder className="mb-0.5 h-37 rounded-none" />
+            <Placeholder className="h-37 rounded-none" />
           </LoadingArea>
         }
       >
@@ -39,7 +54,7 @@ export default function EventsPage() {
           <StorageMeter />
         </ForAdmin>
       </Suspense>
-    </div>
+    </>
   );
 }
 
@@ -50,49 +65,84 @@ async function ForAdmin({ children }: { children: ReactNode }) {
 }
 
 async function EventList() {
-  const { role } = await requireAccount();
+  await requireAccount();
   const events = await getEvents();
-  const newEvent = role === "admin" && (
-    <ButtonLink href="/events/new" icon={<Plus aria-hidden="true" />} className="w-full sm:w-auto">
-      New event
-    </ButtonLink>
-  );
-
   if (events.length === 0) {
     return (
-      <EmptyState title="No events yet" action={newEvent}>
-        Create an event for each school occasion, such as Sports Day. Its photos, clips and videos
-        are then kept together here.
-      </EmptyState>
+      <div className="edges">
+        <EmptyState title="No events yet">
+          Create an event for each school occasion, such as Sports Day. Its photos, clips and videos
+          are then kept together here.
+        </EmptyState>
+      </div>
     );
   }
   return (
     <>
-      {newEvent && <div className="mb-6">{newEvent}</div>}
-      <Card className="overflow-clip p-0!">
-        <ul className="divide-y divide-line">
-          {events.map(({ id, name, day, counts }) => (
-            <li key={id}>
-              <Link
-                href={`/events/${id}`}
-                className="flex items-center gap-3 px-4 py-4 transition-colors hover:bg-canvas focus-visible:-outline-offset-4 active:bg-canvas sm:px-6"
-              >
-                <div className="flex min-w-0 flex-1 flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-                  <div className="min-w-0">
-                    <h2 className="font-semibold wrap-anywhere">{name}</h2>
-                    <p className="mt-1 text-muted">{formatDay(day)}</p>
-                    <p className="text-sm text-muted">
-                      {countsText(counts) || "No photos, clips or videos yet"}
-                    </p>
-                  </div>
-                  <EventStatus counts={counts} />
-                </div>
-                <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Card>
+      <RisingList>
+        {events.map((event, i) => (
+          <li key={event.id} style={{ "--i": Math.min(i, 10) } as CSSProperties}>
+            <EventBand event={event} />
+          </li>
+        ))}
+      </RisingList>
+      <Legend />
     </>
+  );
+}
+
+function EventBand({ event }: { event: Overview }) {
+  const { id, name, day, counts, videos, stage } = event;
+  const [date, month] = splitDay(day);
+  return (
+    <Link href={`/events/${id}`} className="band-link">
+      <EventSky
+        stage={stage}
+        videos={videos}
+        className="grid min-h-37 content-center gap-1 edges py-5 min-[900px]:grid-cols-[7.5rem_minmax(0,1fr)_auto] min-[900px]:items-center min-[900px]:gap-6 xl:grid-cols-[9.5rem_minmax(0,1fr)_auto]"
+      >
+        {/* Phones have one line for the date. Bigger screens show the day large, like in a calendar. */}
+        <p className="font-medium text-date min-[900px]:hidden">{formatDay(day)}</p>
+        <p className="hidden font-medium text-date min-[900px]:block">
+          <span className="block font-serif text-[3.5rem]/none font-normal tracking-tight text-ink">
+            {date}
+          </span>{" "}
+          {month}
+        </p>
+        <div className="min-w-0 max-[899px]:max-w-96 min-[900px]:pr-52 xl:pr-80">
+          <h2 className="font-serif text-[1.625rem]/[1.15] font-medium tracking-tight wrap-anywhere xl:text-[2rem]/[1.12]">
+            {name}
+          </h2>
+          <p className="mt-1.5 max-w-60 text-muted min-[900px]:max-w-none">
+            {countsText(counts) || "No photos, clips or videos yet"}
+          </p>
+        </div>
+        <div className="mt-1 min-[900px]:mt-0 min-[900px]:w-40">
+          <EventStatus stage={stage} />
+        </div>
+      </EventSky>
+    </Link>
+  );
+}
+
+/** Explains the frames. Screen readers don't need it, because they hear the status. */
+function Legend() {
+  return (
+    <div
+      aria-hidden="true"
+      className="flex flex-wrap gap-x-7 gap-y-2 edges py-4 text-sm text-muted"
+    >
+      {(["approved", "started"] as const).map((stage) => (
+        <span key={stage} className="flex items-end gap-2.5">
+          <VideoFrames
+            videos={[
+              { type: "reel", stage },
+              { type: "youtube", stage },
+            ]}
+          />
+          {stage === "approved" ? "Approved reel and YouTube video" : "Not approved yet"}
+        </span>
+      ))}
+    </div>
   );
 }

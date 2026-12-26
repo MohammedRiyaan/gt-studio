@@ -61,20 +61,22 @@ function MessageBox({ message, onRemove }: { message: Message; onRemove: (id: nu
       onPointerLeave={() => setIsHeld(false)}
       onFocus={() => setIsHeld(true)}
       onBlur={() => setIsHeld(false)}
-      className={`on-dark pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-control py-1 pr-1 pl-4 text-white shadow-overlay transition-[opacity,translate] duration-200 md:w-auto md:min-w-80 starting:opacity-0 motion-safe:starting:translate-y-3 ${
-        tone === "error" ? "bg-danger" : "bg-navy"
+      className={`pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-control py-1 pr-1 pl-4 shadow-overlay transition-[opacity,translate] duration-200 md:w-auto md:min-w-80 starting:opacity-0 motion-safe:starting:translate-y-3 ${
+        tone === "error"
+          ? "on-dark bg-danger-fill text-white"
+          : "on-dark bg-navy text-white dark:bg-gold dark:text-navy"
       }`}
     >
       <Icon
         aria-hidden="true"
-        className={`size-5 shrink-0 ${tone === "error" ? "" : "text-gold"}`}
+        className={`size-5 shrink-0 ${tone === "error" ? "" : "text-gold dark:text-navy"}`}
       />
       <p className="min-w-0 flex-1 py-2 font-medium wrap-anywhere">{text}</p>
       <button
         type="button"
         aria-label="Close message"
         onClick={() => onRemove(id)}
-        className="flex size-11 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-white/15 focus-visible:outline-white"
+        className="flex size-11 shrink-0 items-center justify-center rounded-control transition-colors hover:bg-white/15 focus-visible:outline-current!"
       >
         <X aria-hidden="true" className="size-5" />
       </button>

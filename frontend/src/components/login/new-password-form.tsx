@@ -1,5 +1,6 @@
 "use client";
 
+import { useScene } from "@/components/scene/login-scene";
 import { Button } from "@/components/ui/button";
 import { PasswordField } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
@@ -9,9 +10,14 @@ import { TextLink } from "./text-link";
 import { useLoginForm } from "./use-login-form";
 
 export function NewPasswordForm({ email }: { email: string }) {
+  const { leave } = useScene();
   // The link in the email has already logged this person in, so the website can open right away.
-  const { errors, problem, isBusy, fieldEvents, formProps } = useLoginForm(saveNewPassword, () =>
-    window.location.replace("/events"),
+  const { errors, problem, isBusy, fieldEvents, formProps } = useLoginForm(
+    saveNewPassword,
+    async () => {
+      await leave();
+      window.location.replace("/events");
+    },
   );
 
   return (
@@ -42,11 +48,7 @@ export function NewPasswordForm({ email }: { email: string }) {
       <div role="alert" className="mt-5 empty:hidden">
         {problem && <Notice tone="error">{problem}</Notice>}
       </div>
-      <Button
-        type="submit"
-        busyLabel={isBusy ? "Saving" : undefined}
-        className="mt-8 w-full focus-visible:outline-navy"
-      >
+      <Button type="submit" busyLabel={isBusy ? "Saving" : undefined} className="mt-8 w-full">
         Save password
       </Button>
       <p className="mt-3 text-center">

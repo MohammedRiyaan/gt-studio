@@ -2,7 +2,6 @@
 
 import { Clapperboard, CircleCheck, Eye } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { StatusLabel } from "@/components/ui/status-label";
 import type { VideoType } from "@/lib/event-rules";
 import { QUALITY_NAMES } from "@/lib/render-rules";
@@ -14,6 +13,7 @@ import { RenderReport } from "./render-report";
 import { RepeatButton } from "./repeat-button";
 import type { State } from "./use-live-render";
 import { VideoPlayer } from "./video-player";
+import { VideoStage } from "./video-stage";
 
 /** The finished video: watch it, see what was used, approve it, and download it. */
 export function FinishedVideo({
@@ -22,6 +22,7 @@ export function FinishedVideo({
   finished,
   approvedBefore,
   isNewest,
+  isFresh,
   startPage,
   canEdit,
   ask,
@@ -32,6 +33,8 @@ export function FinishedVideo({
   approvedBefore: Renders["approvedBefore"];
   /** False if a later render waits, runs or has failed */
   isNewest: boolean;
+  /** It was finished while somebody looked at the page */
+  isFresh: boolean;
   startPage: string;
   canEdit: boolean;
   /** Loads the newest state */
@@ -50,10 +53,14 @@ export function FinishedVideo({
   }
 
   return (
-    <Card className="mt-6 px-4! sm:px-6!">
-      <h2 className="mb-3 heading">{isNewest ? "Finished video" : "Earlier video"}</h2>
-      <div className={isReel ? "flex flex-col gap-6 lg:flex-row" : "space-y-6"}>
-        <div className={isReel ? "lg:w-64 lg:shrink-0" : ""}>
+    <section
+      className={`mt-8 ${isReel ? "grid items-center gap-x-14 lg:grid-cols-[1.15fr_1fr]" : ""}`}
+    >
+      <h2 className={isNewest ? "sr-only" : "mb-4 heading lg:col-span-full"}>
+        {isNewest ? "Finished video" : "Earlier video"}
+      </h2>
+      <VideoStage type={video.type} isApproved={Boolean(approvedAt)} isPreview={isPreview}>
+        <div className={isFresh ? "is-developing" : ""}>
           <VideoPlayer
             key={id}
             link={link}
@@ -62,76 +69,74 @@ export function FinishedVideo({
             getLink={getLink}
           />
         </div>
-        <div className="min-w-0 flex-1 space-y-6">
-          <div>
-            <div aria-live="polite" className="space-y-3">
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                {approvedAt ? (
-                  <StatusLabel tone="success" icon={CircleCheck}>
-                    Approved
-                  </StatusLabel>
-                ) : (
-                  <StatusLabel tone="info" icon={Eye}>
-                    Ready to check
-                  </StatusLabel>
-                )}
-                <p className="text-muted">
-                  {QUALITY_NAMES[quality]}, {finishedAt}
-                </p>
-              </div>
-              {canEdit && (
-                <p className="max-w-prose text-muted">{explain(isPreview, isNewest, approvedAt)}</p>
+      </VideoStage>
+      <div className={`mt-7 grid gap-x-14 gap-y-8 ${isReel ? "" : "lg:grid-cols-2"}`}>
+        <div>
+          <div aria-live="polite" className="space-y-3">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              {approvedAt ? (
+                <StatusLabel tone="success" icon={CircleCheck}>
+                  Approved
+                </StatusLabel>
+              ) : (
+                <StatusLabel tone="warning" icon={Eye}>
+                  Ready to check
+                </StatusLabel>
               )}
+              <p className="text-muted">
+                {QUALITY_NAMES[quality]}, {finishedAt}
+              </p>
             </div>
             {canEdit && (
-              <div
-                className={`mt-4 flex flex-col gap-3 empty:hidden sm:flex-row ${isReel ? "lg:flex-col lg:items-start" : ""}`}
-              >
-                {approvedAt && (
-                  <DownloadButton videoId={video.id} renderId={id} variant={mainVariant}>
-                    Download video
-                  </DownloadButton>
-                )}
-                {!approvedAt && !isPreview && (
-                  <ApproveButton
-                    videoId={video.id}
-                    renderId={id}
-                    hasOlder={hasOlder}
-                    variant={mainVariant}
-                    onDone={ask}
-                  />
-                )}
-                {isPreview && isNewest && hasMedia && (
-                  <RepeatButton videoId={video.id} asFinal onDone={ask} />
-                )}
-                {isNewest && hasMedia && (
-                  <ButtonLink
-                    href={startPage}
-                    variant="secondary"
-                    icon={<Clapperboard aria-hidden="true" />}
-                  >
-                    Start new render
-                  </ButtonLink>
-                )}
-              </div>
-            )}
-            {canEdit && approvedBefore && (
-              <DownloadButton
-                videoId={video.id}
-                renderId={approvedBefore.id}
-                variant="quiet"
-                className="mt-2 -ml-5 text-left"
-              >
-                Download approved video of {approvedBefore.finishedAt}
-              </DownloadButton>
+              <p className="max-w-prose text-muted">{explain(isPreview, isNewest, approvedAt)}</p>
             )}
           </div>
-          {counts && (
-            <RenderReport key={id} videoId={video.id} renderId={id} counts={counts} media={media} />
+          {canEdit && (
+            <div className="mt-4 flex flex-col gap-3 empty:hidden sm:flex-row sm:flex-wrap">
+              {approvedAt && (
+                <DownloadButton videoId={video.id} renderId={id} variant={mainVariant}>
+                  Download video
+                </DownloadButton>
+              )}
+              {!approvedAt && !isPreview && (
+                <ApproveButton
+                  videoId={video.id}
+                  renderId={id}
+                  hasOlder={hasOlder}
+                  variant={mainVariant}
+                  onDone={ask}
+                />
+              )}
+              {isPreview && isNewest && hasMedia && (
+                <RepeatButton videoId={video.id} asFinal onDone={ask} />
+              )}
+              {isNewest && hasMedia && (
+                <ButtonLink
+                  href={startPage}
+                  variant="secondary"
+                  icon={<Clapperboard aria-hidden="true" />}
+                >
+                  Start new render
+                </ButtonLink>
+              )}
+            </div>
+          )}
+          {canEdit && approvedBefore && (
+            <DownloadButton
+              videoId={video.id}
+              renderId={approvedBefore.id}
+              variant="quiet"
+              className="mt-2 -ml-5 text-left"
+            >
+              Download approved video of {approvedBefore.finishedAt}
+            </DownloadButton>
           )}
         </div>
+        {counts && (
+          <RenderReport key={id} videoId={video.id} renderId={id} counts={counts} media={media} />
+        )}
       </div>
-    </Card>
+    </section>
   );
 }
 

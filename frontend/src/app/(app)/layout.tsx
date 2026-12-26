@@ -3,9 +3,8 @@ import Link from "next/link";
 import { MainMenu } from "@/components/main-menu";
 import { MessageProvider } from "@/components/ui/messages";
 
-// The navy frame around every page after login.
-// Phones: header on top, menu fixed to the bottom.
-// From 768 px wide: the header and menu together become a column on the left.
+// The frame around every page after login: the crest and the name, and the menu.
+// Phones: the menu is fixed to the bottom. From 768 px wide it stands on the right of the crest.
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <MessageProvider>
@@ -16,31 +15,29 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         Skip to content
       </a>
 
-      <div className="min-h-dvh md:flex">
-        <div className="on-dark bg-navy md:sticky md:top-0 md:flex md:h-dvh md:w-64 md:shrink-0 md:flex-col md:overflow-y-auto">
-          <header className="border-b-2 border-gold pt-[env(safe-area-inset-top)] text-white md:border-b-0">
-            <Link
-              href="/events"
-              className="flex min-h-16 items-center gap-3 px-4 font-serif text-lg font-semibold focus-visible:-outline-offset-4 md:px-5 md:pt-6 md:pb-4"
-            >
-              <Image
-                src="/logo/crest-132.webp"
-                alt=""
-                width={56}
-                height={56}
-                preload
-                className="size-11 md:size-14"
-              />
-              School Video Maker
-            </Link>
-          </header>
+      <div className="flex min-h-dvh flex-col">
+        <header className="flex items-center justify-between edges pt-[env(safe-area-inset-top)] md:py-4">
+          <Link
+            href="/events"
+            className="flex min-h-16 items-center gap-3 rounded-control pr-3 font-serif text-xl font-medium tracking-tight md:text-2xl"
+          >
+            <Image
+              src="/logo/crest-132.webp"
+              alt=""
+              width={56}
+              height={56}
+              preload
+              className="size-11 md:size-14"
+            />
+            GT Studio
+          </Link>
           <MainMenu />
-        </div>
+        </header>
 
         <main
           id="content"
           tabIndex={-1}
-          className="min-w-0 flex-1 px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] outline-none md:px-10 md:py-10"
+          className="min-w-0 flex-1 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] outline-none md:pt-6 md:pb-20"
         >
           {children}
         </main>

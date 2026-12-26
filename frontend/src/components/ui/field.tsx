@@ -11,7 +11,7 @@ type FieldTextProps = {
 };
 
 const controlClass =
-  "mt-2 block h-12 w-full rounded-control border border-field bg-white px-4 text-base text-navy transition-colors hover:border-navy focus-visible:outline-navy aria-invalid:border-danger aria-invalid:bg-danger-soft/40 aria-invalid:focus-visible:outline-danger disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted";
+  "horizon-field mt-2 block h-12 w-full rounded-t-control border-b border-field bg-input px-4 text-base text-ink hover:bg-input-on focus:bg-input-on aria-invalid:border-danger aria-invalid:bg-danger-soft aria-invalid:focus-visible:outline-danger disabled:cursor-not-allowed disabled:border-line disabled:bg-transparent disabled:text-muted";
 
 /** The label above and the hint or error below. Shared by all fields with one box. */
 function Field({
@@ -98,7 +98,7 @@ export function PasswordField({
           type="button"
           aria-label={isShown ? "Hide password" : "Show password"}
           onClick={() => setIsShown(!isShown)}
-          className="absolute top-0.5 right-0.5 flex size-11 items-center justify-center rounded-lg text-muted transition-colors hover:text-navy focus-visible:outline-navy"
+          className="absolute top-0.5 right-0.5 flex size-11 items-center justify-center rounded-control text-muted transition-colors hover:text-ink"
         >
           <Icon aria-hidden="true" className="size-5" />
         </button>
@@ -149,11 +149,11 @@ export function ChoiceField({
   return (
     <fieldset aria-describedby={error || hint ? `${id}-note` : undefined}>
       <legend className="font-medium">{label}</legend>
-      <div className="mt-2 grid gap-3 lg:grid-cols-2">
+      <div className="mt-2 grid grid-cols-1 gap-3 lg:grid-cols-2">
         {options.map((option) => (
           <label
             key={option.value}
-            className={`flex cursor-pointer gap-3 rounded-control border bg-white p-4 transition-colors hover:border-navy has-checked:border-navy has-checked:bg-info-soft has-checked:ring-1 has-checked:ring-navy has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-navy ${error ? "border-danger" : "border-field"}`}
+            className={`flex cursor-pointer gap-3 rounded-control border bg-input p-4 transition-colors hover:border-ink has-checked:border-gold has-checked:bg-hover has-checked:ring-1 has-checked:ring-gold has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-mark ${error ? "border-danger" : "border-field"}`}
           >
             <input
               {...props}

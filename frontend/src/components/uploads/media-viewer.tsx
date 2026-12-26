@@ -117,7 +117,7 @@ export function MediaViewer({
           type="button"
           aria-label="Close"
           onClick={() => dialog.current?.close()}
-          className="flex size-12 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-white/15 focus-visible:-outline-offset-4"
+          className="flex size-12 shrink-0 items-center justify-center rounded-control transition-colors hover:bg-white/15 focus-visible:-outline-offset-4"
         >
           <X aria-hidden="true" className="size-6" />
         </button>
@@ -126,6 +126,7 @@ export function MediaViewer({
       <div
         ref={row}
         role="group"
+        tabIndex={0} // Safari doesn't let the keyboard reach a scrolling area by itself
         aria-label="Photos and clips, side by side"
         onScroll={handleScroll}
         onScrollEnd={() => (target.current = undefined)}
@@ -161,7 +162,7 @@ export function MediaViewer({
         )}
         {canEdit && (
           <Button
-            variant="secondary"
+            variant="onNavy"
             icon={current.isRemoved ? <Undo2 aria-hidden="true" /> : <Trash2 aria-hidden="true" />}
             onClick={handleChange}
             className="w-48"

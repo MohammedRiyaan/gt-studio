@@ -2,7 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 const tones = {
-  neutral: "bg-line/60 text-navy",
+  neutral: "bg-hover",
   info: "bg-info-soft text-info",
   success: "bg-success-soft text-success",
   warning: "bg-warning-soft text-warning",
@@ -21,7 +21,7 @@ export function StatusLabel({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full py-1 pr-3 pl-2 text-sm font-medium whitespace-nowrap ${tones[tone]}`}
+      className={`inline-flex items-center gap-1.5 rounded-control py-1 pr-2.5 pl-2 text-sm font-medium whitespace-nowrap ${tones[tone]}`}
     >
       <Icon aria-hidden="true" className="size-4 shrink-0" />
       {children}

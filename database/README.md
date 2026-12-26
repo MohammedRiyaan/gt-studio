@@ -21,6 +21,7 @@ They run in the order of their numbers, and each one runs only once.
 | `0009_live_status.sql` | Live messages about renders, and how often a render was begun |
 | `0010_approval.sql` | When the admin approved a finished video |
 | `0011_deleted_media.sql` | Marks photos and clips that the admin deleted early to make room |
+| `0012_count_made_videos.sql` | Counts the finished videos for the login page. Visitors get only the two totals |
 
 ## How the tables belong together
 

@@ -1,0 +1,17 @@
+{
+  "name": "full-test",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tests the whole way of a video: log in, upload, render, approve, download",
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "test": "node full-path.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1",
+    "ws": "8.23.4"
+  }
+}

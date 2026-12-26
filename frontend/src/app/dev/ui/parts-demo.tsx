@@ -11,6 +11,9 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { type ReactNode, useState } from "react";
+import { EventSky } from "@/components/events/event-sky";
+import { EventStatus } from "@/components/events/event-status";
+import { ThemeSwitch } from "@/components/theme-switch";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
@@ -27,12 +30,16 @@ const colors = [
   ["Navy soft", "bg-navy-soft"],
   ["Gold", "bg-gold"],
   ["Canvas", "bg-canvas"],
+  ["Surface", "bg-surface"],
   ["Line", "bg-line"],
+  ["Main", "bg-main"],
   ["Info", "bg-info"],
   ["Success", "bg-success"],
   ["Warning", "bg-warning"],
   ["Danger", "bg-danger"],
 ];
+
+const stages = ["new", "started", "ready", "approved"] as const;
 
 const videoTypes = [
   { value: "reel", label: "Reel", description: "Tall, from 1 clip." },
@@ -65,6 +72,10 @@ export function PartsDemo() {
   return (
     <>
       <Section title="Colours">
+        <ThemeSwitch
+          className="mb-5 -ml-3 flex min-h-11 items-center gap-2.5 rounded-control px-3 font-medium hover:bg-hover"
+          iconClassName="size-5"
+        />
         <ul className="grid grid-cols-3 gap-4 sm:grid-cols-5">
           {colors.map(([name, className]) => (
             <li key={name} className="text-sm">
@@ -73,6 +84,23 @@ export function PartsDemo() {
             </li>
           ))}
         </ul>
+      </Section>
+
+      <Section title="The sky of an event">
+        {stages.map((stage) => (
+          <EventSky
+            key={stage}
+            stage={stage}
+            videos={[
+              { type: "reel", stage: stage === "new" ? "started" : stage },
+              { type: "youtube", stage: "started" },
+            ]}
+            className="p-4"
+          >
+            <p className="mb-2 font-serif text-2xl">Science Fair</p>
+            <EventStatus stage={stage} />
+          </EventSky>
+        ))}
       </Section>
 
       <Section title="Text">
@@ -165,7 +193,7 @@ export function PartsDemo() {
             Rendering
           </StatusLabel>
           <StatusLabel tone="warning" icon={Eye}>
-            Ready to review
+            Ready to check
           </StatusLabel>
           <StatusLabel tone="success" icon={Check}>
             Approved

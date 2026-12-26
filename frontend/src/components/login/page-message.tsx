@@ -4,7 +4,7 @@ import { Notice } from "@/components/ui/notice";
 // so nobody can make this site show a text of their own.
 const messages = new Map([
   ["expired", "Your login has expired. Log in again to continue."],
-  ["no-access", "This login has no access to School Video Maker. Use the school's admin login."],
+  ["no-access", "This login has no access to GT Studio. Use the school's admin login."],
   [
     "link-expired",
     "This link no longer works. It was used before, is too old, or a newer one was sent. Ask for a new one.",

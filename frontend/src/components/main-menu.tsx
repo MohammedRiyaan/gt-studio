@@ -4,27 +4,28 @@ import { CalendarDays, LoaderCircle, LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useState } from "react";
+import { ThemeSwitch } from "@/components/theme-switch";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { useMessage } from "@/components/ui/messages";
 import { isUploading, setUploading } from "@/components/uploads/while-uploading";
 import { logOut } from "@/lib/login-actions";
 
-// Add new pages here; they then show up in both the phone and the side menu.
+// Add new pages here; they then show up on phones and on bigger screens.
 const pages = [{ href: "/events", label: "Events", icon: CalendarDays }];
 
 const itemClass =
-  "flex min-h-16 w-full flex-col items-center justify-center gap-1 px-3 text-sm font-medium transition-colors focus-visible:-outline-offset-4 md:min-h-12 md:flex-row md:justify-start md:gap-3 md:rounded-control md:text-base";
-const otherItemClass = "text-on-navy hover:text-white active:text-white";
+  "flex min-h-16 w-full flex-col items-center justify-center gap-1 px-2 text-sm font-medium transition-colors focus-visible:-outline-offset-4 md:min-h-12 md:flex-row md:gap-2.5 md:rounded-control md:px-3.5 md:text-base md:focus-visible:outline-offset-0";
+const iconClass = "size-6 md:size-5";
+const otherItemClass = "text-muted hover:text-ink active:text-ink";
 
 export function MainMenu() {
   return (
     <nav
       aria-label="Main menu"
-      className="fixed inset-x-0 bottom-0 z-10 bg-navy pb-[env(safe-area-inset-bottom)] md:static md:flex-1 md:px-3 md:pb-4"
+      className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-bar pb-[env(safe-area-inset-bottom)] md:static md:-mr-3.5 md:border-0 md:bg-transparent md:pb-0"
     >
-      {/* The last item, "Log out", sits at the bottom of the side column. */}
-      <ul className="flex md:h-full md:flex-col md:gap-1 md:[&>li:last-child]:mt-auto">
+      <ul className="flex md:gap-1">
         {pages.map((page) => (
           <li key={page.href} className="flex-1 md:flex-none">
             {/* The menu is prepared before anybody opens a page. At that moment the address of a page about
@@ -34,6 +35,9 @@ export function MainMenu() {
             </Suspense>
           </li>
         ))}
+        <li className="flex-1 md:flex-none">
+          <ThemeSwitch className={`${itemClass} ${otherItemClass}`} iconClassName={iconClass} />
+        </li>
         <li className="flex-1 md:flex-none">
           <LogOutButton />
         </li>
@@ -55,9 +59,9 @@ function MenuLink({ page, isCurrent = false }: { page: Page; isCurrent?: boolean
     <Link
       href={href}
       aria-current={isCurrent ? "page" : undefined}
-      className={`${itemClass} ${isCurrent ? "text-white md:bg-navy-soft" : otherItemClass}`}
+      className={`${itemClass} ${isCurrent ? "text-ink" : otherItemClass}`}
     >
-      <Icon aria-hidden="true" className={`size-6 ${isCurrent ? "text-gold" : ""}`} />
+      <Icon aria-hidden="true" className={`${iconClass} ${isCurrent ? "text-mark" : ""}`} />
       {label}
     </Link>
   );
@@ -98,7 +102,10 @@ function LogOutButton() {
         onClick={handleClick}
         className={`${itemClass} ${otherItemClass}`}
       >
-        <Icon aria-hidden="true" className={`size-6 ${isBusy ? "motion-safe:animate-spin" : ""}`} />
+        <Icon
+          aria-hidden="true"
+          className={`${iconClass} ${isBusy ? "motion-safe:animate-spin" : ""}`}
+        />
         {isBusy ? "Logging out" : "Log out"}
       </button>
       <Dialog

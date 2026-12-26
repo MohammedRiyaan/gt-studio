@@ -1,33 +1,72 @@
 @import "tailwindcss";
+@import "./first-light.css";
 
 /* The design system's values. The rules behind them are in DESIGN.md. */
+/* "dark:" in a class means: only in dark mode. The choice on the website wins over the setting of the phone or laptop. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme]), :root:not([data-theme]) *) {
+      @slot;
+    }
+  }
+}
+
+/* light-dark(a, b): a in light mode, b in dark mode */
 @theme {
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-serif: var(--font-source-serif), Georgia, serif;
 
-  /* From the school crest */
+  /* From the school crest. The same in both modes. */
   --color-navy: #031835;
   --color-navy-soft: #12294b;
-  --color-gold: #dbab59; /* never as text on white */
-  --color-canvas: #f3f6fa;
-  --color-line: #d3dbe6;
-  --color-field: #75849a;
-  --color-muted: #4b5b73;
+  --color-gold: #dbab59; /* never as text in light mode */
   --color-on-navy: #c5cfde;
 
-  /* Status colours: dark text on its own soft tint */
-  --color-info: #1f4e96;
-  --color-info-soft: #e6eefa;
-  --color-success: #1b6b3f;
-  --color-success-soft: #e3f3e9;
-  --color-warning: #7a4a00;
-  --color-warning-soft: #fbefd5;
-  --color-danger: #b3261e;
-  --color-danger-strong: #8f1c16; /* hover on red buttons */
-  --color-danger-soft: #fce9e7;
+  /* The page */
+  --color-canvas: light-dark(#f1f7fd, #031835);
+  --color-surface: light-dark(#ffffff, #0b2447); /* dialogs and cards */
+  --color-ink: light-dark(#031835, #ffffff);
+  --color-muted: light-dark(#40536f, #b9c6d9);
+  --color-line: light-dark(#c9d9eb, #21406c);
+  --color-field: light-dark(#64799a, #7f96b8);
+  --color-hover: light-dark(#dfebf8, #12305a);
+  --color-input: light-dark(rgb(255 255 255 / 0.86), rgb(9 34 70 / 0.82));
+  --color-input-on: light-dark(#ffffff, #12305a);
+  --color-bar: light-dark(#ffffff, #020f24); /* the phone's menu */
+  --color-mark: light-dark(#1f5fb8, #dbab59); /* the open page in the menu, and the focus ring */
 
-  --radius-control: 0.625rem;
-  --radius-card: 1rem;
+  /* The main action */
+  --color-main: light-dark(#031835, #dbab59);
+  --color-main-hover: light-dark(#143a6e, #ecc682);
+  --color-on-main: light-dark(#ffffff, #031835);
+
+  /* Status colours: the text, and a quiet ground for it */
+  --color-info: light-dark(#1a4a92, #bcd6ff);
+  --color-info-soft: light-dark(#dce9f9, #12305a);
+  --color-success: light-dark(#17613a, #a5e6bf);
+  --color-success-soft: light-dark(#dcf1e4, #0f3b3c);
+  --color-warning: light-dark(#734a08, #f3c983);
+  --color-warning-soft: light-dark(#fbeed2, #37301f);
+  --color-danger: light-dark(#a8211a, #ffb8b0);
+  --color-danger-soft: light-dark(#fce6e3, #46202b);
+  --color-danger-fill: #b3261e; /* red buttons */
+  --color-danger-strong: #8f1c16; /* hover on red buttons */
+
+  /* The sky: see "First Light" in DESIGN.md */
+  --color-date: light-dark(#7d5310, #f3c983);
+  --color-edge: light-dark(#8c6a30, #ffe9bd); /* the edge of a video frame */
+  --color-empty: light-dark(
+    rgb(255 255 255 / 0.75),
+    rgb(3 20 46 / 0.6)
+  ); /* inside a frame that isn't lit yet */
+  --color-lit-low: light-dark(#e09c3c, #e2a551);
+  --color-lit-high: light-dark(#ffd27c, #ffe3a8);
+
+  --radius-control: 3px;
+  --radius-card: 4px;
 
   /* Only for things that float above the page: dialogs and short messages */
   --shadow-overlay: 0 1rem 2.5rem -0.75rem rgb(3 24 53 / 0.45);
@@ -35,18 +74,7 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --default-transition-duration: 180ms;
 
-  --animate-draw: draw 900ms var(--ease-out) both;
   --animate-breathe: breathe 1.6s ease-in-out infinite;
-
-  /* The login page's gold line opens from its peak outwards, once */
-  @keyframes draw {
-    from {
-      clip-path: inset(0 50%);
-    }
-    to {
-      clip-path: inset(0);
-    }
-  }
   /* A gentle fade, for placeholders */
   @keyframes breathe {
     50% {
@@ -55,27 +83,50 @@
   }
 }
 
-/* Text styles: "title" once per page, "heading" for cards, dialogs and messages */
+/* Text styles: "title" once per page, "heading" for the parts of a page, dialogs and messages */
 @utility title {
   font-family: var(--font-serif);
-  font-size: 1.875rem;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  font-size: clamp(2.5rem, 1.9rem + 2.6vw, 4rem);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 @utility heading {
   font-family: var(--font-serif);
-  font-size: 1.3125rem;
-  font-weight: 600;
-  line-height: 1.3;
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.012em;
   text-wrap: balance;
+}
+/* The space at the left and right edge of the screen (--edge is set below). On a very wide screen it grows, so the
+   content of every page stays together in the middle, under the same line as the header. */
+@utility edges {
+  padding-inline: var(--edge);
 }
 
 @layer base {
+  * {
+    --edge: 1rem;
+    @variant md {
+      --edge: max(clamp(1.75rem, 5vw, 4.5rem), (100% - 81rem) / 2);
+    }
+  }
+  :root {
+    color-scheme: light dark; /* Follows the phone or laptop, until somebody chooses on the website */
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
   html {
     -webkit-text-size-adjust: 100%;
-    accent-color: var(--color-navy);
+    accent-color: var(--color-main);
+    scrollbar-color: var(--color-field) transparent;
   }
 
   ::selection {
@@ -83,9 +134,9 @@
     color: var(--color-navy);
   }
 
-  /* One clear keyboard focus ring everywhere. Navy areas switch it to gold with .on-dark. */
+  /* One clear keyboard focus ring everywhere. Areas that are navy in both modes switch it to gold with .on-dark. */
   :focus-visible {
-    outline: 3px solid var(--color-navy);
+    outline: 3px solid var(--color-mark);
     outline-offset: 2px;
   }
   .on-dark :focus-visible {
@@ -94,16 +145,30 @@
 }
 
 @layer components {
+  /* A field stands on a line, like the horizon. A gold light opens along it while somebody types there. */
+  .horizon-field {
+    background-image: linear-gradient(var(--color-gold), var(--color-gold));
+    background-position: 50% 100%;
+    background-size: 0 2px;
+    background-repeat: no-repeat;
+    transition:
+      background-size 380ms var(--ease-out),
+      background-color 180ms;
+  }
+  .horizon-field:focus {
+    background-size: 100% 2px;
+  }
+
   /* Progress bar: browsers draw it differently, so the bar inside is styled twice */
   .progress {
     appearance: none;
     display: block;
     width: 100%;
-    height: 0.625rem;
+    height: 0.25rem;
     border: 0;
-    border-radius: 999px;
     overflow: clip;
     background: var(--color-line);
+    --color-bar-fill: linear-gradient(90deg, var(--color-lit-low), var(--color-gold));
     container-type: inline-size;
     --bar-animation: none;
   }
@@ -111,14 +176,12 @@
     background: transparent;
   }
   .progress::-webkit-progress-value {
-    background: var(--color-navy);
-    border-radius: 999px;
+    background: var(--color-bar-fill);
     transition: inline-size 300ms var(--ease-out);
     animation: var(--bar-animation);
   }
   .progress::-moz-progress-bar {
-    background: var(--color-navy);
-    border-radius: 999px;
+    background: var(--color-bar-fill);
     animation: var(--bar-animation);
   }
   /* Unknown length: a short piece travels along the bar */
@@ -190,9 +253,6 @@
 /* "Reduce motion" on the phone or laptop: nothing slides, spins, grows or draws itself.
    Gentle fades stay, because they don't move. */
 @media (prefers-reduced-motion: reduce) {
-  .animate-draw {
-    animation: none;
-  }
   /* A pale, slowly fading bar: clearly different from a finished one */
   .progress:indeterminate {
     --bar-animation: none;
@@ -201,5 +261,22 @@
   }
   .progress::-webkit-progress-value {
     transition: none;
+  }
+}
+
+/* Changing between light and dark fades the whole page, like the sky does */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 600ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s;
   }
 }

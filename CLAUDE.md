@@ -172,6 +172,7 @@ school-video-maker/
     migrate.py            # runs the new migrations
     make_admin.py         # says which login is the admin
     tests/                # who can read and change what
+  full-test/              # one test of the whole way, from login to download: npm test --prefix full-test
   docs/                   # guides
   .github/workflows/      # keep-alive (and other scheduled jobs)
   CLAUDE.md

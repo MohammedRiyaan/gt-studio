@@ -36,7 +36,7 @@ It works when the admin can go from upload to download on a phone without help.
 
 ## Brand Commitments
 
-- Name in the app: School Video Maker. School name: Golden Threshold High School.
+- Name in the app: GT Studio (the project and its folders are still called School Video Maker). School name: Golden Threshold High School.
 - The school crest is never redrawn, recoloured or stretched. The browser tab icon uses only its GT letters.
 - Brand colours come from the crest: navy, gold and white.
 

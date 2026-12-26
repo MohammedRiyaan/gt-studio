@@ -2,14 +2,21 @@
 
 import { ImagePlus, RotateCw, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { type ChangeEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  type ChangeEvent,
+  type DragEvent,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { countsText } from "@/components/events/counts-text";
+import { UploadScene } from "@/components/scene/upload-scene";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
 import { useMessage } from "@/components/ui/messages";
 import { Notice } from "@/components/ui/notice";
-import { ProgressBar } from "@/components/ui/progress-bar";
 import { explainTooManyClips, isClipType, MAX_CLIPS } from "@/lib/clip-rules";
 import { setRemoved } from "@/lib/event-actions";
 import type { VideoType } from "@/lib/event-rules";
@@ -79,34 +86,80 @@ export function MediaSection({
     isReel &&
     (clips > 0 || uploads.some((upload) => isActive(upload) || upload.state === "failed"));
 
+  const isEmpty = all.length === 0;
+
   return (
-    <Card className="mt-6 px-4! sm:px-6!">
+    <DropArea
+      isOn={canEdit && !reelIsFull}
+      onDrop={(files) => addFiles(video, isReel ? files.slice(0, 1) : files, all)}
+    >
       <h2 className="mb-3 heading">{isReel ? "Clip" : "Photos and clips"}</h2>
-      {!isReel && all.length > 0 && (
-        <p className="text-muted">
+      {!isReel && !isEmpty && (
+        <p className="mb-3 max-w-prose text-muted">
           Tap a picture to see it large. A YouTube video can have up to {MAX_PHOTOS} photos and{" "}
           {MAX_CLIPS.youtube} clips.
         </p>
       )}
       {hasGone && (
-        <p className="mb-3 text-muted">
+        <p className="mb-3 max-w-prose text-muted">
           {explainGone(gone)}
           {canEdit && " To use them again, upload them once more."}
         </p>
       )}
-      {all.length === 0 && !hasGone && (
-        <p className="text-muted">{explainEmpty(isReel, canEdit)}</p>
+      {isEmpty && !hasGone && !canEdit && (
+        <p className="text-muted">{isReel ? "No clip yet." : "No photos or clips yet."}</p>
       )}
       {canEdit && (
         <>
           {isReel && clips > 0 && <p className="text-muted">{explainTooManyClips("reel")}</p>}
-          {!reelIsFull && <ChooseFiles video={video} media={all} />}
-          <Progress videoId={video.id} uploads={uploads} />
+          <UploadArea
+            video={video}
+            uploads={uploads}
+            isEmpty={isEmpty}
+            hint={explainLimits(isReel)}
+            chooseFiles={!reelIsFull && <ChooseFiles video={video} media={all} />}
+          />
           <Problems videoId={video.id} uploads={uploads} />
         </>
       )}
       <MediaGrid media={all} isReel={isReel} canEdit={canEdit} onChange={changeRemoved} />
-    </Card>
+    </DropArea>
+  );
+}
+
+/** On a computer, files can also be dropped anywhere on this part of the page. */
+function DropArea({
+  isOn,
+  onDrop,
+  children,
+}: {
+  isOn: boolean;
+  onDrop: (files: File[]) => void;
+  children: ReactNode;
+}) {
+  const [isOver, setIsOver] = useState(false);
+  const hasFiles = (event: DragEvent) => isOn && event.dataTransfer.types.includes("Files");
+  return (
+    <section
+      className={`mt-14 ${isOver ? "is-over" : ""}`}
+      onDragOver={(event) => {
+        if (!hasFiles(event)) return;
+        event.preventDefault(); // Otherwise the browser opens the file instead.
+        setIsOver(true);
+      }}
+      onDragLeave={(event) => {
+        // Also called when the mouse goes from one part of the section to another
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setIsOver(false);
+      }}
+      onDrop={(event) => {
+        if (!hasFiles(event)) return;
+        event.preventDefault();
+        setIsOver(false);
+        onDrop([...event.dataTransfer.files]);
+      }}
+    >
+      {children}
+    </section>
   );
 }
 
@@ -142,16 +195,8 @@ function useRemoving(videoId: string, media: Media[]) {
 const explainGone = (gone: Counts) =>
   `${countsText(gone)} ${gone.photos + gone.clips === 1 ? "was" : "were"} deleted from the storage: after 30 days, or earlier to make room. Finished videos stay.`;
 
-function explainEmpty(isReel: boolean, canEdit: boolean) {
-  const limits = "A clip can be 3 to 60 seconds long.";
-  if (isReel) {
-    return canEdit
-      ? `No clip yet. A reel is made from exactly one clip. ${limits}`
-      : "No clip yet.";
-  }
-  if (!canEdit) return "No photos or clips yet.";
-  return `Nothing here yet. Choose up to ${MAX_PHOTOS} photos and ${MAX_CLIPS.youtube} clips. ${limits}`;
-}
+const explainLimits = (isReel: boolean) =>
+  `${isReel ? "A reel is made from exactly one clip." : `Choose up to ${MAX_PHOTOS} photos and ${MAX_CLIPS.youtube} clips.`} A clip can be 3 to 60 seconds long.`;
 
 function ChooseFiles({ video, media }: { video: { id: string; type: VideoType }; media: Media[] }) {
   const input = useRef<HTMLInputElement>(null);
@@ -192,61 +237,114 @@ function ChooseFiles({ video, media }: { video: { id: string; type: VideoType };
   );
 }
 
-/** One bar for all files together, and a small one for each file that is being sent right now. */
-function Progress({ videoId, uploads }: { videoId: string; uploads: Upload[] }) {
+const FOLD_AFTER = 3200; // Milliseconds to look at the finished upload, before its sky folds away
+
+/**
+ * Choosing files, and how far they are. Both happen under one sky (scene/upload-sky.ts): every file goes up as a kite,
+ * and the light comes up with the whole upload. Without files to wait for, only the button is left.
+ */
+function UploadArea({
+  video,
+  uploads,
+  isEmpty,
+  hint,
+  chooseFiles,
+}: {
+  video: { id: string; type: VideoType };
+  uploads: Upload[];
+  isEmpty: boolean;
+  /** What can be uploaded */
+  hint: string;
+  /** The button, or nothing if a reel already has its clip */
+  chooseFiles: ReactNode;
+}) {
   const isOnline = useIsOnline();
   const current = uploads.filter((upload) => upload.isCurrent);
-  if (!current.some(isActive)) return null;
-
+  const isUploading = current.some(isActive);
   const done = current.filter(({ state }) => state === "done").length;
-  // A clip is much larger than a photo, so the bar counts bytes and not files.
+  // Only a complete upload is worth a celebration: nothing failed, and nothing was cancelled (then the list is shorter).
+  const filesOnTheWay = isUploading ? current.length : 0;
+  const [filesBefore, setFilesBefore] = useState(filesOnTheWay);
+  const [isFinishing, setIsFinishing] = useState(false);
+  if (filesOnTheWay !== filesBefore) {
+    setFilesBefore(filesOnTheWay);
+    const hasProblem = uploads.some(({ problem }) => problem);
+    setIsFinishing(!isUploading && !hasProblem && done > 0 && done === filesBefore);
+  }
+  useEffect(() => {
+    if (!isFinishing) return;
+    const timer = setTimeout(() => setIsFinishing(false), FOLD_AFTER + 700);
+    return () => clearTimeout(timer);
+  }, [isFinishing]);
+
+  if (!isEmpty && !isUploading && !isFinishing) return chooseFiles;
+
+  // A clip is much larger than a photo, so this counts bytes and not files.
   const total = current.reduce((sum, { file }) => sum + file.size, 0);
   const sent = current.reduce((sum, upload) => sum + upload.sent * upload.file.size, 0);
   // Not 100% before every file has been checked in the storage
-  const percent = Math.min(99, (sent / total) * 100);
+  const percent = isUploading ? Math.min(99, Math.round((sent / total) * 100)) : 100;
+  const sky = {
+    progress: isUploading ? percent / 100 : undefined,
+    isHappy: isFinishing,
+    flights: current
+      .filter(({ state }) => state === "sending" || state === "done")
+      .map((upload) => ({
+        key: upload.key,
+        isClip: kindOf(upload) === "clip",
+        preview: upload.preview,
+        sent: upload.sent,
+        isDone: upload.state === "done",
+      })),
+  };
 
   return (
-    <div className="mt-6">
-      <ProgressBar
-        label={
-          isOnline ? `Uploading ${countsText(countUploads(current))}` : "Waiting for the internet"
-        }
-        value={percent}
-        note={
-          isOnline
-            ? `${done} of ${current.length} done. Keep this website open.`
-            : `${done} of ${current.length} done. It goes on by itself when the internet is back.`
-        }
-      />
-      <ul className="mt-4 divide-y divide-line border-y border-line">
-        {current
-          .filter(({ state }) => state === "sending")
-          .map(({ key, file, preview, sent }) => (
-            <li key={key} className="flex items-center gap-3 py-2">
-              <div className="size-12 shrink-0 overflow-clip rounded-lg bg-line">
-                {preview && (
-                  // eslint-disable-next-line @next/next/no-img-element -- it is only in this browser's memory
-                  <img src={preview} alt="" className="size-full object-cover" />
-                )}
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm">{file.name}</p>
-                <progress
-                  aria-label={`Uploading ${file.name}`}
-                  max={100}
-                  value={Math.round(sent * 100)}
-                  className="progress mt-1.5"
-                />
-              </div>
-              <span className="w-11 shrink-0 text-right text-sm tabular-nums">
-                {Math.round(sent * 100)}%
-              </span>
-            </li>
-          ))}
-      </ul>
-      <CancelUploads videoId={videoId} left={current.length - done} done={done} />
+    <div className={`upload-fold ${isFinishing && !isEmpty ? "is-folding" : ""}`}>
+      <UploadScene sky={sky}>
+        {isUploading || isFinishing ? (
+          <>
+            <p
+              aria-hidden="true"
+              className="font-serif text-[5rem]/none tracking-tight tabular-nums"
+            >
+              {percent}
+              <span className="text-[0.5em]">%</span>
+            </p>
+            <p className="mt-2 heading">
+              {explainProgress(countUploads(current), isUploading, isOnline)}
+            </p>
+            {isUploading && (
+              <>
+                <p className="mt-1 max-w-72">
+                  {done} of {current.length} done.{" "}
+                  {isOnline
+                    ? "Keep this website open."
+                    : "It goes on by itself when the internet is back."}
+                </p>
+                <CancelUploads videoId={video.id} left={current.length - done} done={done} />
+              </>
+            )}
+          </>
+        ) : (
+          <>
+            <p className="font-serif text-[2rem]/[1.15] tracking-tight">
+              {video.type === "reel" ? "No clip yet" : "Nothing here yet"}
+            </p>
+            <p className="mt-2 max-w-96">{hint}</p>
+            {chooseFiles}
+          </>
+        )}
+        {(isUploading || isFinishing) && (
+          <progress aria-label="Upload" max={100} value={percent} className="progress" />
+        )}
+      </UploadScene>
     </div>
   );
+}
+
+function explainProgress(counts: Counts, isUploading: boolean, isOnline: boolean) {
+  if (!isUploading) return "Everything is here";
+  return isOnline ? `Uploading ${countsText(counts)}` : "Waiting for the internet";
 }
 
 function CancelUploads({ videoId, left, done }: { videoId: string; left: number; done: number }) {

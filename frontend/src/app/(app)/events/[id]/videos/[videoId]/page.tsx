@@ -18,14 +18,14 @@ type Props = PageProps<"/events/[id]/videos/[videoId]">;
 
 export default function VideoPage({ params }: Props) {
   return (
-    <div className="max-w-3xl">
+    <div className="edges">
       <Suspense
         fallback={
           <LoadingArea label="Loading the video">
             <Placeholder className="h-5 w-32" />
             <Placeholder className="mt-5 h-9 w-3/4" />
             <Placeholder className="mt-3 h-5 w-48" />
-            <Placeholder className="mt-8 h-64 rounded-card" />
+            <Placeholder className="mt-8 h-96" />
           </LoadingArea>
         }
       >
@@ -49,9 +49,9 @@ async function VideoDetails({ params }: Pick<Props, "params">) {
   return (
     <>
       <BackLink href={`/events/${id}`}>{event.name}</BackLink>
-      <h1 className="title wrap-anywhere">{title}</h1>
+      <h1 className="mt-1 max-w-[16em] title wrap-anywhere">{title}</h1>
       <p className="mt-3 flex items-center gap-3 text-muted">
-        <VideoShape type={type} />
+        <VideoShape type={type} isLit={Boolean(renders.finished?.approvedAt)} className="" />
         {VIDEO_TYPE_NAMES[type]}, {formatDay(event.day)}
       </p>
       <RenderCards

@@ -20,10 +20,10 @@ async function EditEvent({ params }: Pick<PageProps<"/events/[id]/edit">, "param
   await requireAdmin();
   const { id, name, day } = await getEvent((await params).id);
   return (
-    <>
+    <div className="edges">
       <BackLink href={`/events/${id}`}>{name}</BackLink>
       <h1 className="mb-6 title">Edit event</h1>
       <EventForm event={{ id, name, day }} />
-    </>
+    </div>
   );
 }

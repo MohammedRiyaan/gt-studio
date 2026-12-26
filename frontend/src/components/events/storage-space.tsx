@@ -1,6 +1,5 @@
 import { Trash2 } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Notice } from "@/components/ui/notice";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { getSpaceOf, getStorageSpace } from "@/lib/storage-space";
@@ -11,7 +10,7 @@ export async function StorageWarning() {
   const space = await getStorageSpace();
   if (!space?.isNearlyFull) return null;
   return (
-    <div className="mb-6">
+    <div className="mb-6 edges">
       <Notice tone="warning">
         <p>
           The storage is nearly full: {space.used} of {space.free}.
@@ -30,22 +29,24 @@ export async function StorageWarning() {
 export async function StorageMeter() {
   const space = await getStorageSpace();
   return (
-    <Card className="mt-6 px-4! sm:px-6!">
-      <h2 className="mb-3 heading">Storage</h2>
-      {space ? (
-        <>
-          <ProgressBar
-            label={`${space.used} of ${space.free} used`}
-            value={space.percent}
-            note={`Photos and clips are deleted ${KEPT_DAYS} days after the upload. Finished videos stay.`}
-          />
-          {/* When the storage is nearly full, the button is in the warning above. */}
-          {!space.isNearlyFull && <FreeUpLink />}
-        </>
-      ) : (
-        <p className="text-muted">{NO_ANSWER}</p>
-      )}
-    </Card>
+    <section className="mt-7 edges">
+      <div className="max-w-xl">
+        <h2 className="mb-3 heading">Storage</h2>
+        {space ? (
+          <>
+            <ProgressBar
+              label={`${space.used} of ${space.free} used`}
+              value={space.percent}
+              note={`Photos and clips are deleted ${KEPT_DAYS} days after the upload. Finished videos stay.`}
+            />
+            {/* When the storage is nearly full, the button is in the warning above. */}
+            {!space.isNearlyFull && <FreeUpLink />}
+          </>
+        ) : (
+          <p className="text-muted">{NO_ANSWER}</p>
+        )}
+      </div>
+    </section>
   );
 }
 

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { themeScript } from "@/lib/theme";
 import "./globals.css";
 
 // The font files are stored in the project, so nothing is loaded from Google.
@@ -16,22 +17,35 @@ const sourceSerif = localFont({
 });
 
 export const metadata: Metadata = {
-  title: { default: "School Video Maker", template: "%s | School Video Maker" },
+  title: { default: "GT Studio", template: "%s | GT Studio" },
   description: "Turns school event photos and clips into finished videos.",
   // The site is private, so ask search engines not to list it.
   robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#031835",
-  // Lets the navy colour reach the edges of iPhones with a notch.
+  colorScheme: "light dark", // The browser then knows both modes before it has read the CSS.
+  // The page's colours in globals.css. The theme switch changes them when somebody chooses.
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f1f7fd" },
+    { media: "(prefers-color-scheme: dark)", color: "#031835" },
+  ],
+  // Lets the colours reach the edges of iPhones with a notch.
   viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${sourceSerif.variable}`}>
-      <body className="bg-canvas font-sans text-navy antialiased">{children}</body>
+    // suppressHydrationWarning: the script below may already have marked <html> when React looks at it.
+    <html
+      lang="en"
+      className={`${inter.variable} ${sourceSerif.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body className="bg-canvas font-sans text-ink antialiased">{children}</body>
     </html>
   );
 }

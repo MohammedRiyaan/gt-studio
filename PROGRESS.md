@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 19** (finished, except for the storage check from 28 or 29 Dec). Next: Day 20, waiting for "Start Day 20". One check of Day 17 moved to Day 21: a YouTube video on the phone. One check of Day 18 moved to Day 19: the storage needs two days to delete the test files.
+**Current Day: Day 21** (say `Start Day 21`; it needs photos and clips from one past event). Still open from Day 20: your opinion of the new look, on your phone and on a laptop, and one speed number of the upload page (see the log). Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files. One check of Day 17 moved to Day 21: a YouTube video on the phone.
 
 - The plan has 23 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -364,19 +364,19 @@ Done when
 **Goal:** Every screen feels finished, fast and safe on phones, tablets and laptops.
 
 Tasks
-- [ ] Make the website look premium and attractive: show you two or three design directions first, then apply the one you pick to every screen
-- [ ] Go through every screen at phone, tablet and laptop size and fix what looks or feels wrong
-- [ ] Accessibility: contrast, labels, keyboard, reduced motion
-- [ ] Speed on a slow phone connection
-- [ ] Security: access rules, private links, admin pages, no secrets in the website's files
-- [ ] One automatic test for the full path: log in, upload, render, approve, download
+- [x] Make the website look premium and attractive: show you two or three design directions first, then apply the one you pick to every screen
+- [x] Go through every screen at phone, tablet and laptop size and fix what looks or feels wrong
+- [x] Accessibility: contrast, labels, keyboard, reduced motion
+- [x] Speed on a slow phone connection
+- [x] Security: access rules, private links, admin pages, no secrets in the website's files
+- [x] One automatic test for the full path: log in, upload, render, approve, download
 
 Done when
 - [ ] You like the new look on your phone and on a laptop
-- [ ] Lighthouse (mobile) gives at least 90 for performance and accessibility on the login, events and upload pages
-- [ ] You can do everything on a phone and on a tablet without sideways scrolling
-- [ ] The full-path test passes with one command
-- [ ] The security checklist in the Daily Log has no open items
+- [ ] Lighthouse (mobile) gives at least 90 for performance and accessibility on the login, events and upload pages (all but one: the upload page gets 86-88 for performance in the standard test, and 98 with a really slowed-down connection; measured again on the live site, Day 23)
+- [x] You can do everything on a phone and on a tablet without sideways scrolling
+- [x] The full-path test passes with one command
+- [x] The security checklist in the Daily Log has no open items
 
 ### Day 21: Real event trial
 **Goal:** One reel and one YouTube video from a real past event that you would be happy to post.
@@ -426,6 +426,7 @@ Tasks
 
 Done when
 - [ ] The site opens on your phone using mobile data
+- [ ] Lighthouse for the upload page on the live site: at least 90 (from Day 20)
 - [ ] You upload from your phone, and the render laptop renders a job started on the live site
 - [ ] An approved reel downloads and plays in WhatsApp
 - [ ] The keep-alive workflow shows a green tick on GitHub
@@ -450,6 +451,40 @@ Done when
 ---
 
 ## Daily Log
+
+### 26 Dec 2026: Day 20, the quality checks
+- Built: `npm test --prefix full-test` tests the whole way of a video in 72 s: log in, create an event, upload photos (also from an iPhone) and a clip, render, watch, approve, download. The website, the worker and the browser are real; Supabase and Backblaze are stand-ins, so it can't touch real data. Guide: `full-test/README.md`.
+- Screens: every screen at 320, 360, 390, 768, 1024 and 1440 px, and with the phone held sideways. No sideways scrolling, no small buttons.
+- Fixed: with text enlarged to 200%, three pages scrolled sideways and the counters on the login page were cut off.
+- Accessibility (axe, 20 screens and states, both modes, phone and laptop): three kinds of problems found and fixed: the names of clips for voice control, reaching the large view with the keyboard in Safari, and a main heading on error pages. Now 0 problems. Approving a video works with the keyboard alone.
+- Speed (Lighthouse, mobile, performance / accessibility): login 100 / 100, events 94-100 / 100, event 100 / 100, upload page with 60 photos 86-88 / 100. With a really slowed-down phone and connection instead of Lighthouse's estimate, the upload page gets 98 and shows its content after 1.7 s.
+- Tests: 66 for the database, 120 for the worker, and the full test: all pass.
+- **Not tested:** a real phone, Safari, and an upload with the new website to the real storage.
+
+**Security checklist** (no open items)
+
+| Checked | Result |
+|---|---|
+| Visitors, and a login with a forged cookie | Every page leads to the login page, and all 9 requests for uploads, renders and downloads are refused |
+| Demo account | Can only look. The admin's pages send it away, and only the list of a render that it may see answers |
+| A video that isn't approved | Can't be downloaded, not even by the admin |
+| Real database without a login | All tables refuse, except the one `health` row. The access rules pass their 66 tests |
+| Real storage without a signed link | Refused |
+| Sign-up | Closed; only email logins exist |
+| Secrets | Not in the browser's files, not in the project's files, not in the Git history |
+| Photos and videos in Git | Only the logo and the demo media |
+| Known weak spots in the packages of the website and the video maker (`npm audit`) | None |
+| New: rules for the browser (`next.config.ts`) | Pages only load from and send to our own website, the database and the storage. Other websites can't show ours inside themselves |
+
+### 26 Dec 2026: Day 20 (first task only), the new design
+- Built: First Light on every screen, in light and dark mode, with the new name GT Studio. The switch is in the menu and on the login page.
+- Built: the login page with the sunrise, the students and two counters. The numbers are real: a new function in the database (`0012_count_made_videos.sql`) gives visitors only the two totals, and nothing else. A counter at zero isn't shown.
+- Built: the Events list as skies that get lighter: New, In progress, Ready to check, Approved. Tall and wide frames stand for the videos, and are gold when approved.
+- Built: the upload scene. Students let the photos fly like kites, each as high as it has been sent, and the sun rises with the whole upload. Files can also be dropped onto the page on a computer.
+- Built: the approval moment. A light runs around the video, students celebrate, and kites go up. It happens once; the golden edge stays.
+- Tested in Chrome with stand-ins for Supabase and B2: the main screens from 360 to 1920 px in both modes (no sideways scrolling, no errors), keyboard on the login page, reduced motion, demo account, cancelled and refused uploads, internet lost during an upload, a slow or failing database. Smooth on a processor slowed down four times.
+- Tests: 66 for the database (1 is new), all pass. `npm run check:colors` now checks both modes.
+- **Not tested:** a real phone, Safari on iPhone and iPad, and the new website with the real Supabase and B2.
 
 ### 26 Dec 2026: Day 19, the render laptop runs by itself
 - Changed plan: your laptop is the render laptop. The office only gets the link to the website, because the project can't be installed there. When this laptop is off or asleep, new videos wait in the queue.
@@ -796,7 +831,7 @@ None yet.
 
 ### Open (your answer is needed)
 
-None right now.
+- **Do you like the new look on your phone and on a laptop?** It is built into every screen, but not online yet.
 
 ### Made
 
@@ -855,3 +890,10 @@ None right now.
 | 26 Dec 2026 | Deleting an event deletes its files first, then the event | If something breaks off, the event is still there to try again, and no school media is forgotten in the storage |
 | 26 Dec 2026 | The backup is one readable file made with Python, not with Postgres' own tool | Nothing has to be installed on the office laptop, and the tables can be rebuilt from `database/migrations/` |
 | 23 Dec 2026 | Skills made by others stay out of Git; `skills-lock.json` lists them | Keeps the public repo to our own work |
+| 26 Dec 2026 | The website follows direction B: First Light, with motion graphics and counters on the login page. The login background is blue and white, with drawn students flying kites | You picked it; A looked too simple to you |
+| 26 Dec 2026 | The upload page and the approval get their own scenes with the students | You asked for the same care as on the login page |
+| 26 Dec 2026 | Events have no cover pictures | A new event has no picture and would look bad. It also saves keeping a picture after the 30 days |
+| 26 Dec 2026 | The website is called GT Studio | You picked it from a list |
+| 26 Dec 2026 | On the Events page, a tall frame stands for a reel and a wide one for a YouTube video: gold when approved, empty when not | You wanted only these, without the moon |
+| 26 Dec 2026 | The full test uses stand-ins for Supabase and Backblaze | It needs no password or internet, runs the same way every time, and can never touch the school's data. `database/tests/` checks the real access rules |
+| 26 Dec 2026 | The website gets a dark mode (the First Light look) and a light mode (the same scene in the morning), with a switch. The first time it follows the phone or laptop, then it remembers the choice | You asked for both |

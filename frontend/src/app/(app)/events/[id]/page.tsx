@@ -1,81 +1,88 @@
 import { ChevronRight, Pencil, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { type ReactNode, Suspense } from "react";
+import { Suspense } from "react";
 import { BackLink } from "@/components/events/back-link";
 import { countsText } from "@/components/events/counts-text";
 import { DeleteEvent } from "@/components/events/delete-event";
+import { EventSky } from "@/components/events/event-sky";
 import { EventStatus } from "@/components/events/event-status";
 import { EventSpace, VideoSpace } from "@/components/events/storage-space";
 import { VideoShape } from "@/components/events/video-shape";
 import { ButtonLink } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { LoadingArea, Placeholder } from "@/components/ui/placeholder";
 import { requireAccount } from "@/lib/account";
 import { formatDay } from "@/lib/dates";
 import { VIDEO_TYPE_NAMES } from "@/lib/event-rules";
-import { getEvent, type Video } from "@/lib/events";
+import { getEvent, type Video, type VideoStage } from "@/lib/events";
 
 export const metadata: Metadata = { title: "Event" };
 
 export default function EventPage({ params }: PageProps<"/events/[id]">) {
   return (
-    <div className="max-w-3xl">
-      <BackLink href="/events">Events</BackLink>
-      <Suspense
-        fallback={
-          <LoadingArea label="Loading the event">
-            <Placeholder className="h-9 w-3/4" />
-            <Placeholder className="mt-3 h-5 w-32" />
-            <Placeholder className="mt-10 h-48 rounded-card" />
-          </LoadingArea>
-        }
-      >
-        <EventDetails params={params} />
-      </Suspense>
-    </div>
+    <Suspense
+      fallback={
+        <LoadingArea label="Loading the event">
+          <Placeholder className="-mt-4 h-72 rounded-none md:-mt-6 md:h-80" />
+          <div className="edges">
+            <Placeholder className="mt-10 h-48" />
+          </div>
+        </LoadingArea>
+      }
+    >
+      <EventDetails params={params} />
+    </Suspense>
   );
 }
 
 async function EventDetails({ params }: Pick<PageProps<"/events/[id]">, "params">) {
   const { role } = await requireAccount();
-  const { id, name, day, counts, videos } = await getEvent((await params).id);
+  const { id, name, day, counts, videos, stage } = await getEvent((await params).id);
   const isAdmin = role === "admin";
   const media = countsText({ ...counts, videos: 0 });
 
   return (
     <>
-      <h1 className="title wrap-anywhere">{name}</h1>
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <p className="text-muted">{media ? `${formatDay(day)}, ${media}` : formatDay(day)}</p>
-        <EventStatus counts={counts} />
-      </div>
-      {isAdmin && (
-        <div className="mt-3 -ml-5 flex flex-wrap">
-          <ButtonLink
-            variant="quiet"
-            href={`/events/${id}/edit`}
-            icon={<Pencil aria-hidden="true" />}
-          >
-            Edit event
-          </ButtonLink>
-          <DeleteEvent event={{ id, name, day }} counts={counts} />
+      {/* The sky of the event, from edge to edge. It is the same one as in the list, only larger. */}
+      <EventSky
+        stage={stage}
+        videos={videos}
+        className="-mt-4 border-t border-line edges pt-5 pb-14 min-[900px]:min-h-80 md:-mt-6 md:pt-7 md:pb-9"
+      >
+        <div>
+          <BackLink href="/events">Events</BackLink>
+          <h1 className="mt-1 max-w-[13em] title wrap-anywhere">{name}</h1>
+          <p className="mt-3 font-medium text-date">{formatDay(day)}</p>
+          {media && <p className="text-muted">{media}</p>}
+          <div className="mt-3">
+            <EventStatus stage={stage} />
+          </div>
+          {isAdmin && (
+            <div className="mt-3 -ml-5 flex flex-wrap">
+              <ButtonLink
+                variant="quiet"
+                href={`/events/${id}/edit`}
+                icon={<Pencil aria-hidden="true" />}
+              >
+                Edit event
+              </ButtonLink>
+              <DeleteEvent event={{ id, name, day }} counts={counts} />
+            </div>
+          )}
         </div>
-      )}
+      </EventSky>
 
-      <Section
-        title="Videos"
-        detail={
-          isAdmin &&
-          videos.length > 0 && (
+      <section className="mt-10 edges">
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4">
+          <h2 className="heading">Videos</h2>
+          {isAdmin && videos.length > 0 && (
             <Suspense fallback={<Placeholder className="h-5 w-36" />}>
               <EventSpace eventId={id} />
             </Suspense>
-          )
-        }
-      >
+          )}
+        </div>
         {videos.length === 0 ? (
-          <p className="text-muted">
+          <p className="max-w-prose text-muted">
             No videos yet. Make a short reel from one clip, or a YouTube video from many photos and
             clips.
           </p>
@@ -86,35 +93,21 @@ async function EventDetails({ params }: Pick<PageProps<"/events/[id]">, "params"
           <ButtonLink
             href={`/events/${id}/videos/new`}
             icon={<Plus aria-hidden="true" />}
-            className="mt-5 w-full sm:w-auto"
+            className="mt-6 w-full sm:w-auto"
           >
             Create video
           </ButtonLink>
         )}
-      </Section>
+      </section>
     </>
   );
 }
 
-function Section({
-  title,
-  detail,
-  children,
-}: {
-  title: string;
-  detail: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <Card className="mt-6 px-4! sm:px-6!">
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4">
-        <h2 className="heading">{title}</h2>
-        {detail}
-      </div>
-      {children}
-    </Card>
-  );
-}
+const STAGE_NAMES: Record<VideoStage, string> = {
+  started: "",
+  ready: ", ready to check",
+  approved: ", approved",
+};
 
 /** Photos and clips are added to a video, so each video has its own page for them. */
 function VideoList({
@@ -129,16 +122,19 @@ function VideoList({
 }) {
   return (
     <ul className="divide-y divide-line border-y border-line">
-      {videos.map(({ id, type, title }) => (
+      {videos.map(({ id, type, title, stage }) => (
         <li key={id}>
           <Link
             href={`/events/${eventId}/videos/${id}`}
-            className="-mx-2 flex items-center gap-4 rounded-control px-2 py-3 transition-colors hover:bg-canvas active:bg-canvas"
+            className="-mx-2 flex items-center gap-4 rounded-control px-2 py-4 transition-colors hover:bg-hover active:bg-hover"
           >
-            <VideoShape type={type} />
+            <VideoShape type={type} isLit={stage === "approved"} />
             <div className="min-w-0 flex-1">
-              <h3 className="font-medium wrap-anywhere">{title}</h3>
-              <p className="text-sm text-muted">{VIDEO_TYPE_NAMES[type]}</p>
+              <h3 className="text-lg font-medium wrap-anywhere">{title}</h3>
+              <p className="text-sm text-muted">
+                {VIDEO_TYPE_NAMES[type]}
+                {STAGE_NAMES[stage]}
+              </p>
             </div>
             {withSpace && (
               <Suspense fallback={<Placeholder className="h-9 w-14" />}>

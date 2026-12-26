@@ -29,6 +29,7 @@ export function VideoPlayer({
   const isPlaying = useRef(false);
   /** Where to go on after getting a new link */
   const place = useRef({ seconds: 0, isPlaying: false });
+  const ambient = useRef<HTMLCanvasElement>(null);
   const isReel = type === "reel";
 
   async function handleError() {
@@ -56,6 +57,12 @@ export function VideoPlayer({
     setHasFailed(false);
   }
 
+  /** The light around the video has the colours of its picture: a tiny copy of it, which the CSS blurs. */
+  function paintAmbient() {
+    const { width, height } = ambient.current!;
+    ambient.current!.getContext("2d")?.drawImage(player.current!, 0, 0, width, height);
+  }
+
   function handleLoaded() {
     const { seconds, isPlaying: goOn } = place.current;
     if (seconds > 0) player.current!.currentTime = seconds;
@@ -65,7 +72,7 @@ export function VideoPlayer({
 
   if (hasFailed) {
     return (
-      <div role="alert" className="space-y-3">
+      <div role="alert" className="space-y-3 px-4 sm:px-0">
         <Notice tone="error">
           The video can&apos;t be loaded. Check your internet, then try again.
         </Notice>
@@ -76,22 +83,28 @@ export function VideoPlayer({
     );
   }
   return (
-    <video
-      ref={player}
-      // Safari shows a white box until the video plays. Starting a tiny bit later makes it show the first picture.
-      src={`${current}#t=0.001`}
-      width={isReel ? 1080 : 1920}
-      height={isReel ? 1920 : 1080}
-      aria-label={label}
-      controls
-      controlsList="nodownload" // Downloading has its own button, and only after the approval.
-      preload="metadata"
-      playsInline
-      onPlay={() => (isPlaying.current = true)}
-      onPause={() => (isPlaying.current = false)}
-      onError={handleError}
-      onLoadedMetadata={handleLoaded}
-      className={`h-auto rounded-control bg-navy ${isReel ? "w-full max-w-64" : "w-full"}`}
-    />
+    <>
+      <canvas ref={ambient} width={32} height={18} aria-hidden="true" className="ambient" />
+      <video
+        ref={player}
+        // Safari shows a white box until the video plays. Starting a tiny bit later makes it show the first picture.
+        src={`${current}#t=0.001`}
+        width={isReel ? 1080 : 1920}
+        height={isReel ? 1920 : 1080}
+        aria-label={label}
+        controls
+        controlsList="nodownload" // Downloading has its own button, and only after the approval.
+        preload="metadata"
+        playsInline
+        onPlay={() => (isPlaying.current = true)}
+        onPause={() => (isPlaying.current = false)}
+        onError={handleError}
+        onLoadedMetadata={handleLoaded}
+        onLoadedData={paintAmbient}
+        onSeeked={paintAmbient}
+        onTimeUpdate={paintAmbient}
+        className="h-auto w-full bg-navy"
+      />
+    </>
   );
 }

@@ -9,7 +9,7 @@ export function FilePicture({ src, kind }: { src?: string; kind: Media["kind"] }
   const [failedSrc, setFailedSrc] = useState<string>();
   const Icon = kind === "clip" ? VideoOff : ImageOff;
   return (
-    <div className="flex size-14 shrink-0 items-center justify-center overflow-clip rounded-lg bg-line text-muted">
+    <div className="flex size-14 shrink-0 items-center justify-center overflow-clip rounded-control bg-line text-muted">
       {src && failedSrc !== src ? (
         // eslint-disable-next-line @next/next/no-img-element -- already small, and its link is private
         <img

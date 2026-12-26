@@ -157,12 +157,13 @@ def test_a_table_added_later_starts_closed(world):
         assert world.is_refused("truncate public.added_later")
 
 
-def test_no_function_can_be_called_from_the_internet(world):
+def test_only_one_function_can_be_called_from_the_internet(world):
+    """The one that gives the login page its two totals."""
     callable_functions = world.db.execute(
         "select proname, role from pg_proc, unnest(array['anon', 'authenticated', 'service_role']) as role "
         "where pronamespace = 'public'::regnamespace and has_function_privilege(role, pg_proc.oid, 'execute')"
     ).fetchall()
-    assert callable_functions == []
+    assert sorted(callable_functions) == [("count_made_videos", "anon"), ("count_made_videos", "authenticated")]
 
 
 def test_live_messages_are_only_about_renders(world):
@@ -177,6 +178,25 @@ def test_live_messages_are_only_about_renders(world):
 def test_signed_out_can_read_health(world):
     world.become("signed-out")
     assert world.db.execute("select status from public.health").fetchall() == [("ok",)]
+
+
+def test_signed_out_can_read_how_many_videos_were_made(world):
+    def count():
+        world.become("signed-out")
+        totals = world.db.execute("select * from public.count_made_videos()").fetchone()
+        world.db.execute("reset role")
+        return totals
+
+    def finish(event, quality):
+        update = "update public.jobs set status = 'done', quality = %s where id = %s"
+        world.db.execute(update, (quality, event["job"]))
+
+    reels, youtube_videos = count()  # The database may hold real videos by now
+    finish(world.demo_event, "final")
+    finish(world.private_event, "preview")
+    assert count() == (reels, youtube_videos)
+    finish(world.private_event, "final")
+    assert count() == (reels + 1, youtube_videos)
 
 
 @pytest.mark.parametrize("table", ALL_TABLES)

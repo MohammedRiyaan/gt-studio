@@ -59,5 +59,5 @@ export async function explainIfNotAdmin() {
 export async function explainIfNoAccount() {
   const account = await readAccount();
   if (account === "logged out") return LOGIN_EXPIRED;
-  if (account === "no access") return "This login has no access to School Video Maker.";
+  if (account === "no access") return "This login has no access to GT Studio.";
 }

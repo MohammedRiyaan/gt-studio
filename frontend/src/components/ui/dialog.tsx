@@ -39,7 +39,7 @@ export function Dialog({
       aria-labelledby={titleId}
       onClose={onClose}
       // Phones: near the bottom, within reach of a thumb. Bigger screens: in the middle.
-      className="dialog m-auto mb-[max(1rem,env(safe-area-inset-bottom))] max-h-[85dvh] w-[calc(100%-2rem)] max-w-md rounded-card bg-white p-6 text-navy shadow-overlay sm:mb-auto"
+      className="dialog m-auto mb-[max(1rem,env(safe-area-inset-bottom))] max-h-[85dvh] w-[calc(100%-2rem)] max-w-md rounded-card bg-surface p-6 text-ink shadow-overlay sm:mb-auto"
     >
       <h2 id={titleId} className="heading">
         {title}

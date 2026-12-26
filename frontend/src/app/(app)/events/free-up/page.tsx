@@ -18,19 +18,21 @@ export const metadata: Metadata = { title: "Free up space" };
 
 export default function FreeUpPage() {
   return (
-    <div className="max-w-3xl">
-      <BackLink href="/events">Events</BackLink>
-      <h1 className="title">Free up space</h1>
-      <Suspense
-        fallback={
-          <LoadingArea label="Loading the files">
-            <Placeholder className="mt-3 h-5 w-48" />
-            <Placeholder className="mt-6 h-64 rounded-card" />
-          </LoadingArea>
-        }
-      >
-        <Uploads />
-      </Suspense>
+    <div className="edges">
+      <div className="max-w-3xl">
+        <BackLink href="/events">Events</BackLink>
+        <h1 className="title">Free up space</h1>
+        <Suspense
+          fallback={
+            <LoadingArea label="Loading the files">
+              <Placeholder className="mt-3 h-5 w-48" />
+              <Placeholder className="mt-6 h-64 rounded-card" />
+            </LoadingArea>
+          }
+        >
+          <Uploads />
+        </Suspense>
+      </div>
     </div>
   );
 }
@@ -77,7 +79,7 @@ function NeededList({ videos }: { videos: NeededVideo[] }) {
         <li key={id}>
           <Link
             href={`/events/${eventId}/videos/${id}`}
-            className="-mx-2 flex items-center gap-4 rounded-control px-2 py-3 transition-colors hover:bg-canvas active:bg-canvas"
+            className="-mx-2 flex items-center gap-4 rounded-control px-2 py-3 transition-colors hover:bg-hover active:bg-hover"
           >
             <VideoShape type={type} />
             <div className="min-w-0 flex-1">

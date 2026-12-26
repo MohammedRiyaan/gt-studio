@@ -50,11 +50,7 @@ export function ForgotPasswordForm({ reason }: { reason: ReactNode }) {
           <div role="alert" className="mt-5 empty:hidden">
             {problem && <Notice tone="error">{problem}</Notice>}
           </div>
-          <Button
-            type="submit"
-            busyLabel={isBusy ? "Sending" : undefined}
-            className="mt-8 w-full focus-visible:outline-navy"
-          >
+          <Button type="submit" busyLabel={isBusy ? "Sending" : undefined} className="mt-8 w-full">
             Send link
           </Button>
         </form>
