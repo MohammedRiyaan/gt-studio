@@ -146,12 +146,24 @@ function VideoList({
                   <p className="text-sm text-muted">{VIDEO_TYPE_NAMES[video.type]}</p>
                   <VideoStatus status={statusOf(video)} />
                 </div>
+                {video.type === "youtube" && video.photos + video.clips > 0 && (
+                  <p className="mt-1.5 text-sm text-muted">
+                    {countsText({ photos: video.photos, clips: video.clips, videos: 0 })}
+                  </p>
+                )}
               </div>
               {/* Phones have one line for the details. From 1024 px wide they are columns with a name. */}
-              <dl className="flex flex-wrap gap-x-4 gap-y-0.5 text-sm tabular-nums lg:grid lg:grid-cols-[3.5rem_6.5rem_4.5rem_5.5rem] lg:items-start">
-                <Detail name="Length">{video.length}</Detail>
+              <dl className="flex flex-wrap gap-x-4 gap-y-0.5 text-sm tabular-nums lg:grid lg:grid-cols-[4.75rem_6.5rem_4.75rem_5.5rem] lg:items-start">
+                {/* So nobody takes these for the details of the finished video */}
+                {video.isUpload && (
+                  <div className="basis-full lg:hidden">
+                    <dt className="text-muted">Uploaded clip</dt>
+                    <dd className="sr-only">Not the finished video</dd>
+                  </div>
+                )}
+                <Detail name={video.isUpload ? "Clip length" : "Length"}>{video.length}</Detail>
                 <Detail name="Resolution">{video.resolution}</Detail>
-                <Detail name="Video size">{video.size}</Detail>
+                <Detail name={video.isUpload ? "Clip size" : "Video size"}>{video.size}</Detail>
                 {isAdmin && (
                   <div className="max-lg:flex max-lg:basis-full max-lg:gap-1.5">
                     <dt className="text-muted">Storage</dt>
@@ -176,7 +188,7 @@ function VideoList({
   );
 }
 
-/** One detail of a finished video. Before the first render it is a dash in its column, and nothing on a phone. */
+/** One detail of a video. If it isn't known yet, it is a dash in its column, and nothing on a phone. */
 function Detail({ name, children }: { name: string; children?: string }) {
   return (
     <div className={children ? "" : "max-lg:hidden"}>

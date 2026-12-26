@@ -8,6 +8,7 @@ import {
   MAX_CLIP_BYTES,
   MAX_CLIPS,
   readClipType,
+  readResolution,
 } from "@/lib/clip-rules";
 import { isId } from "@/lib/event-rules";
 import { START_BYTES } from "@/lib/photo-rules";
@@ -69,6 +70,7 @@ export async function PUT(request: Request, { params }: Context) {
       type: clip.type,
       size: stored.size,
       seconds: Number(body.seconds),
+      ...readResolution(body),
       key: keys.file,
       thumbnailKey: (await readStart(keys.thumbnail, START_BYTES)) && keys.thumbnail,
     });

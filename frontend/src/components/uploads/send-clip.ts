@@ -1,4 +1,5 @@
 import { type ClipType, countParts, findPart } from "@/lib/clip-rules";
+import type { ClipNotes } from "./clip-notes";
 import { keepTrying } from "./keep-trying";
 import { ask, NotArrived, put } from "./requests";
 
@@ -7,7 +8,7 @@ const PARTS_AT_ONCE = 3;
 /** What has already arrived. It is kept after a failure, so "Try again" only sends the rest. */
 export type ClipMemory = { clipId?: string; uploadId?: string; arrived: Set<number> };
 
-type Clip = { file: File; type: ClipType; seconds: number };
+type Clip = { file: File; type: ClipType; notes?: ClipNotes };
 
 /**
  * Uploads one clip with its still picture. The clip goes to the storage in small parts, and only a part that failed
@@ -15,12 +16,12 @@ type Clip = { file: File; type: ClipType; seconds: number };
  */
 export async function sendClip(
   videoId: string,
-  { file, type, seconds, thumbnail }: Clip & { thumbnail?: Blob },
+  { file, type, notes, thumbnail }: Clip & { thumbnail?: Blob },
   memory: ClipMemory,
   onProgress: (part: number) => void,
   cancel: AbortSignal,
 ) {
-  const about = { type, size: file.size, seconds };
+  const about = { type, size: file.size, ...notes };
   const address = `/api/videos/${videoId}/clips`;
 
   if (!memory.uploadId) {

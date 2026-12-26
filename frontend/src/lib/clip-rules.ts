@@ -39,6 +39,13 @@ export function explainLength(seconds: unknown) {
   if (seconds > LONGEST_CLIP + 0.5) return `Longer than ${LONGEST_CLIP} seconds.`;
 }
 
+/** The resolution is only shown, so a clip that doesn't tell it is fine. */
+export function readResolution({ width, height }: Record<string, unknown>) {
+  const isEdge = (edge: unknown): edge is number =>
+    Number.isInteger(edge) && Number(edge) > 0 && Number(edge) <= 16_384; // More than 8K is a mistake.
+  return isEdge(width) && isEdge(height) ? { width, height } : {};
+}
+
 /** The part of a clip that a video uses, in seconds */
 export type Trim = { start: number; end: number };
 

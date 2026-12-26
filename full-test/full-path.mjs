@@ -148,6 +148,13 @@ async function run() {
     await createVideo(/Reel/, REEL);
     await addFiles(["demo-clip-upright.mp4"]);
   });
+  await step("The list shows the clip's details before the render", async () => {
+    await link(EVENT).click();
+    const row = page.getByRole("listitem").filter({ has: link(REEL) });
+    for (const text of ["Not rendered yet", "0:10", "1080 × 1920"]) await row.getByText(text, { exact: true }).waitFor();
+    await page.getByText("Clip length", { exact: true }).waitFor();
+    await link(REEL).click();
+  });
   await step("Cut the clip, and change the title", async () => {
     await link("Edit clip").click();
     const [first, last] = [page.getByLabel("Start of the clip"), page.getByLabel("End of the clip")];

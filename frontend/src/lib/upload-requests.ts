@@ -72,6 +72,8 @@ type NewMedia = {
   type: string;
   size: number;
   seconds?: number;
+  width?: number;
+  height?: number;
   key: string;
   thumbnailKey?: string;
 };
@@ -88,6 +90,8 @@ export async function addToVideo(supabase: Database, video: Video, media: NewMed
       file_type: media.type,
       size_bytes: media.size,
       duration_seconds: media.seconds?.toFixed(2) ?? null,
+      width: media.width ?? null,
+      height: media.height ?? null,
       storage_key: media.key,
       thumbnail_key: media.thumbnailKey ?? null,
       status: "ready",

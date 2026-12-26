@@ -22,7 +22,7 @@ import {
   TOO_MANY_PHOTOS,
 } from "@/lib/photo-rules";
 import type { Media } from "@/lib/videos";
-import { readClipLength } from "./clip-length";
+import { type ClipNotes, readClipNotes } from "./clip-notes";
 import { type ClipMemory, forgetClip, sendClip } from "./send-clip";
 import { sendPhoto } from "./send-photo";
 import { closeHeicReader, makeThumbnail } from "./thumbnail";
@@ -40,8 +40,8 @@ export type Upload = {
   videoId: string;
   file: File;
   type?: PhotoType | ClipType;
-  /** The length of a clip */
-  seconds?: number;
+  /** The length and resolution of a clip */
+  notes?: ClipNotes;
   /** "refused" can't be fixed by trying again, "failed" can. */
   state: "waiting" | "sending" | "done" | "failed" | "refused";
   /** Why it was refused or failed */
@@ -118,7 +118,7 @@ export async function addFiles(
   let freePhotos = MAX_PHOTOS - (used.length + onTheWay.length - countClips);
 
   const added = files.map((file, index): Upload => {
-    const { type, seconds } = checks[index];
+    const { type, notes } = checks[index];
     let { problem } = checks[index];
     const isClip = isClipType(type);
     if (!problem) {
@@ -137,7 +137,7 @@ export async function addFiles(
       videoId: video.id,
       file,
       type,
-      seconds,
+      notes,
       state: problem ? "refused" : "waiting",
       problem,
       sent: 0,
@@ -165,8 +165,8 @@ async function check(file: File, videoType: VideoType): Promise<Partial<Upload>>
     const clipType = readClipType(start);
     if (clipType) {
       if (file.size > MAX_CLIP_BYTES) return { problem: `Larger than ${MAX_CLIP_MB} MB.` };
-      const seconds = await readClipLength(file).catch(() => undefined);
-      return { type: clipType, seconds, problem: explainLength(seconds) };
+      const notes = await readClipNotes(file);
+      return { type: clipType, notes, problem: explainLength(notes.seconds) };
     }
     const type = readPhotoType(start);
     if (videoType === "reel") {
@@ -224,7 +224,7 @@ function startNext() {
 }
 
 async function upload(
-  { key, videoId, file, type, seconds, memory, preview }: Upload,
+  { key, videoId, file, type, notes, memory, preview }: Upload,
   cancel: AbortSignal,
 ) {
   change(key, { state: "sending" });
@@ -241,13 +241,7 @@ async function upload(
       change(key, { sent: part });
     };
     const mediaId = isClipType(type)
-      ? await sendClip(
-          videoId,
-          { file, type, seconds: seconds!, thumbnail },
-          memory,
-          onProgress,
-          cancel,
-        )
+      ? await sendClip(videoId, { file, type, notes, thumbnail }, memory, onProgress, cancel)
       : await sendPhoto(videoId, { file, type, thumbnail }, onProgress, cancel);
     change(key, { state: "done", sent: 1, mediaId, link: URL.createObjectURL(file) });
   } catch (error) {

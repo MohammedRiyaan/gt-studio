@@ -73,7 +73,7 @@ export function MediaSection({
       size: upload.file.size,
       type: upload.type!,
       thumbnail: upload.preview,
-      seconds: upload.seconds,
+      seconds: upload.notes?.seconds,
       link: upload.link!,
       isRemoved: false,
     }))

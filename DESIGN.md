@@ -163,7 +163,8 @@ A scene moves only for a few seconds, or while something is really happening. It
 - **Free up space:** the approved videos as checkboxes, each with its files, small pictures and sizes. The red button says how
   much it frees, and asks once more. Videos whose files are still needed stand below, with the reason.
 - **Videos in the event's list:** a small picture in a frame, the title, the type and the status in one word. Then the length,
-  resolution and size of the approved video, or of the newest one. The storage (with photos and clips) is only for the admin.
+  resolution and size of the approved video, or of the newest one. Before the first render, a reel shows those of its
+  uploaded clip ("Clip length", "Clip size"), and a YouTube video always shows how many photos and clips it uses. The storage (with photos and clips) is only for the admin.
   From 1024 px wide these are columns; on a phone they are one line. Without any picture, the frame has a play sign.
 - **Music:** a list with one or two words about each track, and below it the browser's own player with 25 seconds of it.
   After the approval, the credit line for posts stands below the buttons.

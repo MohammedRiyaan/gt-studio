@@ -22,10 +22,14 @@ export type ListedVideo = Video & {
   render?: Exclude<RenderStatus, "done">;
   /** A private link to a small picture: of the finished video, or else of something that was uploaded for it */
   picture?: string;
+  /** True: the three details below are about the uploaded clip of a reel, because no finished video has any yet. */
+  isUpload: boolean;
   length?: string;
   resolution?: string;
-  /** The size of the finished video, without its photos and clips */
   size?: string;
+  /** How many photos and clips are used */
+  photos: number;
+  clips: number;
 };
 /** How far a whole event is, worked out from what is in it. */
 export type EventStage = "new" | VideoStage;
@@ -65,11 +69,22 @@ type ListedRow = Omit<VideoRow, "jobs"> & {
     size_bytes: number | null;
     thumbnail_key: string | null;
   })[];
-  video_media: { media: { thumbnail_key: string } }[];
+  video_media: {
+    trim_start: number | null;
+    trim_end: number | null;
+    media: {
+      kind: "photo" | "clip";
+      duration_seconds: number | null;
+      width: number | null;
+      height: number | null;
+      size_bytes: number;
+      thumbnail_key: string | null;
+    };
+  }[];
 };
 const LISTED_COLUMNS = `videos(id, type, title, created_at,
   jobs(status, quality, approved_at, created_at, duration_seconds, width, height, size_bytes, thumbnail_key),
-  video_media(media!inner(thumbnail_key)))`;
+  video_media(trim_start, trim_end, media!inner(kind, duration_seconds, width, height, size_bytes, thumbnail_key)))`;
 
 const toEvent = (row: Row): SchoolEvent => ({ id: row.id, name: row.name, day: row.event_date });
 const countMedia = (row: Row) => ({ photos: row.photos[0].count, clips: row.clips[0].count });
@@ -93,16 +108,27 @@ async function toListedVideo(video: Video, row: ListedRow): Promise<ListedVideo>
   const jobs = row.jobs.toSorted((a, b) => b.created_at.localeCompare(a.created_at));
   // The approved video counts, even if somebody has made a newer preview since then.
   const shown = jobs.find(({ approved_at }) => approved_at) ?? jobs.find(isThere);
-  const picture = shown?.thumbnail_key ?? row.video_media[0]?.media.thumbnail_key;
+  const files = row.video_media.map(({ media }) => media);
+  const picture = shown?.thumbnail_key ?? files.find((file) => file.thumbnail_key)?.thumbnail_key;
+  const isUpload = video.type === "reel" && files.length > 0 && !shown?.duration_seconds;
+  const details = isUpload ? { ...files[0], duration_seconds: usedSeconds(row) } : shown;
   const newest = jobs[0]?.status as RenderStatus | undefined;
   return {
     ...video,
     render: newest === "done" ? undefined : newest,
-    picture: picture && (await viewLink(picture)),
-    length: shown?.duration_seconds ? formatLength(Number(shown.duration_seconds)) : undefined,
-    resolution: shown?.width ? `${shown.width} × ${shown.height}` : undefined,
-    size: shown?.size_bytes ? formatSize(shown.size_bytes) : undefined,
+    picture: picture ? await viewLink(picture) : undefined,
+    isUpload,
+    length: details?.duration_seconds ? formatLength(Number(details.duration_seconds)) : undefined,
+    resolution: details?.width ? `${details.width} × ${details.height}` : undefined,
+    size: details?.size_bytes ? formatSize(details.size_bytes) : undefined,
+    photos: files.filter(({ kind }) => kind === "photo").length,
+    clips: files.filter(({ kind }) => kind === "clip").length,
   };
+}
+
+/** How much of a reel's clip is used. The admin may have cut it. */
+function usedSeconds({ video_media: [{ trim_start, trim_end, media }] }: ListedRow) {
+  return trim_end ? Number(trim_end) - Number(trim_start) : media.duration_seconds;
 }
 
 function eventStage({ photos, clips, videos: count }: Counts, videos: Video[]): EventStage {
@@ -146,12 +172,10 @@ export async function getEvent(id: string): Promise<Overview & { videos: ListedV
     .match(WHAT_TO_COUNT)
     .gt("photos.created_at", oldestUpload())
     .gt("clips.created_at", oldestUpload())
-    // One small picture for each video, of a file that is used and still there
+    // Only photos and clips that are used and still there
     .eq("videos.video_media.is_removed", false)
     .eq("videos.video_media.media.status", "ready")
     .gt("videos.video_media.media.created_at", oldestUpload())
-    .not("videos.video_media.media.thumbnail_key", "is", null)
-    .limit(1, { referencedTable: "videos.video_media" })
     .eq("id", id)
     .maybeSingle();
   if (error) throw new Error(`The event can't be read: ${error.message}`);

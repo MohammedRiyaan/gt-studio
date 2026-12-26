@@ -452,6 +452,12 @@ Done when
 
 ## Daily Log
 
+### 26 Dec 2026: after Day 20, details right after uploading
+- Built, as you asked: before the first render, a reel in the list shows the length, resolution and size of its uploaded clip ("Clip length", "Clip size"). After the render, the finished video's details take their place. A YouTube video shows how many photos and clips it uses.
+- The resolution is read from the clip's file while uploading, also for upright clips, MOV and HEVC. Clips from before today show no resolution.
+- Database: `0014_clip_resolution.sql` was run. It only adds two columns.
+- Tests: the full test (with a new step) and the 74 for the database pass. 320 to 1440 px, both modes, no accessibility problems. **Not tested:** a clip straight from the S24.
+
 ### 26 Dec 2026: after Day 20, video details, editing, longer reels, music and speed
 - Built, as you asked:
   - The videos of an event show a small picture, the length, resolution and size, and a status: Not rendered yet, Waiting, Rendering, Failed, Ready to check or Approved.
