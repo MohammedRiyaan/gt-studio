@@ -75,3 +75,19 @@ def test_a_wrong_file_is_refused(tmp_path, text):
         backup.open_backup(file)
     with pytest.raises(backup.BackupProblem):
         backup.open_backup(tmp_path / "missing.json")
+
+
+def test_the_monthly_backup_is_made_once(tmp_path, monkeypatch):
+    def connect():
+        raise backup.BackupProblem("No internet")
+
+    logs = []
+    monkeypatch.setattr(backup, "BACKUPS", tmp_path)
+    monkeypatch.setattr(backup, "connect", connect)
+    monkeypatch.setattr(backup, "keep_log", logs.append)
+    monkeypatch.setattr(backup.sys, "argv", ["backup.py", "--monthly"])
+    (tmp_path / "2020-01-01-110000.json").touch()
+    assert backup.main() == 1  # An old backup doesn't count, so it tries. The next day it tries again.
+    (tmp_path / f"{backup.datetime.now():%Y-%m}-01-110000.json").touch()
+    assert backup.main() == 0
+    assert logs == ["backup"]

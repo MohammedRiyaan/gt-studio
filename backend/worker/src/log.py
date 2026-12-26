@@ -1,4 +1,6 @@
-"""The log of the render worker: everything it prints also goes into backend/logs/worker.log.
+"""The logs of the render laptop: everything the worker prints also goes into backend/logs/worker.log.
+
+The monthly backup has its own, backup.log, because it runs without a window too.
 
 The file never grows forever. When it is full it becomes worker.log.1, the one before becomes worker.log.2 and so on,
 and the oldest is deleted. The folder is only on this laptop: Git ignores it, because the log has titles of videos.
@@ -33,11 +35,11 @@ class WindowAndLog:
         self.window.flush()
 
 
-def keep_log() -> None:
-    """From now on, everything that is printed also goes into the log."""
+def keep_log(name: str = "worker") -> None:
+    """From now on, everything that is printed also goes into the log with this name."""
     LOG.parent.mkdir(exist_ok=True)
-    file = RotatingFileHandler(LOG, maxBytes=FULL, backupCount=OLD_FILES, encoding="utf-8")
-    log = logging.getLogger("worker")
+    file = RotatingFileHandler(LOG.with_name(f"{name}.log"), maxBytes=FULL, backupCount=OLD_FILES, encoding="utf-8")
+    log = logging.getLogger(name)
     log.setLevel(logging.INFO)
     log.propagate = False
     log.addHandler(file)

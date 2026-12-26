@@ -2,6 +2,9 @@
 
 Run it inside backend/worker/, and stop it with Ctrl+C. It needs the values in backend/.env.
     .venv\\Scripts\\python src\\worker.py
+Usually nobody has to do that: Windows starts it, and there are icons for Start and Stop (docs/render-laptop.md).
+
+With --check it only tests the programs, the settings and the connections, and makes no videos.
 
 For each render: download the photos and clips -> make the video (pipeline.py) -> upload it -> save what was kept and
 removed. Everything it downloads is in backend/output/worker/ and is deleted after each video, also after an error.
@@ -10,7 +13,9 @@ Everything it says is also in backend/logs/worker.log (log.py).
 """
 
 import json
+import os
 import re
+import signal
 import sys
 import threading
 import time
@@ -20,6 +25,7 @@ from pathlib import Path
 
 from dotenv import dotenv_values
 
+from awake import keep_awake
 from log import keep_log
 from pipeline import BACKEND, OUTPUT, VideoProblem, check_programs, make_video, name_order, working_folder
 from services import Jobs, NoConnection, ServiceProblem, Storage
@@ -27,6 +33,7 @@ from services import Jobs, NoConnection, ServiceProblem, Storage
 LOOK_EVERY = 10  # seconds between two looks into the queue
 TRY_AGAIN_AFTER = 15  # seconds, while there is no internet
 SHOW_ONLINE_EVERY = 60  # seconds. The website shows "offline" after 2.5 minutes without a sign (frontend renders.ts).
+STOP_FILE = OUTPUT / "stop-worker"  # The Stop icon makes this file (backend/laptop/stop.ps1)
 MOST_ATTEMPTS = 3  # A video that was cut off this often may be the reason itself, so the next one gets its turn
 
 SETTINGS = [
@@ -47,16 +54,25 @@ def main() -> None:
     # Show every line at once. A Windows window can't show every letter: print "?" for those.
     sys.stdout.reconfigure(errors="replace", line_buffering=True)
     sys.stderr.reconfigure(errors="replace")
-    keep_log()
+    only_check = "--check" in sys.argv
+    if not only_check:
+        keep_log()
     try:
         check_programs()
         settings = read_settings()
         jobs, storage = Jobs(*settings[:2]), Storage(*settings[2:])
-    except (VideoProblem, ServiceProblem) as problem:
+        if only_check:
+            storage.check()
+            jobs.find_next()
+            print("The settings are right, and the database and the storage answer.")
+            return
+    except (VideoProblem, ServiceProblem, NoConnection) as problem:
         sys.exit(str(problem))
     try:
         # This folder also makes sure that only one worker runs, and removes what a power cut left behind.
         with working_folder(OUTPUT / "worker") as folder:
+            STOP_FILE.unlink(missing_ok=True)  # An old one. This start is newer.
+            threading.Thread(target=watch_for_stop, daemon=True).start()
             patiently(storage.check)
             # Nothing is being made yet, so these were cut off, for example by a power cut or a closed window
             unfinished = patiently(jobs.requeue_unfinished)
@@ -69,6 +85,8 @@ def main() -> None:
                 if not work_on_next(jobs, storage, folder / "job"):
                     time.sleep(LOOK_EVERY)
     except VideoProblem:
+        # Only in the window. Windows tries to start the worker every minute, and that would fill the log.
+        sys.stderr = sys.__stderr__
         sys.exit(f"The worker is already running in another window, or a program is using files in {OUTPUT / 'worker'}")
     except (ServiceProblem, FileNotFoundError) as problem:
         sys.exit(f"The worker stopped. {problem}")
@@ -101,6 +119,15 @@ def keep_online(jobs: Jobs) -> None:
         time.sleep(SHOW_ONLINE_EVERY)
 
 
+def watch_for_stop() -> None:
+    """The worker has no window when Windows starts it. So the Stop icon makes a file, and this presses Ctrl+C."""
+    while not STOP_FILE.exists():
+        time.sleep(1)
+    STOP_FILE.unlink(missing_ok=True)
+    # 0 means: this program and the ones it has started, exactly like the keys in a window
+    os.kill(0, signal.CTRL_C_EVENT)
+
+
 # ---------- One render ----------
 
 
@@ -116,7 +143,7 @@ def work_on_next(jobs: Jobs, storage: Storage, folder: Path) -> bool:
         return True
     started = time.monotonic()
     try:
-        with working_folder(folder):
+        with keep_awake(), working_folder(folder):
             if not patiently(jobs.take, job):
                 return False
             say(f'Started: {job["quality"]} of the {job["videos"]["type"]} video "{job["videos"]["title"]}"')

@@ -16,7 +16,9 @@ Constraints:
 - The GitHub repo is PUBLIC (portfolio). It must never contain secrets, student photos, videos or school data.
 - Builder is a beginner developer: explain decisions briefly, keep code simple and well commented,
   and ask before installing anything outside the project folder.
-- Office laptop: Windows, Intel i5, 8 GB RAM.
+- Render laptop: for now the builder's own laptop (decided 26 Dec 2026). The office only gets the link to the website.
+  Where this file says "office laptop", it means the render laptop. If the real office laptop takes over one day: it has
+  Windows, an Intel i5 and 8 GB RAM.
 
 ## How we work (day by day)
 - The day plan, current day, daily log, known bugs and decisions are in `PROGRESS.md`.
@@ -132,7 +134,7 @@ The admin picks one type for each video:
 8. Delete the temporary local copies of raw media after the job.
 
 ### Worker on the office laptop
-- Starts automatically when Windows starts (Task Scheduler), and is easy to stop/start manually.
+- Starts by itself after the login to Windows (Task Scheduler looks every minute), and is easy to stop/start manually.
 - Prevents the laptop from sleeping while a job is rendering.
 - Sends a heartbeat to Supabase every minute; the website shows "Render laptop offline" if it stops.
 - Writes simple log files (rotated) for debugging.
@@ -156,6 +158,7 @@ school-video-maker/
       src/                # pipeline.py, filters.py, clips.py, choose.py, report.py, worker.py, backup.py
       tests/
       requirements.txt
+    laptop/               # setup.cmd, and the Start, Stop and Status icons (guide: docs/render-laptop.md)
     video/                # makes videos with HyperFrames (Node.js)
       src/                # make-video.mjs, lib/, reel/, youtube/
       test/               # speed test

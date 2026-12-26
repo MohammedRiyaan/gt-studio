@@ -1,2 +1,4 @@
 # Keep the same line endings on every computer, so formatting checks give the same result
 * text=auto eol=lf
+# Windows needs its own line endings in these
+*.cmd text eol=crlf

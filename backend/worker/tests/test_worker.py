@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+import awake
 import log
 import pipeline
 import worker
@@ -316,3 +317,37 @@ def test_missing_settings_are_named(monkeypatch):
     monkeypatch.setattr(worker, "dotenv_values", lambda file: {"SUPABASE_URL": "https://example.com"})
     with pytest.raises(ServiceProblem, match="SUPABASE_SECRET_KEY, S3_ENDPOINT"):
         worker.read_settings()
+
+
+def test_the_laptop_stays_awake_only_while_a_video_is_made(jobs, storage, folder, monkeypatch):
+    """Windows gives back the old state with every change."""
+    needed = awake.STAY | awake.SYSTEM_NEEDED
+    seen = []
+
+    def make(*words):
+        seen.append(awake.set_state(needed))
+        raise MemoryError  # It must also end after an error
+
+    monkeypatch.setattr(worker, "make_video", make)
+    before = awake.set_state(awake.STAY)
+    jobs.add(REEL, [("a.mp4", "demo-clip-upright.mp4")])
+    worker.work_on_next(jobs, storage, folder)
+    assert seen == [needed]
+    assert awake.set_state(awake.STAY) == awake.STAY
+    awake.set_state(before)
+
+
+def test_the_stop_icon_presses_ctrl_c(tmp_path, monkeypatch):
+    stop, pressed, waits = tmp_path / "stop-worker", [], []
+
+    def sleep(seconds):
+        waits.append(seconds)
+        if len(waits) == 3:
+            stop.touch()
+
+    monkeypatch.setattr(worker, "STOP_FILE", stop)
+    monkeypatch.setattr(worker.time, "sleep", sleep)
+    monkeypatch.setattr(worker.os, "kill", lambda *words: pressed.append(words))
+    worker.watch_for_stop()
+    assert waits == [1] * 3 and pressed == [(0, worker.signal.CTRL_C_EVENT)]
+    assert not stop.exists()

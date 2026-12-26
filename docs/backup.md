@@ -1,7 +1,7 @@
 # Backup of the database
 
-Supabase's free plan makes no backups. `backup.py` saves the database as one file on the laptop. From Day 19 on, the
-office laptop does this by itself once a month.
+Supabase's free plan makes no backups. `backup.py` saves the database as one file on the laptop. The render
+laptop does this by itself once a month ([render-laptop.md](render-laptop.md)). What it said is in `backend/logs/backup.log`.
 
 **In the backup:** events, videos, renders, and the list of photos and clips with their names.
 **Not in it:** the photos, clips and videos themselves (they are in Backblaze), logins and passwords.

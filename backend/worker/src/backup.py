@@ -3,6 +3,9 @@
 Supabase's free plan makes no backups, so this one is needed once a month. Run it inside backend/worker/:
     .venv\\Scripts\\python src\\backup.py
 
+With --monthly it only does something if this month has no backup yet. Windows runs that once a day, so a day without
+internet doesn't matter (docs/render-laptop.md). What it says is then also in backend/logs/backup.log.
+
 It is saved in backend/backups/ with the date and time in its name. This puts back what is missing in the database:
     .venv\\Scripts\\python src\\backup.py --restore ..\\backups\\2026-12-26-213000.json
 
@@ -21,6 +24,7 @@ from dotenv import dotenv_values
 from psycopg import sql
 from psycopg.types.json import Jsonb
 
+from log import keep_log
 from pipeline import BACKEND
 
 BACKUPS = BACKEND / "backups"
@@ -35,7 +39,13 @@ class BackupProblem(Exception):
 def main() -> int:
     options = argparse.ArgumentParser(description="Saves the database, or puts back what is missing.")
     options.add_argument("--restore", type=Path, metavar="FILE", help="a backup from backend/backups/")
+    options.add_argument("--monthly", action="store_true", help="only if this month has no backup yet")
     chosen = options.parse_args()
+    if chosen.monthly:
+        if any(BACKUPS.glob(f"{datetime.now():%Y-%m}-*.json")):
+            return 0
+        keep_log("backup")
+        print(f"{datetime.now():%d %b %H:%M:%S}  The backup of this month")
     try:
         if chosen.restore:
             saved = open_backup(chosen.restore)  # Before connecting, so a wrong name is noticed at once

@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 19** (not started, waiting for "Start Day 19"). One check of Day 17 moved to Day 21: a YouTube video on the phone. One check of Day 18 moved to Day 19: the storage needs two days to delete the test files.
+**Current Day: Day 19** (built and tested; your restart of the laptop is still missing). One check of Day 17 moved to Day 21: a YouTube video on the phone. One check of Day 18 moved to Day 19: the storage needs two days to delete the test files.
 
 - The plan has 23 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -340,25 +340,25 @@ Done when
 - [x] One command makes a dated backup, and Git ignores it
 - [x] A test restore brings back a deleted test event
 
-### Day 19: Office laptop setup
-**Goal:** The render worker runs by itself on the office laptop.
+### Day 19: Render laptop setup
+**Goal:** The render worker runs by itself on your laptop. The office only gets the link to the website (changed on 26 Dec 2026).
 
-**Needed from you:** The office laptop. I can't reach it from here, so either open Claude Code on it or follow my step list.
+**Needed from you:** One restart of this laptop.
 
 Tasks
-- [ ] Setup script that checks Node, Python and FFmpeg and prepares the worker
-- [ ] Start with Windows (Task Scheduler) and restart after a crash
-- [ ] Double-click shortcuts for Start, Stop and Status
-- [ ] Keep the laptop awake only while a job is rendering
-- [ ] Monthly backup task
-- [ ] One-page guide for the office
+- [x] Setup script that checks Node, Python and FFmpeg and prepares the worker
+- [x] Start with Windows (Task Scheduler) and restart after a crash
+- [x] Double-click shortcuts for Start, Stop and Status
+- [x] Keep the laptop awake only while a job is rendering
+- [x] Monthly backup task
+- [x] One-page guide (`docs/render-laptop.md`)
 - [ ] From Day 18: the 1-day rule for test files is on since 26 Dec 2026. From 28 or 29 Dec, check that the test files from 25 Dec are gone and the final video is still there
 
 Done when
 - [ ] After restarting the laptop, the website shows "online" within about 3 minutes
-- [ ] Stop and Start work with a double-click
-- [ ] The laptop doesn't sleep in the middle of a render
-- [ ] A full demo event renders there, and a YouTube video from 50 clips finishes; both times are in the Daily Log
+- [x] Stop and Start work with a double-click
+- [x] The laptop doesn't sleep in the middle of a render (Windows confirms the request during a render; no real sleep was provoked)
+- [x] A full demo event renders there, and a YouTube video from 50 clips finishes; both times are in the Daily Log
 
 ### Day 20: Quality pass
 **Goal:** Every screen feels finished, fast and safe on phones, tablets and laptops.
@@ -411,7 +411,7 @@ Done when
 - [ ] Following the README's setup steps works in a fresh folder
 
 ### Day 23: Deploy
-**Goal:** The website is live and works with the office laptop.
+**Goal:** The website is live and works with the render laptop.
 
 **Needed from you:** Your Vercel account, and your OK to push the code to GitHub.
 
@@ -420,13 +420,13 @@ Tasks
 - [ ] Push to the public GitHub repo and switch on the keep-alive workflow (`docs/keep-alive.md`)
 - [ ] Create the live storage bucket, which accepts uploads from the live site only
 - [ ] Put the website live, with its server in the Mumbai region (you enter the secret values)
-- [ ] Point the office laptop's worker at the live setup
+- [ ] Point the render laptop's worker at the live setup
 - [ ] In Supabase, change the Site URL and the Redirect URL to the live address, so the "Forgot password" link leads there
 - [ ] Remove test accounts and test data, and write a short "if something breaks" page
 
 Done when
 - [ ] The site opens on your phone using mobile data
-- [ ] You upload from your phone, and the office laptop renders a job started on the live site
+- [ ] You upload from your phone, and the render laptop renders a job started on the live site
 - [ ] An approved reel downloads and plays in WhatsApp
 - [ ] The keep-alive workflow shows a green tick on GitHub
 
@@ -450,6 +450,20 @@ Done when
 ---
 
 ## Daily Log
+
+### 26 Dec 2026: Day 19, the render laptop runs by itself
+- Changed plan: your laptop is the render laptop. The office only gets the link to the website, because the project can't be installed there. When this laptop is off or asleep, new videos wait in the queue.
+- Built: `backend/laptop/setup.cmd`. It checks Node, Python and FFmpeg, prepares the rest, tests the settings and the connections, and needs no administrator rights. In a fresh copy, in a folder with a space in its name, the first part took 50 s.
+- Built: Windows looks every minute if the worker runs, and starts it if not, without a window. So it comes back after a login and after a crash. Somebody has to be logged in to Windows.
+- Built: icons for Start, Stop and Status, in a folder on the desktop. Stop puts an unfinished video back into the queue, and the worker then stays off until Start.
+- Built: the laptop stays awake while a video is made. Closing the lid still means sleep. On battery, Windows allows it for only about 5 minutes longer than usual, so long videos need the charger.
+- Built: the backup runs by itself once a month. It tries daily at 11:00 until the month has one, and writes `backend/logs/backup.log`.
+- Guide: `docs/render-laptop.md`.
+- Tested with stand-ins for Supabase and B2: a crash while idle (back after 25 s), Stop in the middle of a video (5 s, back in the queue), a crash in the middle of a video (made again by itself), and the backup task run twice (only one backup).
+- Times on this laptop: a full demo event with 13 photos and 3 clips became a 2-minute video in 3 min 22 s. 50 clips (10-30 s, Full HD, 60 fps, HEVC, made from the demo clips) became a 5-minute video in about 14 minutes, while other tests ran for a part of that time.
+- Tests: 120 for the worker (3 are new), all pass.
+- The setup ran on this laptop for real: two tasks are in the Task Scheduler, in the folder "School Video Maker", and the worker is on.
+- **Still open:** you restart this laptop and see "online" on the website. From 28 or 29 Dec, I check that the storage has deleted the test files.
 
 ### 26 Dec 2026: Day 18, cleanup, storage, backup and keep-alive
 - Built: 30 days after the upload, the website no longer shows, counts or uses photos and clips. It says how many were deleted, and that finished videos stay. Backblaze does the deleting. It doesn't tell the website, so the website looks at the age of each file, and stops half a day early. The render laptop follows the same rule.
@@ -833,6 +847,8 @@ None right now.
 | 25 Dec 2026 | The render laptop has its own storage key | It can be shut out without changing the website, and the other way round |
 | 26 Dec 2026 | The admin can delete the photos and clips of approved videos early, on the page "Free up space" | You chose it (question 6, and later a page that shows the files first). Nothing is deleted early without you |
 | 26 Dec 2026 | Approving a final video deletes the older final versions of the same video | You chose it (question 7). Only the newest approved one is needed, and it saves space |
+| 26 Dec 2026 | The builder's laptop makes the videos, and the office only uses the link | You chose it. The project can't be installed on the office laptop |
+| 26 Dec 2026 | Windows starts the worker every minute if it isn't running, instead of only at the start | The same rule covers a restart and a crash |
 | 26 Dec 2026 | The website works out from a file's age that it is gone | Backblaze sends no message, and this needs no extra program that could stop |
 | 26 Dec 2026 | Previews are deleted after 30 days, like uploads | Only final videos are kept long-term, and a preview can be made again |
 | 26 Dec 2026 | Deleting an event deletes its files first, then the event | If something breaks off, the event is still there to try again, and no school media is forgotten in the storage |

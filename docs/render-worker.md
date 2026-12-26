@@ -18,7 +18,9 @@ The code is in `backend/worker/src/`: `worker.py` (these steps), `services.py` (
 
 ## First-time setup
 
-This laptop needs Python, Node.js and FFmpeg.
+**The easy way is `backend/laptop/setup.cmd`** (see [render-laptop.md](render-laptop.md)). It does step 1 by itself, tests the
+settings of step 2, and lets Windows start the worker. These are the same steps by hand. The laptop needs Python, Node.js
+and FFmpeg.
 
 ### 1. Packages
 
@@ -56,7 +58,8 @@ email or a file that Git saves.
 
 ## Start and stop
 
-Inside `backend/worker/`:
+After the setup, Windows starts it without a window, and there are icons for Start, Stop and Status. To see it work in a
+window, use Stop first. Then, inside `backend/worker/`:
 
 ```powershell
 .venv\Scripts\python src\worker.py
@@ -68,6 +71,7 @@ finished then goes back into the queue, and is made again from the beginning at 
 - Only one worker can run on a laptop. A second one says so and stops.
 - **Run it on one laptop at a time.** When it starts, it takes over every unfinished render, also one that another
   laptop is making right now.
+- `src\worker.py --check` only tests the settings and the connections.
 - Without internet it waits, and goes on by itself when the connection is back.
 - While it works, everything is in `backend/output/worker/`. After a power cut, the next start deletes what is left there.
 
