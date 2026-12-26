@@ -217,6 +217,14 @@ async function run() {
     check(![...files.keys()].some((key) => key.includes(job.video_id)), "The storage still has files of the reel.");
     check([...files.keys()].length === 6, `The storage has ${files.size} files, not the 3 photos and small pictures.`);
   });
+  await step("Delete the YouTube video from its own page", async () => {
+    await link("Photos of the test").click();
+    await button("Delete video").click();
+    await page.getByRole("dialog").getByRole("button", { name: "Delete video" }).click();
+    await page.getByRole("heading", { level: 1, name: EVENT }).waitFor();
+    await page.getByText("No videos yet").waitFor();
+    check(tables.media.length === 0 && files.size === 0, "Photos are left in the database or the storage.");
+  });
   await step("The browser had nothing to complain about", () =>
     // The wrong password and the refused download are on purpose, and aren't errors of the page.
     check(complaints.length === 0, complaints.join("\n")),

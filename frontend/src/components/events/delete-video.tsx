@@ -10,8 +10,12 @@ import { Notice } from "@/components/ui/notice";
 import { deleteVideo } from "@/lib/event-actions";
 import { VIDEO_TYPE_NAMES } from "@/lib/event-rules";
 import type { Video } from "@/lib/events";
+import { useLeave } from "./use-leave";
 
-/** The bin next to a video in the list of an event. It asks first. "listId" is the heading above that list. */
+/**
+ * Deletes a video, but asks first. In the list of an event it is only a bin, and "listId" is the heading above that list.
+ * Without "listId" it is a button for the video's own page, and leads to the event afterwards.
+ */
 export function DeleteVideo({
   eventId,
   video: { id, type, title, stage },
@@ -19,13 +23,15 @@ export function DeleteVideo({
 }: {
   eventId: string;
   video: Video;
-  listId: string;
+  listId?: string;
 }) {
   const router = useRouter();
+  const leave = useLeave();
   const showMessage = useMessage();
   const [isOpen, setIsOpen] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
   const [problem, setProblem] = useState<string>();
+  const deleted = `${VIDEO_TYPE_NAMES[type]} deleted`;
   const what = type === "reel" ? "reel" : "YouTube video";
 
   function close() {
@@ -34,19 +40,29 @@ export function DeleteVideo({
   }
 
   // Next.js keeps a page in memory after leaving it. The question must not be open on the next visit.
-  useEffect(() => close, []);
+  useEffect(
+    () => () => {
+      close();
+      setIsBusy(false);
+    },
+    [],
+  );
 
   async function handleDelete() {
     setIsBusy(true);
     setProblem(undefined);
     try {
+      // Files can still be on their way to this video. The code for uploads is large, so it is only loaded now.
+      const { cancelUploads } = await import("@/components/uploads/upload-queue");
+      cancelUploads(id);
       const result = await deleteVideo(eventId, id);
       if (result.problem) setProblem(result.problem);
+      else if (!listId) return leave(`/events/${eventId}`, deleted);
       else {
         close();
         // This button is about to disappear, so the keyboard goes on from the heading of the list.
         document.getElementById(listId)?.focus();
-        showMessage(`${VIDEO_TYPE_NAMES[type]} deleted`);
+        showMessage(deleted);
         router.refresh();
       }
     } catch {
@@ -59,12 +75,16 @@ export function DeleteVideo({
     <>
       <Button
         variant="quiet"
-        aria-label={`Delete ${what} ${title}`}
+        aria-label={listId && `Delete ${what} ${title}`}
         icon={<Trash2 aria-hidden="true" />}
         onClick={() => setIsOpen(true)}
         // "relative" puts it above the link that covers the whole row.
-        className="relative size-12 shrink-0 px-0! text-muted hover:text-danger"
-      />
+        className={
+          listId ? "relative size-12 shrink-0 px-0! text-muted hover:text-danger" : "mt-2 -ml-5"
+        }
+      >
+        {!listId && "Delete video"}
+      </Button>
       <Dialog
         open={isOpen}
         onClose={close}

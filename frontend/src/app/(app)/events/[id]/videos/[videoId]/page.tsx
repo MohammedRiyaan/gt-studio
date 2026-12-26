@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BackLink } from "@/components/events/back-link";
+import { DeleteVideo } from "@/components/events/delete-video";
 import { RenderCards } from "@/components/events/render-cards";
 import { VideoShape } from "@/components/events/video-shape";
 import { LoadingArea, Placeholder } from "@/components/ui/placeholder";
@@ -46,6 +47,10 @@ async function VideoDetails({ params }: Pick<Props, "params">) {
     canEdit ? getLaptop(supabase) : undefined,
   ]);
 
+  const { finished, approvedBefore } = renders;
+  const isApproved = Boolean(finished?.approvedAt || approvedBefore);
+  const stage = isApproved ? "approved" : finished ? "ready" : "started";
+
   return (
     <>
       <BackLink href={`/events/${id}`}>{event.name}</BackLink>
@@ -54,6 +59,7 @@ async function VideoDetails({ params }: Pick<Props, "params">) {
         <VideoShape type={type} isLit={Boolean(renders.finished?.approvedAt)} className="" />
         {VIDEO_TYPE_NAMES[type]}, {formatDay(event.day)}
       </p>
+      {canEdit && <DeleteVideo eventId={id} video={{ id: videoId, type, title, stage }} />}
       <RenderCards
         video={{ id: videoId, type, title }}
         media={media}
