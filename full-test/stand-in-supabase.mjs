@@ -75,6 +75,7 @@ export function startSupabase(port) {
     const [, word, wanted] = /^(\w+)\.([\s\S]*)$/.exec(condition);
     if (word === "eq" || word === "is") return String(value) === wanted;
     if (word === "neq") return String(value) !== wanted;
+    if (word === "like") return String(value).startsWith(wanted.replace(/%$/, "")); // only "begins with"
     if (word === "gt") return Date.parse(value) > Date.parse(wanted);
     if (word === "lt") return Date.parse(value) < Date.parse(wanted);
     if (word === "in") return wanted.slice(1, -1).replaceAll('"', "").split(",").includes(String(value));
@@ -146,7 +147,13 @@ export function startSupabase(port) {
     }
     const rows = find(tables[table], conditionsFor(query));
     if (method === "PATCH") rows.forEach((row) => Object.assign(row, fillIn(body)));
-    if (method === "DELETE") tables[table] = tables[table].filter((row) => !rows.includes(row));
+    if (method === "DELETE") {
+      tables[table] = tables[table].filter((row) => !rows.includes(row));
+      // What belongs to it goes too ("on delete cascade" in database/migrations/).
+      const gone = (id) => rows.some((row) => row.id === id);
+      if (table === "videos") tables.jobs = tables.jobs.filter((row) => !gone(row.video_id));
+      tables.video_media = tables.video_media.filter((row) => !gone(row.video_id) && !gone(row.media_id));
+    }
     return rows;
   }
 

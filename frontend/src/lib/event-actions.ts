@@ -14,7 +14,7 @@ import {
 import { MAX_PHOTOS, TOO_MANY_PHOTOS } from "./photo-rules";
 import { checkMusic, checkQuality } from "./render-rules";
 import type { Result } from "./result";
-import { deleteEventFiles, deleteFolder } from "./storage";
+import { deleteEventFiles, deleteFolder, deleteVideoFiles } from "./storage";
 import { createClient } from "./supabase/server";
 import { isGone } from "./upload-age";
 import { deleteUsed } from "./used-uploads";
@@ -111,6 +111,37 @@ export async function createVideo(eventId: string, form: FormData): Promise<Resu
       .from("videos")
       .insert({ event_id: eventId, type, title: tidy(title) });
     return error ? explain(error) : {};
+  });
+}
+
+/**
+ * Deletes one video: its photos and clips, its finished versions, and all that the database knows about it. The event
+ * and its other videos stay. Like deleteEvent, doing it again after a problem finishes the rest.
+ */
+export async function deleteVideo(eventId: string, videoId: string): Promise<Result> {
+  if (typeof eventId !== "string" || !isId(eventId)) return { problem: EVENT_IS_GONE };
+  if (typeof videoId !== "string" || !isId(videoId)) return { problem: VIDEO_IS_GONE };
+  return asAdmin(async (supabase) => {
+    try {
+      await deleteVideoFiles(eventId, videoId);
+      // Photos and clips belong to the event in the database, so they don't go together with the video.
+      const { error: mediaError } = await supabase
+        .from("media")
+        .delete()
+        .eq("event_id", eventId)
+        .like("storage_key", `uploads/${eventId}/${videoId}/%`);
+      if (mediaError) return explain(mediaError);
+      const { error } = await supabase
+        .from("videos")
+        .delete()
+        .match({ id: videoId, event_id: eventId });
+      if (error) return explain(error);
+      await deleteVideoFiles(eventId, videoId); // Once more, for a file that arrived in the meantime
+      return {};
+    } catch (error) {
+      console.error("The files of a video can't be deleted:", error);
+      return { problem: SOME_FILES_ARE_LEFT };
+    }
   });
 }
 

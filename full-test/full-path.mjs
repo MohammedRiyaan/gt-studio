@@ -207,6 +207,16 @@ async function run() {
       `Answers: ${answers.map(({ status }) => status)}`,
     );
   });
+  await step("Delete the reel, and nothing else", async () => {
+    await link(EVENT).click();
+    await button(`Delete reel ${REEL}`).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Delete video" }).click();
+    await page.getByRole("link", { name: REEL }).waitFor({ state: "detached" });
+    const left = [tables.videos.length, tables.media.length, tables.video_media.length, tables.jobs.length];
+    check(String(left) === "1,3,3,0", `Left in the database (videos, media, links, renders): ${left}`);
+    check(![...files.keys()].some((key) => key.includes(job.video_id)), "The storage still has files of the reel.");
+    check([...files.keys()].length === 6, `The storage has ${files.size} files, not the 3 photos and small pictures.`);
+  });
   await step("The browser had nothing to complain about", () =>
     // The wrong password and the refused download are on purpose, and aren't errors of the page.
     check(complaints.length === 0, complaints.join("\n")),

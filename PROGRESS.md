@@ -452,6 +452,11 @@ Done when
 
 ## Daily Log
 
+### 26 Dec 2026: after Day 20, deleting one video
+- Built, as you asked: a bin next to the MB of each reel and YouTube video on the event page. It asks first, then deletes the video, its photos and clips and its finished versions, also from the storage. The event and its other videos stay. The demo account doesn't see the bin.
+- If the storage doesn't answer, the video stays in the list, and pressing "Delete video" again finishes the rest.
+- Tests: the full test now also deletes its reel and checks that nothing else is gone. 67 for the database (1 is new). All pass. **Not tested:** deleting a video in the real storage.
+
 ### 26 Dec 2026: Day 20, the quality checks
 - Built: `npm test --prefix full-test` tests the whole way of a video in 72 s: log in, create an event, upload photos (also from an iPhone) and a clip, render, watch, approve, download. The website, the worker and the browser are real; Supabase and Backblaze are stand-ins, so it can't touch real data. Guide: `full-test/README.md`.
 - Screens: every screen at 320, 360, 390, 768, 1024 and 1440 px, and with the phone held sideways. No sideways scrolling, no small buttons.

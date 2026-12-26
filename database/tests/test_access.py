@@ -384,3 +384,13 @@ def test_deleting_an_event_deletes_what_belongs_to_it(world):
     world.db.execute("delete from public.events where id = %s", (world.private_event["event"],))
     assert [world.visible(table, world.private_event) for table in EVENT_TABLES] == [0] * 5
     assert [world.visible(table, world.demo_event) for table in EVENT_TABLES] == [1] * 5
+
+
+def test_deleting_a_video_keeps_its_event(world):
+    world.become("admin")
+    event = world.private_event
+    # Like deleteVideo() on the website: the photos and clips first, then the video
+    world.db.execute("delete from public.media where storage_key like %s", (f"test/{event['media']}%",))
+    world.db.execute("delete from public.videos where id = %s", (event["video"],))
+    assert [world.visible(table, event) for table in EVENT_TABLES] == [1, 0, 0, 0, 0]
+    assert [world.visible(table, world.demo_event) for table in EVENT_TABLES] == [1] * 5

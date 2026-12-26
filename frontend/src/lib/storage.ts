@@ -163,6 +163,12 @@ export async function deleteEventFiles(eventId: string) {
   await Promise.all([deleteFolder(`uploads/${eventId}/`), deleteFolder(`videos/${eventId}/`)]);
 }
 
+/** The same for one video of an event */
+export async function deleteVideoFiles(eventId: string, videoId: string) {
+  const folder = `${eventId}/${videoId}/`;
+  await Promise.all([deleteFolder(`uploads/${folder}`), deleteFolder(`videos/${folder}`)]);
+}
+
 /** Deletes every file whose place begins with "folder", with all its versions. It can also be one file. */
 export async function deleteFolder(folder: string) {
   // An empty name would mean the whole storage.
