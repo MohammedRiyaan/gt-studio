@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 21** (say `Start Day 21`; it needs photos and clips from one past event). Still open from Day 20: your opinion of the new look, on your phone and on a laptop, and one speed number of the upload page (see the log). Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files. One check of Day 17 moved to Day 21: a YouTube video on the phone.
+**Current Day: Day 21** (say `Start Day 21`; it needs photos and clips from one past event). Still open from Day 20: one speed number of the upload page, measured again on Day 23 (see the log). Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files. One check of Day 17 moved to Day 21: a YouTube video on the phone.
 
 - The plan has 23 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -372,7 +372,7 @@ Tasks
 - [x] One automatic test for the full path: log in, upload, render, approve, download
 
 Done when
-- [ ] You like the new look on your phone and on a laptop
+- [x] You like the new look on your phone and on a laptop
 - [ ] Lighthouse (mobile) gives at least 90 for performance and accessibility on the login, events and upload pages (all but one: the upload page gets 86-88 for performance in the standard test, and 98 with a really slowed-down connection; measured again on the live site, Day 23)
 - [x] You can do everything on a phone and on a tablet without sideways scrolling
 - [x] The full-path test passes with one command
@@ -831,7 +831,6 @@ None yet.
 
 ### Open (your answer is needed)
 
-- **Do you like the new look on your phone and on a laptop?** It is built into every screen, but not online yet.
 
 ### Made
 
