@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 23** (say `Start Day 23` in a new session). Still open from Day 22: you make the demo login and approve the two demo videos (see the log). Still open from Day 20: one speed number of the upload page, measured again on Day 24 (see the log). Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files. Still open from Day 21: deleting the trial media, and a YouTube video that plays on the phone (both on Day 23).
+**Current Day: Day 23** (say `Start Day 23` in a new session). Still open from Day 22: you make the demo login (`database/README.md`), and the first upload from a real phone since the Wi-Fi address changed (on Day 24 with the live address, or earlier after `npm run setup:storage`). Still open from Day 20: one speed number of the upload page, measured again on Day 24 (see the log). Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files. Still open from Day 21: deleting the trial media, and a YouTube video that plays on the phone (both on Day 23).
 
 - The plan has 24 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -500,7 +500,7 @@ Done when
 
 ### 27 Dec 2026: after Day 22, uploads from the phone stayed at 0%
 - **Cause:** the storage only takes files from the addresses on its list. Your Wi-Fi gave the laptop a new address (192.168.0.7 became 192.168.0.6), and the new one wasn't on the list. To the browser that looks like a broken connection, so the page kept trying without a word.
-- **You need to do one thing:** repeat step 2 of `docs/storage.md` (`npm run setup:storage`) with a temporary key. It now puts every address of your Wi-Fi on the list, so a new address there no longer matters. In another Wi-Fi, repeat it.
+- **You decided to skip this until deploying:** step 2 of `docs/storage.md` (`npm run setup:storage`) with a temporary key. Until then, uploading works on the laptop only. The step now puts every address of your Wi-Fi on the list, so a new address there no longer matters. In another Wi-Fi, repeat it.
 - The upload page now says at once that the storage doesn't accept the address, and where the steps are. An ordinary broken connection still just tries again.
 - Tests: the full test passes with two new steps (a refused address, and a connection that breaks for a moment). The question to the real storage gives the right answer for three addresses. **Not tested:** the longer list in the real storage, because only your temporary key can set it.
 
@@ -508,7 +508,7 @@ Done when
 - **The last screen of the videos** now says "Thank you for watching" instead of the name of the music, as you asked. The licence of the music (CC BY 4.0) still asks for the credit, so **put the credit line below every post**. The website shows it next to an approved video. Older videos keep the old ending until they are rendered again.
 - **"Downloads today" is fixed.** It only counted renders, but watching and downloading a video also uses the daily limit. Now watching a video, listening to a clip, looking at a large photo and downloading count too. It is an estimate, and it starts from today: what you watched before can't be known.
 - **Demo login:** looks at the demo event only. The database refuses every change by it, also a new password, because everybody who tries the demo shares that login. You make the login yourself in Supabase, then `database/make_demo.py` gives it the demo role (guide: `database/README.md`).
-- **Demo event:** "Demo: Annual Day" is in the real database and storage, with a reel (50 s) and a YouTube video (257 s of work), made from drawn pictures only. **Both wait for your approval.** Its files are never deleted after 30 days. Guide: `docs/demo-event.md`.
+- **Demo event:** "Demo: Annual Day" is in the real database and storage, with a reel (50 s) and a YouTube video (257 s of work), made from drawn pictures only. You approved both on 27 Dec. Its files are never deleted after 30 days. Guide: `docs/demo-event.md`.
 - **README:** what it does, how it works, setup steps, pictures and a demo video of about a minute. `npm run pictures --prefix full-test` makes the pictures and the video again, with drawn media and the stand-ins only.
 - Database: `0015_downloads.sql` (a new table) and `0016_demo_login_is_fixed.sql` (one rule for the demo login) were run. **My mistake:** I wanted to only try out 0016 first, but that try already saved it. I checked it afterwards: it is complete, it only acts on the demo role, and your admin login is unchanged.
 - Tests: 79 for the database, 132 for the worker, and the full test (102 s), all pass. The full test now also logs in as the demo account and sends 28 requests of the admin again, the uploads and 7 kinds of changes (create an event and a video, edit a clip and a title, start a render, approve, delete): nothing changes. The README's steps "Try it without any account" were followed in a fresh folder without any keys, and the full test passed there too.
