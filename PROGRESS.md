@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 24 (begun).** The code is on GitHub: https://github.com/mohmmedabdulriyaan/school-video-maker. The website is live: https://school-video-maker.vercel.app. Now needed from you: the upload rules of the live bucket, the live address in Supabase, and the test on your phone. Still open from Day 23: trying the message about the daily download limit on a real phone, on a day when the limit is reached. Still open from Day 22: you make the demo login (`database/README.md`), and the first upload from a real phone since the Wi-Fi address changed (on Day 24 with the live address, or earlier after `npm run setup:storage`). Still open from Day 20: one speed number of the upload page, measured again on Day 24 (see the log). Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files.
+**Current Day: Day 24 (begun).** The code is on GitHub: https://github.com/mohmmedabdulriyaan/gt-studio. The website is live: https://gt-studio-gths.vercel.app. Now needed from you: the upload rules of the live bucket, the live address in Supabase, and the test on your phone. Still open from Day 23: trying the message about the daily download limit on a real phone, on a day when the limit is reached. Still open from Day 22: you make the demo login (`database/README.md`), and the first upload from a real phone since the Wi-Fi address changed (on Day 24 with the live address, or earlier after `npm run setup:storage`). Still open from Day 20: one speed number of the upload page, measured again on Day 24 (see the log). Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files.
 
 - The plan has 24 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -511,7 +511,7 @@ Tasks
 - [x] Before the first push: decide about your e-mail address in the commits. GitHub's no-reply address took its place in all of them
 - [x] Push to the public GitHub repo and switch on the keep-alive workflow (`docs/keep-alive.md`)
 - [ ] Create the live storage bucket, which accepts uploads from the live site only
-- [x] Put the website live, with its server in the Mumbai region (you enter the secret values): https://school-video-maker.vercel.app
+- [x] Put the website live, with its server in the Mumbai region (you enter the secret values): https://gt-studio-gths.vercel.app
 - [ ] Point the render laptop's worker at the live setup
 - [ ] In Supabase, change the Site URL and the Redirect URL to the live address, so the "Forgot password" link leads there
 - [ ] Remove test accounts and test data, and write a short "if something breaks" page
@@ -553,7 +553,8 @@ Done when
 - The demo event is no longer in the database, so it is made again on the live site.
 - New: `frontend/vercel.json` (Mumbai region), `docs/live-site.md` (going live, and what to do if something breaks).
 - Tests: the full test (115 s) and 79 for the database pass.
-- **The website is live** at https://school-video-maker.vercel.app, in Mumbai. It reaches the database, sends visitors without a login to the login page, and always uses https. Lighthouse for the login page: 100 for speed and 100 for accessibility.
+- **New name:** you wanted the address to match the app's name. The website is now `gt-studio-gths` on Vercel, and the repo is `gt-studio` on GitHub (gt-studio.vercel.app belongs to somebody else). The old addresses forward to the new ones. The folder on this laptop keeps its name.
+- **The website is live** at https://gt-studio-gths.vercel.app, in Mumbai. It reaches the database, sends visitors without a login to the login page, and always uses https. Lighthouse for the login page: 100 for speed and 100 for accessibility.
 - The live bucket exists, and the render laptop can write, read and delete there. The keep-alive got its first green tick on GitHub.
 
 ### 27 Dec 2026: Day 23, finished
@@ -1121,3 +1122,4 @@ None. Known limits:
 | 27 Dec 2026 | "Downloads today" counts what the browser has loaded, in small steps | Backblaze doesn't tell how much of the daily limit is used, so an estimate is the best there is |
 | 27 Dec 2026 | The demo login can't change its password or email | Its password is shared with visitors, so one of them could lock out all others |
 | 27 Dec 2026 | Day 23 has two parts: first the checks and the bugs, then folders, texts and the design rating | You asked for it. It is too much for one session |
+| 27 Dec 2026 | The live address is gt-studio-gths.vercel.app, and the GitHub repo is called gt-studio | You wanted the name of the app. gt-studio.vercel.app was taken |

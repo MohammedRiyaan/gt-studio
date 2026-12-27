@@ -5,6 +5,8 @@ phone, a laptop at the school makes the video, and the admin watches, approves a
 
 Built for Golden Threshold High School, Warangal, India, with free tools and free plans only.
 
+**Live site:** [gt-studio-gths.vercel.app](https://gt-studio-gths.vercel.app) (login only)
+
 [![A short tour: log in, upload, render, approve, and the finished reel](docs/images/demo.webp)](docs/images/demo.mp4)
 
 *[Watch the whole demo video](docs/images/demo.mp4) (about a minute, no sound). Everything in it is drawn placeholder
