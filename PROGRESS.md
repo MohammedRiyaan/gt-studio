@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 24 (begun).** The code is on GitHub: https://github.com/mohmmedabdulriyaan/gt-studio. The website is live: https://gt-studio-gths.vercel.app. Now needed from you: the upload rules of the live bucket, the live address in Supabase, and the test on your phone. Still open from Day 23: trying the message about the daily download limit on a real phone, on a day when the limit is reached. Still open from Day 22: you make the demo login (`database/README.md`), and the first upload from a real phone since the Wi-Fi address changed (on Day 24 with the live address, or earlier after `npm run setup:storage`). Still open from Day 20: one speed number of the upload page, measured again on Day 24 (see the log). Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files.
+**Current Day: Day 24 (begun).** The code is on GitHub: https://github.com/mohmmedabdulriyaan/gt-studio. The website is live: https://gt-studio-gths.vercel.app. Now needed from you: approve the two demo videos, make the demo login in Supabase, and measure the speed of the upload page on the live site. Still open from Day 23: trying the message about the daily download limit on a real phone, on a day when the limit is reached. Still open from Day 22: you make the demo login (`database/README.md`), and the first upload from a real phone since the Wi-Fi address changed (on Day 24 with the live address, or earlier after `npm run setup:storage`). Still open from Day 20: one speed number of the upload page, measured again on Day 24 (see the log). Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files.
 
 - The plan has 24 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -510,18 +510,18 @@ Tasks
 - [x] Final check of all files and the Git history for secrets and student media
 - [x] Before the first push: decide about your e-mail address in the commits. GitHub's no-reply address took its place in all of them
 - [x] Push to the public GitHub repo and switch on the keep-alive workflow (`docs/keep-alive.md`)
-- [ ] Create the live storage bucket, which accepts uploads from the live site only
+- [x] Create the live storage bucket, which accepts uploads from the live site only
 - [x] Put the website live, with its server in the Mumbai region (you enter the secret values): https://gt-studio-gths.vercel.app
-- [ ] Point the render laptop's worker at the live setup
-- [ ] In Supabase, change the Site URL and the Redirect URL to the live address, so the "Forgot password" link leads there
+- [x] Point the render laptop's worker at the live setup
+- [x] In Supabase, change the Site URL and the Redirect URL to the live address, so the "Forgot password" link leads there
 - [ ] Remove test accounts and test data, and write a short "if something breaks" page
 
 Done when
 - [ ] The site opens on your phone using mobile data
 - [x] The live site tells browsers to always use https (the header HSTS, which Vercel adds)
 - [ ] Lighthouse for the upload page on the live site: at least 90 (from Day 20)
-- [ ] You upload from your phone, and the render laptop renders a job started on the live site
-- [ ] An approved reel downloads and plays in WhatsApp
+- [x] You upload from your phone, and the render laptop renders a job started on the live site
+- [x] An approved reel downloads and plays in WhatsApp
 - [x] The keep-alive workflow shows a green tick on GitHub
 
 ### Later (not in this plan)
@@ -555,6 +555,8 @@ Done when
 - Tests: the full test (115 s) and 79 for the database pass.
 - **New name:** you wanted the address to match the app's name. The website is now `gt-studio-gths` on Vercel, and the repo is `gt-studio` on GitHub (gt-studio.vercel.app belongs to somebody else). The old addresses forward to the new ones. The folder on this laptop keeps its name.
 - **The website is live** at https://gt-studio-gths.vercel.app, in Mumbai. It reaches the database, sends visitors without a login to the login page, and always uses https. Lighthouse for the login page: 100 for speed and 100 for accessibility.
+- **The whole way works on the live site:** you uploaded from your phone, the laptop made the reel in 3 minutes, you approved and downloaded it, and it plays in WhatsApp.
+- The demo event is made again on the live site.
 - The live bucket exists, and the render laptop can write, read and delete there. The keep-alive got its first green tick on GitHub.
 
 ### 27 Dec 2026: Day 23, finished
