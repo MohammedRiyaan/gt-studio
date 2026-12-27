@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 24 (begun).** The code is on GitHub: https://github.com/mohmmedabdulriyaan/gt-studio. The website is live: https://gt-studio-gths.vercel.app. One point is left: you delete the event "Phone test" on the website, or decide to keep it. Still open from Day 23: trying the message about the daily download limit on a real phone, on a day when the limit is reached. Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files.
+**Current Day: none. All 24 days are built, and the website is live (27 Dec 2026).** The code is on GitHub: https://github.com/mohmmedabdulriyaan/gt-studio. The website is live: https://gt-studio-gths.vercel.app. Still open from Day 23: trying the message about the daily download limit on a real phone, on a day when the limit is reached. Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files.
 
 - The plan has 24 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -514,7 +514,7 @@ Tasks
 - [x] Put the website live, with its server in the Mumbai region (you enter the secret values): https://gt-studio-gths.vercel.app
 - [x] Point the render laptop's worker at the live setup
 - [x] In Supabase, change the Site URL and the Redirect URL to the live address, so the "Forgot password" link leads there
-- [ ] Remove test accounts and test data, and write a short "if something breaks" page
+- [x] Remove test accounts and test data, and write a short "if something breaks" page (`docs/live-site.md`)
 
 Done when
 - [x] The site opens on your phone using mobile data
@@ -545,7 +545,7 @@ Done when
 
 ## Daily Log
 
-### 27 Dec 2026: Day 24, deploying (begun)
+### 27 Dec 2026: Day 24, finished: the website is live
 - **Checked before the push:** every version of every file in Git, for the real values of all `.env` files and for anything that looks like a key, and every picture and film by eye. No key, and only drawn pictures and the logo.
 - **Your e-mail address** is replaced by GitHub's no-reply address in all commits. A copy of the old history is in `tmp/history-with-old-email.bundle`, on this laptop only.
 - **Pushed** to the public repo, with your OK.
@@ -565,6 +565,7 @@ Done when
 - The demo event is made again on the live site, and you approved both videos. The demo login exists. In the database it sees only this event, and five kinds of changes with it changed nothing.
 - Lighthouse on the live site, measured once each by you: Events page 98 for speed, upload page (the video of "Phone test", with 2 clips and the finished reel) 92. Both 100 for accessibility. SEO is 63 on purpose: search engines are told not to list the site.
 - The seven commits of the day were checked for secrets and pushed. Vercel runs the version with the upload fix.
+- You deleted the event "Phone test". Checked: the database holds only the demo event, and the live storage only its 36 files (44 MB). The only logins are yours and the demo account.
 - **Not tested:** the "Forgot password" e-mail on the live site, the demo login by hand in the browser, Safari and a real iPhone.
 - The live bucket exists, and the render laptop can write, read and delete there. The keep-alive got its first green tick on GitHub.
 

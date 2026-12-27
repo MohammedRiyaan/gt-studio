@@ -10,6 +10,9 @@ Golden Threshold High School, Warangal (English-medium school).
 - A render worker on the school office laptop filters the media, renders the video, and uploads the result.
 - The admin watches, approves and downloads the finished video.
 
+The app is called GT Studio. Live since 27 Dec 2026: https://gt-studio-gths.vercel.app (guide: `docs/live-site.md`), repo
+https://github.com/mohmmedabdulriyaan/gt-studio. Every push to `main` also updates the live site.
+
 Constraints:
 - Language: English only. Dates and times in Indian Standard Time (Asia/Kolkata).
 - Free tools, free tiers and open-source only. No paid services or paid API keys.
