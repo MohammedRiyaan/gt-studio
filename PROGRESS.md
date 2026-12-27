@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 24 (begun).** The code is on GitHub: https://github.com/mohmmedabdulriyaan/gt-studio. The website is live: https://gt-studio-gths.vercel.app. Now needed from you: approve the two demo videos, make the demo login in Supabase, and measure the speed of the upload page on the live site. Still open from Day 23: trying the message about the daily download limit on a real phone, on a day when the limit is reached. Still open from Day 22: you make the demo login (`database/README.md`), and the first upload from a real phone since the Wi-Fi address changed (on Day 24 with the live address, or earlier after `npm run setup:storage`). Still open from Day 20: one speed number of the upload page, measured again on Day 24 (see the log). Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files.
+**Current Day: Day 24 (begun).** The code is on GitHub: https://github.com/mohmmedabdulriyaan/gt-studio. The website is live: https://gt-studio-gths.vercel.app. Now needed from you: the speed of the upload page on the live site (Lighthouse), the test event deleted, and your OK to push. Still open from Day 23: trying the message about the daily download limit on a real phone, on a day when the limit is reached. Still open from Day 20: one speed number of the upload page, measured again on Day 24 (see the log). Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files.
 
 - The plan has 24 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -251,7 +251,7 @@ Tasks
 - [x] Check length (60 seconds) and size (200 MB) before the upload begins
 - [x] Upload in small parts and repeat only the part that failed
 - [x] Add a cancel button, and a warning before closing the page during an upload
-- [x] Keep the phone's screen on while uploading (phones allow this only on the live https site, so it is confirmed on Day 24)
+- [x] Keep the phone's screen on while uploading (phones allow this only on the live https site; confirmed there on Day 24)
 - [x] Show a still picture for each clip, and enforce the limits: exactly 1 clip for a reel, up to 200 photos and 50 clips for a YouTube video
 
 Done when
@@ -517,7 +517,7 @@ Tasks
 - [ ] Remove test accounts and test data, and write a short "if something breaks" page
 
 Done when
-- [ ] The site opens on your phone using mobile data
+- [x] The site opens on your phone using mobile data
 - [x] The live site tells browsers to always use https (the header HSTS, which Vercel adds)
 - [ ] Lighthouse for the upload page on the live site: at least 90 (from Day 20)
 - [x] You upload from your phone, and the render laptop renders a job started on the live site
@@ -556,7 +556,9 @@ Done when
 - **New name:** you wanted the address to match the app's name. The website is now `gt-studio-gths` on Vercel, and the repo is `gt-studio` on GitHub (gt-studio.vercel.app belongs to somebody else). The old addresses forward to the new ones. The folder on this laptop keeps its name.
 - **The website is live** at https://gt-studio-gths.vercel.app, in Mumbai. It reaches the database, sends visitors without a login to the login page, and always uses https. Lighthouse for the login page: 100 for speed and 100 for accessibility.
 - **The whole way works on the live site:** you uploaded from your phone, the laptop made the reel in 3 minutes, you approved and downloaded it, and it plays in WhatsApp.
-- The demo event is made again on the live site.
+- That was on mobile data, and the phone's screen stayed on during the upload.
+- The demo event is made again on the live site, and you approved both videos. The demo login exists. In the database it sees only this event, and five kinds of changes with it changed nothing.
+- Lighthouse for the Events page on the live site: 98 for speed, 100 for accessibility. SEO is 63 on purpose: search engines are told not to list the site.
 - The live bucket exists, and the render laptop can write, read and delete there. The keep-alive got its first green tick on GitHub.
 
 ### 27 Dec 2026: Day 23, finished
