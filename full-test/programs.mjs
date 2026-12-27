@@ -62,12 +62,12 @@ export async function startEverything() {
   mkdirSync(work, { recursive: true });
 
   const { tables } = await startSupabase(PORTS.supabase);
-  const { files, limit } = await startStorage(PORTS.storage, website);
+  const { files, limit, allowed } = await startStorage(PORTS.storage, website);
   await promisify(execFile)(process.execPath, [next, "build"], { cwd: frontend, env: settings });
   start("Website", process.execPath, [next, "start", "-p", String(PORTS.website)], frontend);
   start("Render worker", python, ["-u", join(import.meta.dirname, "start_worker.py")], project);
   await waitForWebsite();
-  return { tables, files, limit };
+  return { tables, files, limit, allowed };
 }
 
 /** What the website and the worker said, for finding out why something failed */

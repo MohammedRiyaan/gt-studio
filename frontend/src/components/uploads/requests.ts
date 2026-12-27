@@ -35,6 +35,16 @@ export async function ask(
   throw response.ok || response.status >= 500 ? new Error(problem) : new Refused(problem);
 }
 
+/**
+ * The storage only takes files from the website addresses on its list (docs/storage.md, step 2). For all others the
+ * browser just says "no answer", as without internet. Our own server can find out which of the two it is.
+ */
+const isRefusedAddress = () =>
+  ask("POST", "/api/upload-address", {}).then(
+    ({ isAllowed }) => !isAllowed,
+    () => false,
+  );
+
 /** Sends a file to the storage. XMLHttpRequest is old, but fetch() can't report how much has been sent. */
 export function put(
   link: string,
@@ -46,20 +56,30 @@ export function put(
     const request = new XMLHttpRequest();
     const stop = () => request.abort();
     let timer: ReturnType<typeof setTimeout>;
+    let hasBegun = false;
     const watch = () => {
       clearTimeout(timer);
       timer = setTimeout(stop, LONGEST_SILENCE);
     };
     request.upload.onprogress = ({ loaded }) => {
       watch();
+      hasBegun ||= loaded > 0;
       onProgress?.(loaded);
     };
-    request.onloadend = () => {
+    request.onloadend = async () => {
       clearTimeout(timer);
       cancel?.removeEventListener("abort", stop);
-      if (request.status === 200) resolve();
+      if (request.status === 200) return resolve();
+      if (request.status !== 0) return reject(new Error("The storage didn't accept the file."));
       // Status 0: no answer at all
-      else reject(new Error(request.status === 0 ? LOST : "The storage didn't accept the file."));
+      if (hasBegun || cancel?.aborted || !(await isRefusedAddress())) {
+        return reject(new Error(LOST));
+      }
+      reject(
+        new Refused(
+          `The storage doesn't accept files from ${location.origin} yet. See docs/storage.md, step 2.`,
+        ),
+      );
     };
     request.open("PUT", link);
     if (type) request.setRequestHeader("Content-Type", type);

@@ -32,7 +32,7 @@ function check(isRight, problem) {
 async function run() {
   let started;
   await step("Build and start the website", async () => (started = await startEverything()));
-  const { tables, files, limit } = started;
+  const { tables, files, limit, allowed } = started;
 
   browser = await chromium.launch({ channel: "chrome" });
   const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
@@ -60,10 +60,10 @@ async function run() {
     await page.getByRole("link", { name: title }).click();
     await page.getByRole("heading", { level: 1, name: title }).waitFor();
   };
-  const addFiles = async (names) => {
+  const addFiles = async (names, isMany = names.length > 1) => {
     // Through the real button and the browser's window for choosing files
     const [chooser] = await Promise.all([page.waitForEvent("filechooser"), button(/^Choose /).click()]);
-    check(chooser.isMultiple() === names.length > 1, "The number of files that can be chosen at once is wrong.");
+    check(chooser.isMultiple() === isMany, "The number of files that can be chosen at once is wrong.");
     await chooser.setFiles(names.map((name) => join(demo, name)));
     for (const name of names) await page.getByRole("button", { name: new RegExp(`^Open .*${name}`) }).waitFor();
   };
@@ -88,9 +88,34 @@ async function run() {
     await button("Create event").click();
     await page.getByRole("heading", { level: 1, name: EVENT }).waitFor();
   });
-  await step("YouTube video: choose photos and a clip together, and upload them", async () => {
+  await step("If the storage doesn't know the website's address, the upload says so, and goes on later", async () => {
     await createVideo(/YouTube/, "Photos of the test");
-    await addFiles(["demo-school.jpg", "demo-kites.jpg", "demo-iphone.heic", "demo-clip-sideways.mp4"]);
+    const before = complaints.length;
+    allowed.site = "http://192.168.0.7:3000";
+    const [chooser] = await Promise.all([page.waitForEvent("filechooser"), button("Choose photos and clips").click()]);
+    await chooser.setFiles(join(demo, "demo-school.jpg"));
+    await page.getByText(/^The storage doesn't accept files from http:\/\/localhost:3009 yet/).waitFor();
+    await page.screenshot({ path: join(results, "address.png") });
+    allowed.site = website;
+    await button("Try again").click();
+    await page.getByRole("button", { name: /^Open .*demo-school/ }).waitFor();
+    complaints.length = before; // The browser complains about the refused files. That is on purpose.
+  });
+  await step("A connection that breaks for a moment isn't blamed on the address, and the upload goes on", async () => {
+    const before = complaints.length;
+    let broken = 0;
+    await page.route(`${storageAddress}/**`, (route) =>
+      route.request().method() === "PUT" && !broken++ ? route.abort() : route.continue(),
+    );
+    const question = page.waitForResponse(`${website}/api/upload-address`);
+    await addFiles(["demo-kites.jpg"], true);
+    check((await (await question).json()).isAllowed === true, "The website thinks that its address is refused.");
+    check(!(await page.getByText(/^The storage doesn't accept/).count()), "The address is blamed.");
+    await page.unroute(`${storageAddress}/**`);
+    complaints.length = before;
+  });
+  await step("YouTube video: choose photos and a clip together, and upload them", async () => {
+    await addFiles(["demo-iphone.heic", "demo-clip-sideways.mp4"]);
     check(tables.media.length === 4, `The database has ${tables.media.length} files, not 4.`);
     check(
       tables.media.every((one) => one.thumbnail_key),

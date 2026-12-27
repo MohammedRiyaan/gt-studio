@@ -498,6 +498,12 @@ Done when
 
 ## Daily Log
 
+### 27 Dec 2026: after Day 22, uploads from the phone stayed at 0%
+- **Cause:** the storage only takes files from the addresses on its list. Your Wi-Fi gave the laptop a new address (192.168.0.7 became 192.168.0.6), and the new one wasn't on the list. To the browser that looks like a broken connection, so the page kept trying without a word.
+- **You need to do one thing:** repeat step 2 of `docs/storage.md` (`npm run setup:storage`) with a temporary key. It now puts every address of your Wi-Fi on the list, so a new address there no longer matters. In another Wi-Fi, repeat it.
+- The upload page now says at once that the storage doesn't accept the address, and where the steps are. An ordinary broken connection still just tries again.
+- Tests: the full test passes with two new steps (a refused address, and a connection that breaks for a moment). The question to the real storage gives the right answer for three addresses. **Not tested:** the longer list in the real storage, because only your temporary key can set it.
+
 ### 27 Dec 2026: Day 22, demo event and README
 - **The last screen of the videos** now says "Thank you for watching" instead of the name of the music, as you asked. The licence of the music (CC BY 4.0) still asks for the credit, so **put the credit line below every post**. The website shows it next to an approved video. Older videos keep the old ending until they are rendered again.
 - **"Downloads today" is fixed.** It only counted renders, but watching and downloading a video also uses the daily limit. Now watching a video, listening to a clip, looking at a large photo and downloading count too. It is an estimate, and it starts from today: what you watched before can't be known.

@@ -27,6 +27,20 @@ export function uploadLink(key: string, type: string, bytes: number) {
   });
 }
 
+/** Whether the storage takes files that a browser sends from this website address: the same question a browser asks. */
+export async function mayUploadFrom(site: string) {
+  const answer = await askStorage(await sign("PUT", "uploads/check/address.txt", 60), {
+    method: "OPTIONS",
+    headers: {
+      Origin: site,
+      "Access-Control-Request-Method": "PUT",
+      "Access-Control-Request-Headers": "content-type",
+    },
+  });
+  const allowed = answer.headers.get("Access-Control-Allow-Origin");
+  return allowed === site || allowed === "*";
+}
+
 /**
  * Shows one file. The link stops working after 30 to 60 minutes. It stays the same for half an hour,
  * so a phone doesn't load the same picture again each time the page is refreshed.

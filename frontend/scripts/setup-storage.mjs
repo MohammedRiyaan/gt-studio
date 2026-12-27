@@ -15,19 +15,28 @@ if (!S3_ENDPOINT || !S3_REGION || !S3_BUCKET) {
 const endpoint = S3_ENDPOINT.includes("://") ? S3_ENDPOINT : `https://${S3_ENDPOINT}`;
 
 // The website addresses that may upload. Without an address: this laptop, also when opened from a phone on the same Wi-Fi.
+// The Wi-Fi gives the laptop another last number from time to time (192.168.0.7, then 192.168.0.6), so all of them are
+// on the list. That is safe: nobody can upload without a link, and only the logged-in admin gets links.
 const wifi = Object.values(networkInterfaces())
   .flat()
   .filter(({ family, internal }) => family === "IPv4" && !internal)
-  .map(({ address }) => address);
+  .flatMap(({ address }) => {
+    const network = address.slice(0, address.lastIndexOf(".") + 1);
+    return Array.from({ length: 254 }, (_, i) => `${network}${i + 1}`);
+  });
 const sites = process.argv.slice(2);
 if (sites.length === 0) sites.push(...["localhost", ...wifi].map((name) => `http://${name}:3000`));
 
-const cors = `<CORSConfiguration><CORSRule>
-  ${sites.map((site) => `<AllowedOrigin>${new URL(site).origin}</AllowedOrigin>`).join("")}
+// One rule may only have about 1,000 letters, so the addresses are split into groups.
+const groups = [];
+for (let i = 0; i < sites.length; i += 20) groups.push(sites.slice(i, i + 20));
+const corsRule = (group) => `<CORSRule>
+  ${group.map((site) => `<AllowedOrigin>${new URL(site).origin}</AllowedOrigin>`).join("")}
   <AllowedMethod>PUT</AllowedMethod>
   <AllowedHeader>content-type</AllowedHeader>
   <MaxAgeSeconds>3600</MaxAgeSeconds>
-</CORSRule></CORSConfiguration>`;
+</CORSRule>`;
+const cors = `<CORSConfiguration>${groups.map(corsRule).join("")}</CORSConfiguration>`;
 
 // Backblaze hides a file after 30 days and deletes it 1 day later. It needs the second rule together with the first.
 // The last one removes the parts of uploads that were never finished. Finished videos are not in uploads/, so they stay.
@@ -55,7 +64,7 @@ const storage = new AwsClient({
 await save("cors", cors);
 await save("lifecycle", lifecycle);
 console.log(`\nDone.
-- These addresses may upload: ${sites.join(", ")}
+- These addresses may upload: ${sites.length > 9 ? `${sites[0]} and every address in this Wi-Fi` : sites.join(", ")}
 - Everything in uploads/ is deleted after 30 days (it can take a day longer).
 Now delete the temporary key on backblaze.com.`);
 

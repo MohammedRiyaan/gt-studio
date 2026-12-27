@@ -10,7 +10,9 @@ export function startStorage(port, website) {
   const uploads = new Map(); // files that are sent in parts
   const limit = { isReached: false }; // the free downloads of the day. The test can use them up.
 
-  const cors = { "Access-Control-Allow-Origin": website, "Access-Control-Allow-Headers": "content-type" };
+  const allowed = { site: website }; // the only address that may upload. The test can change it.
+
+  const cors = () => ({ "Access-Control-Allow-Origin": allowed.site, "Access-Control-Allow-Headers": "content-type" });
   const etag = (content) => `"${crypto.createHash("md5").update(content).digest("hex")}"`;
 
   async function answer(request) {
@@ -96,10 +98,10 @@ export function startStorage(port, website) {
       console.error(`Stand-in for the storage, ${request.method} ${request.url}:`, error);
     }
     const length = data ? { "Content-Length": Buffer.byteLength(data) } : {};
-    response.writeHead(status, { ...cors, ...length, "Last-Modified": new Date().toUTCString(), ...headers });
+    response.writeHead(status, { ...cors(), ...length, "Last-Modified": new Date().toUTCString(), ...headers });
     response.end(request.method === "HEAD" ? undefined : data);
   });
   return new Promise((ready, failed) =>
-    server.once("error", failed).listen(port, "localhost", () => ready({ files, limit, server })),
+    server.once("error", failed).listen(port, "localhost", () => ready({ files, limit, allowed, server })),
   );
 }

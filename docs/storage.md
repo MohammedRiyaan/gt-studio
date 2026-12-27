@@ -73,9 +73,11 @@ Backblaze doesn't let a key for one bucket change the rules of that bucket. So t
 
 3. Delete the key `setup` on the same Backblaze page.
 
-This allows uploads only from this laptop's addresses, and sets the 30-day rule. The tiny files of `check:storage` (in
-`uploads/check/`) are deleted after only 1 day: that shows that such a rule really works. If the laptop gets another address in
-the Wi-Fi, uploading from the phone stops working until this step is repeated. `localhost` always works.
+This allows uploads only from this laptop and from the addresses of its Wi-Fi, and sets the 30-day rule. The tiny files of `check:storage` (in
+`uploads/check/`) are deleted after only 1 day: that shows that such a rule really works.
+
+In **another Wi-Fi** (or with a new router), uploading from the phone says "The storage doesn't accept files from ... yet".
+Then repeat this step there. `localhost` always works.
 
 ### 3. The website's own key
 
