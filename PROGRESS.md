@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 21** (say `Start Day 21`; it needs photos and clips from one past event). Still open from Day 20: one speed number of the upload page, measured again on Day 24 (see the log). Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files. One check of Day 17 moved to Day 21: a YouTube video on the phone.
+**Current Day: Day 22** (say `Start Day 22`). Still open from Day 20: one speed number of the upload page, measured again on Day 24 (see the log). Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files. Still open from Day 21: deleting the trial media, and a YouTube video that plays on the phone (both on Day 23).
 
 - The plan has 24 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -384,17 +384,17 @@ Done when
 **Needed from you:** Photos and clips from one past event.
 
 Tasks
-- [ ] You run the event yourself on your phone, from upload to download
-- [ ] Tune the blur and duplicate limits
-- [ ] Tune scene timing and music volume
-- [ ] Fix the problems you run into
-- [ ] Delete the trial media from storage and the laptops
+- [x] You run the event yourself on your phone, from upload to download (the download was only seen on the laptop)
+- [x] Tune the blur and duplicate limits (you were happy with both videos, so nothing was changed)
+- [x] Tune scene timing and music volume (the same)
+- [x] Fix the problems you run into
+- [ ] Delete the trial media from storage and the laptops (you decided to keep it for now; moved to Day 23)
 
 Done when
-- [ ] You would post both videos as they are
-- [ ] You finished every step on your phone without my help
-- [ ] The trial media is gone, and none of it is in Git
-- [ ] A YouTube video is approved and downloaded on your phone, and plays (moved from Day 17)
+- [x] You would post both videos as they are
+- [ ] You finished every step on your phone without my help (all but one: after a change of the Wi-Fi address, uploading needed a setup command. The live site won't have this problem)
+- [ ] The trial media is gone, and none of it is in Git (none is in Git; deleting it moved to Day 23)
+- [ ] A YouTube video is approved and downloaded on your phone, and plays (moved from Day 17; approved and downloaded on the laptop, the phone isn't confirmed; moved to Day 23)
 
 ### Day 22: Demo event and README
 **Goal:** Anyone can understand the project without seeing school data.
@@ -439,6 +439,10 @@ Tasks: checks
 - [ ] Speed: Lighthouse for the login, events and upload pages
 - [ ] Try the new messages about the daily download limit on a real phone
 - [ ] Search for leaked keys once more, also in the old `tmp/` folder (`tmp/quality/cookie.txt` wasn't checked)
+
+Left from Day 21
+- [ ] Ask whether the trial event can be deleted now. Show the list first, and let the admin save the videos to keep
+- [ ] A YouTube video downloads on your phone, and plays
 
 Tasks: after the checks
 - [ ] Fix the bugs, each with a test where possible. Then run everything: pytest, Ruff, TypeScript, ESLint, Prettier, the database tests and the full test
@@ -494,14 +498,16 @@ Done when
 
 ## Daily Log
 
-### 26 Dec 2026: Day 21, real event trial (in progress)
+### 26 Dec 2026: Day 21, real event trial (closed on 27 Dec)
 - You made a reel (21 s, 136 s of work) and a YouTube video (136 s, 189 MB, 13 minutes of work) from a real event on your phone.
 - **The finished YouTube video couldn't be loaded:** Backblaze's free plan has a daily download limit (about 1 GB), and it was used up. Every render downloads all photos and clips again: 61 + 236 + 664 MB for the three renders of this evening. It starts again at 5:30 in the morning.
 - Fixed: the website and the worker now say that the limit is reached. Before, they blamed the internet or the keys. The full test has a new step for it. Not checked on a real phone yet.
 - Built, as you asked: the page "Start render" says how much the render downloads, and whether today's free downloads are probably enough. It only informs. The full test covers it. Not checked on a real phone yet.
 - Built on 27 Dec, as you asked: "Downloads today" beside the storage on the Events page (below it on a phone). It shows what today's renders need of about 1 GB, or that the limit is reached. The full test covers it, 360 to 1440 px in both modes. Not checked on a real phone or with your real data yet.
 - You asked for a check of the whole website, a search for leaked keys and tidier folders. The key search is done and most of the code is read. Nothing was fixed or moved yet. You moved the rest to the new **Day 23**, so deploying is now Day 24.
-- Still open: how to download less (see Decisions), watching the YouTube video, and all tasks of the day.
+- 27 Dec: you watched the YouTube video and approved it. You are happy with both videos, so no limit, timing or volume was changed.
+- You closed the day and keep the trial media for now. Deleting it, and playing a YouTube video on the phone, are now on Day 23.
+- Still open: how to download less (see Decisions).
 
 ### 26 Dec 2026: after Day 20, reels from several clips
 - You decided: a reel is no longer made from exactly one clip. Now it takes 1 to 10 clips, together up to 60 seconds.
