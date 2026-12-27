@@ -566,7 +566,7 @@ Done when
 - Lighthouse on the live site, measured once each by you: Events page 98 for speed, upload page (the video of "Phone test", with 2 clips and the finished reel) 92. Both 100 for accessibility. SEO is 63 on purpose: search engines are told not to list the site.
 - The seven commits of the day were checked for secrets and pushed. Vercel runs the version with the upload fix.
 - You deleted the event "Phone test". Checked: the database holds only the demo event, and the live storage only its 36 files (44 MB). The only logins are yours and the demo account.
-- **Not tested:** the "Forgot password" e-mail on the live site, the demo login by hand in the browser, Safari and a real iPhone.
+- You tested three more things yourself, and all of them work: the "Forgot password" e-mail on the live site, logging in with the demo account, and Safari on a real iPhone.
 - The live bucket exists, and the render laptop can write, read and delete there. The keep-alive got its first green tick on GitHub.
 
 ### 27 Dec 2026: Day 23, finished
