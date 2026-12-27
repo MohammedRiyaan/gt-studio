@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 24 (begun).** The code is on GitHub: https://github.com/mohmmedabdulriyaan/gt-studio. The website is live: https://gt-studio-gths.vercel.app. Now needed from you: the speed of the upload page on the live site (Lighthouse), the test event deleted, and your OK to push. Still open from Day 23: trying the message about the daily download limit on a real phone, on a day when the limit is reached. Still open from Day 20: one speed number of the upload page, measured again on Day 24 (see the log). Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files.
+**Current Day: Day 24 (begun).** The code is on GitHub: https://github.com/mohmmedabdulriyaan/gt-studio. The website is live: https://gt-studio-gths.vercel.app. One point is left: you delete the event "Phone test" on the website, or decide to keep it. Still open from Day 23: trying the message about the daily download limit on a real phone, on a day when the limit is reached. Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files.
 
 - The plan has 24 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -373,7 +373,7 @@ Tasks
 
 Done when
 - [x] You like the new look on your phone and on a laptop
-- [ ] Lighthouse (mobile) gives at least 90 for performance and accessibility on the login, events and upload pages (all but one: the upload page gets 86-88 for performance in the standard test, and 98 with a really slowed-down connection; measured again on the live site, Day 24)
+- [x] Lighthouse (mobile) gives at least 90 for performance and accessibility on the login, events and upload pages (the upload page got 86-88 on the laptop on Day 20, and 92 on the live site on Day 24)
 - [x] You can do everything on a phone and on a tablet without sideways scrolling
 - [x] The full-path test passes with one command
 - [x] The security checklist in the Daily Log has no open items
@@ -519,7 +519,7 @@ Tasks
 Done when
 - [x] The site opens on your phone using mobile data
 - [x] The live site tells browsers to always use https (the header HSTS, which Vercel adds)
-- [ ] Lighthouse for the upload page on the live site: at least 90 (from Day 20)
+- [x] Lighthouse for the upload page on the live site: at least 90 (from Day 20): 92 for speed, 100 for accessibility
 - [x] You upload from your phone, and the render laptop renders a job started on the live site
 - [x] An approved reel downloads and plays in WhatsApp
 - [x] The keep-alive workflow shows a green tick on GitHub
@@ -563,7 +563,9 @@ Done when
 - I can't see which of the two happened on your phone. Both were reproduced on the computer only; the new code hasn't been tried on real mobile data.
 - The full test now also uploads over a slow line and lets the storage refuse a piece. Full test: 28 steps, all fine. One step of the test itself loaded a page again too early when the computer was busy; it waits now.
 - The demo event is made again on the live site, and you approved both videos. The demo login exists. In the database it sees only this event, and five kinds of changes with it changed nothing.
-- Lighthouse for the Events page on the live site: 98 for speed, 100 for accessibility. SEO is 63 on purpose: search engines are told not to list the site.
+- Lighthouse on the live site, measured once each by you: Events page 98 for speed, upload page (the video of "Phone test", with 2 clips and the finished reel) 92. Both 100 for accessibility. SEO is 63 on purpose: search engines are told not to list the site.
+- The seven commits of the day were checked for secrets and pushed. Vercel runs the version with the upload fix.
+- **Not tested:** the "Forgot password" e-mail on the live site, the demo login by hand in the browser, Safari and a real iPhone.
 - The live bucket exists, and the render laptop can write, read and delete there. The keep-alive got its first green tick on GitHub.
 
 ### 27 Dec 2026: Day 23, finished
