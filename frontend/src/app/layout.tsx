@@ -21,14 +21,22 @@ export const metadata: Metadata = {
   description: "Turns school event photos and clips into finished videos.",
   // The site is private, so ask search engines not to list it.
   robots: { index: false, follow: false },
-  // What WhatsApp and others show when somebody shares the link. The picture is opengraph-image.png in this folder.
-  // Every page shows the same, so a shared link says nothing about an event.
+  // What WhatsApp and others show when somebody shares the link. The picture is public/cover.jpg.
+  // Every page shows the same, so a shared link says nothing about an event. For the large picture in WhatsApp, keep
+  // the file under 100 KB and 1200 x 630. After a change give it a new name, because WhatsApp remembers old ones.
   metadataBase: new URL("https://gt-studio-gths.vercel.app"),
   openGraph: {
     type: "website",
+    url: "/",
     siteName: "GT Studio",
     title: "GT Studio",
     description: "The video studio of Golden Threshold High School.",
+    images: {
+      url: "/cover.jpg",
+      width: 1200,
+      height: 630,
+      alt: "The school's crest rises like the sun behind drawn students with kites.",
+    },
   },
   twitter: { card: "summary_large_image" },
 };

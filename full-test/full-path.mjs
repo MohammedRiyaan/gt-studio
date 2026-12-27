@@ -88,9 +88,9 @@ async function run() {
     const head = (await answer.text()).split("</head>")[0];
     const read = (name) => new RegExp(`property="og:${name}" content="([^"]+)"`).exec(head)?.[1];
     check(read("title") === "GT Studio", `The title is ${read("title")}`);
-    const { pathname, search } = new URL(read("image"));
-    const picture = await fetch(website + pathname + search, { redirect: "manual" });
-    check(picture.headers.get("content-type") === "image/png", `No picture, but status ${picture.status}`);
+    const { pathname } = new URL(read("image"));
+    const picture = await fetch(website + pathname, { redirect: "manual" });
+    check(picture.headers.get("content-type") === "image/jpeg", `No picture, but status ${picture.status}`);
   });
   await step("Log in", async () => {
     await page.getByLabel("Email").fill(ADMIN.email);

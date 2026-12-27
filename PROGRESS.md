@@ -546,7 +546,8 @@ Done when
 ## Daily Log
 
 ### 27 Dec 2026: after Day 24, a picture for shared links
-- You asked for it: a shared link now shows the crest over the students, "GT Studio" and one line of text, instead of only the address. The picture is `frontend/src/app/opengraph-image.png` (1200 x 630, 180 KB), made from the login page. The middle also works as a small square.
+- You asked for it: a shared link now shows the crest over the students, "GT Studio" and one line of text, instead of only the address. The picture is `frontend/public/cover.jpg` (1200 x 630, under 100 KB), made from the login page. The middle also works as a small square.
+- The first version showed only small in WhatsApp. A website whose picture shows large differed in three things, so all three were changed: a smaller file with full colours, a simple address for it, and the page's main address (`og:url`). Which one decides isn't known.
 - Every page shows the same picture and title, so a shared link says nothing about an event.
 - If the website's address changes, change it in `frontend/src/app/layout.tsx` (`metadataBase`) too.
 - Full test: 29 steps, all fine. One of them is new: WhatsApp gets the picture without a login.
