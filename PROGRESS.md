@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 23** (say `Start Day 23` in a new session). Still open from Day 22: you make the demo login (`database/README.md`), and the first upload from a real phone since the Wi-Fi address changed (on Day 24 with the live address, or earlier after `npm run setup:storage`). Still open from Day 20: one speed number of the upload page, measured again on Day 24 (see the log). Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files. Still open from Day 21: deleting the trial media, and a YouTube video that plays on the phone (both on Day 23).
+**Current Day: Day 23, part 1** (say `Start Day 23 part 1` in a new session). Still open from Day 22: you make the demo login (`database/README.md`), and the first upload from a real phone since the Wi-Fi address changed (on Day 24 with the live address, or earlier after `npm run setup:storage`). Still open from Day 20: one speed number of the upload page, measured again on Day 24 (see the log). Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files. Still open from Day 21: deleting the trial media, and a YouTube video that plays on the phone (both on Day 23).
 
 - The plan has 24 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -413,13 +413,15 @@ Done when
 ### Day 23: Final checks before deploying
 **Goal:** Every bug we can find is fixed, the folders are tidy, and you have an honest rating of the design.
 
-**Start it in a new session**, after Day 22. These checks began on 26 Dec 2026 and stopped halfway, so this list holds all that is left.
+**Two parts, each in its own new session** (you decided this on 27 Dec): first `Start Day 23 part 1`, then `Start Day 23 part 2`. These checks began on 26 Dec 2026 and stopped halfway, so this list holds all that is left.
 Your rules for this day: bugs are fixed right away. The design is only rated and listed: nothing in it changes before you say so.
 
 Already done on 26 Dec 2026
 - [x] Full test on the latest code: passed (100 s)
 - [x] Search for leaked keys: the real values from the three `.env` files were compared with all project files, every version in Git and the website build. None was found. The only match is a made-up key in `full-test/`. There is no GitHub connection yet.
 - [x] Read the website's code: pages, forms, uploads, login, API routes and database questions
+
+#### Part 1: checks and fixing bugs
 
 Suspected bugs, found by reading (none is fixed; first confirm each one in the browser)
 - [ ] When a small picture can't load (for example, the daily limit is reached), its tile stays blank. The lists show a symbol instead (`media-grid.tsx`, `SmallPicture`)
@@ -440,20 +442,28 @@ Tasks: checks
 - [ ] Try the new messages about the daily download limit on a real phone
 - [ ] Search for leaked keys once more, also in the old `tmp/` folder (`tmp/quality/cookie.txt` wasn't checked)
 
+Tasks: after the checks
+- [ ] Fix the bugs, each with a test where possible. Then run everything: pytest, Ruff, TypeScript, ESLint, Prettier, the database tests and the full test
+
+Part 1 is done when
+- [ ] Every suspected bug is fixed, or shown not to be one
+- [ ] All tests pass on the final code
+- [ ] No key and no student media is in the project files that Git saves, or in its history
+
+#### Part 2: folders, texts and the design rating
+
 Left from Day 21
 - [ ] Ask whether the trial event can be deleted now. Show the list first, and let the admin save the videos to keep
 - [ ] A YouTube video downloads on your phone, and plays
 
-Tasks: after the checks
-- [ ] Fix the bugs, each with a test where possible. Then run everything: pytest, Ruff, TypeScript, ESLint, Prettier, the database tests and the full test
+Tasks
 - [ ] Tidy the folders: list what could move or go (`tmp/`, old demo videos in `backend/output/`, caches, the many files in `components/events/`), and ask before deleting anything
 - [ ] Correct old texts: `CLAUDE.md` and `PROGRESS.md` must agree with the app
 - [ ] Rate the design: accessibility, speed, colours, screen sizes and code out of 20, usability out of 40, and look for signs of AI slop
+- [ ] Run all tests again if part 2 changed any code or moved any file
 
-Done when
-- [ ] Every suspected bug is fixed, or shown not to be one
-- [ ] All tests pass on the final code
-- [ ] No key and no student media is in the project files that Git saves, or in its history
+Part 2 is done when
+- [ ] The folders are tidy, and nothing was deleted without your OK
 - [ ] You have the ratings and a short list of design problems, and you chose what to change
 
 ### Day 24: Deploy
@@ -1019,3 +1029,4 @@ None yet.
 | 27 Dec 2026 | The videos end with "Thank you for watching" and no longer name the music | You asked for it. The credit line goes below every post instead |
 | 27 Dec 2026 | "Downloads today" counts what the browser has loaded, in small steps | Backblaze doesn't tell how much of the daily limit is used, so an estimate is the best there is |
 | 27 Dec 2026 | The demo login can't change its password or email | Its password is shared with visitors, so one of them could lock out all others |
+| 27 Dec 2026 | Day 23 has two parts: first the checks and the bugs, then folders, texts and the design rating | You asked for it. It is too much for one session |
