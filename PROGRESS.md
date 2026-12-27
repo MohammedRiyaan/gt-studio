@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: 25, built and tested on this laptop. Still open: your OK to push it, then your test on the phone.** Days 1 to 24 are finished, and the website is live (27 Dec 2026). The code is on GitHub: https://github.com/mohmmedabdulriyaan/gt-studio. The website is live: https://gt-studio-gths.vercel.app. Still open from Day 23: trying the message about the daily download limit on a real phone, on a day when the limit is reached. Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files.
+**Current Day: none. All 25 days are built, and the website is live and can be installed as an app (27 Dec 2026).** The code is on GitHub: https://github.com/mohmmedabdulriyaan/gt-studio. The website is live: https://gt-studio-gths.vercel.app. Still open from Day 23: trying the message about the daily download limit on a real phone, on a day when the limit is reached. Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files.
 
 - The plan has 25 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -538,8 +538,8 @@ Tasks
 Done when
 - [x] Chrome on this laptop says that the website can be installed
 - [x] The full test passes
-- [ ] The app is installed on your phone from the live site and opens full screen (after the push)
-- [ ] In the installed app: log in, upload a clip, play a video, and download one
+- [x] The app is installed on your phone from the live site and opens full screen
+- [x] In the installed app: log in, upload a clip, play a video, and download one
 
 ### Later (not in this plan)
 - "Your video is ready" messages on the phone. This needs changes in the website, the database and the worker.
@@ -563,13 +563,13 @@ Done when
 
 ## Daily Log
 
-### 27 Dec 2026: Day 25, an app for the phone
+### 27 Dec 2026: Day 25, finished: an app for the phone
 - Built: phones can install the website as an app. It has the gold GT as its icon and opens on Events without the browser's bars. It is the same website, so it updates itself with every push.
 - The icon on iPhones changed from the full crest to the gold GT too. The icon in the browser tab is unchanged.
 - The login check sent the manifest to the login page, so no phone could have read it. That one file is now open to everybody. It holds only the app's name, description, colours and icons.
 - Nothing is stored on the phone for use without internet, because the pages show students.
 - Checked: Chrome's own install check has no complaints, no sideways scrolling on the login page at all five widths, and the full test passes (30 steps, one of them new).
-- **Not tested:** a real phone. Look closely at the download on an iPhone, because installed apps may handle files differently from Safari.
+- Pushed with your OK, and live. You installed it on your phone and tested it: everything works.
 
 ### 27 Dec 2026: after Day 24, a picture for shared links
 - You asked for it: a shared link now shows the crest over the students, "GT Studio" and one line of text, instead of only the address. The picture is `frontend/public/cover.jpg` (1200 x 630, under 100 KB), made from the login page. The middle also works as a small square.
