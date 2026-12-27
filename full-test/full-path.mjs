@@ -43,7 +43,7 @@ function check(isRight, problem) {
 async function run() {
   let started;
   await step("Build and start the website", async () => (started = await startEverything()));
-  const { tables, files, limit, allowed } = started;
+  const { tables, files, limit, allowed, busy } = started;
 
   browser = await chromium.launch({ channel: "chrome" });
   const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
@@ -173,8 +173,31 @@ async function run() {
   });
   await step("Reel: choose two clips together, and upload them", async () => {
     await createVideo(/Reel/, REEL);
+    // The storage refuses a part, so it is sent again. On a slow line, the percentage must not go backwards then.
+    const before = complaints.length;
+    busy.times = 1;
+    const network = await page.context().newCDPSession(page);
+    const slow = { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: 400_000 }; // bytes a second
+    await network.send("Network.emulateNetworkConditions", slow);
+    await page.evaluate(() => {
+      window.percentages = [];
+      new MutationObserver(() => {
+        // Next.js keeps the page before this one hidden, with its own bar.
+        const bars = [...document.querySelectorAll('progress[aria-label="Upload"]')];
+        const bar = bars.find((one) => one.checkVisibility());
+        if (bar && bar.value !== window.percentages.at(-1)) window.percentages.push(bar.value);
+      }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["value"] });
+    });
     await addFiles(["demo-clip-upright.mp4", "demo-clip-sideways.mp4"]);
     await page.getByText(/2\sclips, 0:40 of up to 1:00/).waitFor();
+    const shown = await page.evaluate(() => window.percentages);
+    check(busy.times === 0 && shown.length > 5, "No part was refused, so this tested nothing.");
+    await network.detach(); // The line is fast again
+    check(
+      shown.every((percent, i) => !i || percent >= shown[i - 1]),
+      `The percentage goes backwards: ${shown}`,
+    );
+    complaints.length = before;
   });
   await step("The list shows the clips' details before the render", async () => {
     await link(EVENT).click();
@@ -421,6 +444,7 @@ async function run() {
     await page.getByRole("alert").filter({ hasText: reason }).waitFor();
     await page.screenshot({ path: join(results, "limit-clip.png") });
     await link(NEW_TITLE).click();
+    await page.getByRole("heading", { level: 1, name: NEW_TITLE }).waitFor(); // Or the wrong page is loaded again
 
     // "Retry" asks first. For a moment, the finished render plays one that has failed.
     const real = { ...job };

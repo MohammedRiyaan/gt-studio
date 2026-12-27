@@ -556,7 +556,12 @@ Done when
 - **New name:** you wanted the address to match the app's name. The website is now `gt-studio-gths` on Vercel, and the repo is `gt-studio` on GitHub (gt-studio.vercel.app belongs to somebody else). The old addresses forward to the new ones. The folder on this laptop keeps its name.
 - **The website is live** at https://gt-studio-gths.vercel.app, in Mumbai. It reaches the database, sends visitors without a login to the login page, and always uses https. Lighthouse for the login page: 100 for speed and 100 for accessibility.
 - **The whole way works on the live site:** you uploaded from your phone, the laptop made the reel in 3 minutes, you approved and downloaded it, and it plays in WhatsApp.
-- That was on mobile data, and the phone's screen stayed on during the upload.
+- The site opened on the phone over mobile data, and the upload began there. It was slow and the percentage went backwards, so you switched to Wi-Fi and finished it there. The phone's screen stayed on. Real events will be uploaded over Wi-Fi.
+- Two bugs in slow uploads, found because of that and fixed:
+  1. When a piece of a clip has to be sent again, the percentage fell back (34% to 0% in my test). Now it waits until the piece has caught up.
+  2. A piece was given up after 30 seconds of silence. On a slow line the browser says "all sent" long before everything has arrived, so good pieces were thrown away and sent again. Now it waits up to 3 minutes for the storage's answer. On a line of 10 KB a second, the old code gave up after 37 s, the new code arrived after 41 s.
+- I can't see which of the two happened on your phone. Both were reproduced on the computer only; the new code hasn't been tried on real mobile data.
+- The full test now also uploads over a slow line and lets the storage refuse a piece. Full test: 28 steps, all fine. One step of the test itself loaded a page again too early when the computer was busy; it waits now.
 - The demo event is made again on the live site, and you approved both videos. The demo login exists. In the database it sees only this event, and five kinds of changes with it changed nothing.
 - Lighthouse for the Events page on the live site: 98 for speed, 100 for accessibility. SEO is 63 on purpose: search engines are told not to list the site.
 - The live bucket exists, and the render laptop can write, read and delete there. The keep-alive got its first green tick on GitHub.

@@ -3,6 +3,9 @@ import { Refused } from "./keep-trying";
 // The two kinds of requests that an upload needs: questions to our own server, and files to the storage.
 
 const LONGEST_SILENCE = 30_000; // milliseconds. A dead connection often gives no error, it just stops.
+// The browser says "all sent" when the end of a file is still waiting in the phone. On a slow network it takes long
+// until that has arrived, and nothing more is heard until the storage answers.
+const LONGEST_WAIT_FOR_ANSWER = 180_000;
 const LOST = "The connection was lost.";
 
 /** The file isn't in the storage, or its parts are gone. Only starting from the beginning can help. */
@@ -57,12 +60,12 @@ export function put(
     const stop = () => request.abort();
     let timer: ReturnType<typeof setTimeout>;
     let hasBegun = false;
-    const watch = () => {
+    const watch = (longest = LONGEST_SILENCE) => {
       clearTimeout(timer);
-      timer = setTimeout(stop, LONGEST_SILENCE);
+      timer = setTimeout(stop, longest);
     };
-    request.upload.onprogress = ({ loaded }) => {
-      watch();
+    request.upload.onprogress = ({ loaded, total }) => {
+      watch(loaded === total ? LONGEST_WAIT_FOR_ANSWER : LONGEST_SILENCE);
       hasBegun ||= loaded > 0;
       onProgress?.(loaded);
     };

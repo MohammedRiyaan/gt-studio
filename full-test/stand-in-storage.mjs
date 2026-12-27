@@ -12,6 +12,8 @@ export function startStorage(port, website) {
 
   const allowed = { site: website }; // the only address that may upload. The test can change it.
 
+  const busy = { times: 0 }; // how many of the next parts of clips are refused, so they must be sent again
+
   const cors = () => ({ "Access-Control-Allow-Origin": allowed.site, "Access-Control-Allow-Headers": "content-type" });
   const etag = (content) => `"${crypto.createHash("md5").update(content).digest("hex")}"`;
 
@@ -33,6 +35,10 @@ export function startStorage(port, website) {
       return [200, `<Result><UploadId>${id}</UploadId></Result>`];
     }
     if (query.has("uploadId")) {
+      if (method === "PUT" && query.has("partNumber") && busy.times) {
+        busy.times--;
+        return [503, "<Error><Code>ServiceUnavailable</Code></Error>"];
+      }
       const id = query.get("uploadId");
       const upload = uploads.get(id);
       if (!upload) return [404, "<Error>No such upload</Error>"];
@@ -104,6 +110,6 @@ export function startStorage(port, website) {
     response.end(request.method === "HEAD" ? undefined : data);
   });
   return new Promise((ready, failed) =>
-    server.once("error", failed).listen(port, "localhost", () => ready({ files, limit, allowed, server })),
+    server.once("error", failed).listen(port, "localhost", () => ready({ files, limit, allowed, busy, server })),
   );
 }

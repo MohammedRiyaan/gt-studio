@@ -235,8 +235,9 @@ async function upload(
     if (thumbnail && !preview) change(key, { preview: URL.createObjectURL(thumbnail) });
     let shown = -1; // So the first step is always shown, also after "Try again"
     const onProgress = (part: number) => {
-      // Only whole steps of 1%, so the page isn't drawn again hundreds of times a second
-      if (Math.abs(part - shown) < 0.01 && part < 1) return;
+      // Only whole steps of 1%, so the page isn't drawn again hundreds of times a second. And only forward: when a
+      // piece broke off and is sent again, the percentage waits until it has caught up.
+      if (part - shown < 0.01 && part < 1) return;
       shown = part;
       change(key, { sent: part });
     };
