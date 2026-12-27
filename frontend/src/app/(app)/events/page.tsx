@@ -108,7 +108,8 @@ function EventBand({ event }: { event: Overview }) {
       <EventSky
         stage={stage}
         videos={videos}
-        className="grid min-h-37 content-center gap-1 edges py-5 min-[900px]:grid-cols-[7.5rem_minmax(0,1fr)_auto] min-[900px]:items-center min-[900px]:gap-6 xl:grid-cols-[9.5rem_minmax(0,1fr)_auto]"
+        // From 900 px wide: date, name, frames, status. The name takes what it needs, and the frames get the rest.
+        className="grid min-h-37 content-center gap-1 edges py-5 min-[900px]:grid-cols-[7.5rem_fit-content(36rem)_minmax(9.25rem,1fr)_auto] min-[900px]:items-center min-[900px]:gap-6 xl:grid-cols-[9.5rem_fit-content(36rem)_minmax(12.5rem,1fr)_auto]"
       >
         {/* Phones have one line for the date. Bigger screens show the day large, like in a calendar. */}
         <p className="font-medium text-date min-[900px]:hidden">{formatDay(day)}</p>
@@ -118,15 +119,15 @@ function EventBand({ event }: { event: Overview }) {
           </span>{" "}
           {month}
         </p>
-        <div className="min-w-0 max-[899px]:max-w-96 min-[900px]:pr-52 xl:pr-80">
-          <h2 className="font-serif text-[1.625rem]/[1.15] font-medium tracking-tight wrap-anywhere xl:text-[2rem]/[1.12]">
+        <div className="min-w-0 max-[899px]:max-w-96">
+          <h2 className="font-serif text-[1.625rem]/[1.15] font-medium tracking-tight text-balance wrap-anywhere xl:text-[2rem]/[1.12]">
             {name}
           </h2>
-          <p className="mt-1.5 max-w-60 text-muted min-[900px]:max-w-none">
+          <p className="mt-1.5 max-w-72 text-muted min-[900px]:max-w-none">
             {countsText(counts) || "No photos, clips or videos yet"}
           </p>
         </div>
-        <div className="mt-1 min-[900px]:mt-0 min-[900px]:w-40">
+        <div className="mt-1 min-[900px]:col-start-4 min-[900px]:mt-0 min-[900px]:w-40">
           <EventStatus stage={stage} />
         </div>
       </EventSky>

@@ -15,18 +15,22 @@ import type { VideoType } from "@/lib/event-rules";
 export function VideoPlayer({
   renderId,
   link,
+  picture,
   type,
   label,
   getLink,
 }: {
   renderId: string;
   link: string;
+  /** Stands in the player until the video plays */
+  picture?: string;
   type: VideoType;
   label: string;
   getLink: () => Promise<string | undefined>;
 }) {
   const player = useRef<HTMLVideoElement>(null);
   const [current, setCurrent] = useState(link);
+  const [poster] = useState(picture); // Also the first one, or it would be loaded again and again.
   const [hasFailed, setHasFailed] = useState(false);
   // The browser's own "paused" is already true when it reports a broken link.
   const isPlaying = useRef(false);
@@ -91,8 +95,10 @@ export function VideoPlayer({
       <canvas ref={ambient} width={32} height={18} aria-hidden="true" className="ambient" />
       <video
         ref={player}
-        // Safari shows a white box until the video plays. Starting a tiny bit later makes it show the first picture.
-        src={`${current}#t=0.001`}
+        poster={poster}
+        // Without a picture, Safari shows a white box until the video plays. Starting a tiny bit later makes it show the
+        // first moment of the video. With a picture that would only take the picture away.
+        src={poster ? current : `${current}#t=0.001`}
         width={isReel ? 1080 : 1920}
         height={isReel ? 1920 : 1080}
         aria-label={label}

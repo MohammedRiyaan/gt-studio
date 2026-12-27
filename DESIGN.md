@@ -106,6 +106,9 @@ Source Serif 4 for page titles, event names and headings. Inter for body text, l
 
 Text lines stay under about 65 characters. Numbers that change use equal-width digits.
 
+**The Last Line Rule.** No word stands alone on the last line of a text if the browser can avoid it (`text-wrap: pretty`,
+and `balance` for headings). Sizes and counts never break between the number and its unit.
+
 ## Layout
 
 - Phone first. The menu is at the bottom on phones and at the top right from 768 px.
@@ -122,13 +125,15 @@ nearly square (3-4 px), like picture frames. Only what is pressed is round (12 p
 and checkboxes with a box around them. So a button is never mistaken for a picture or a label.
 
 **Frames** stand for videos: a tall one is a reel, a wide one is a YouTube video. Empty means not approved yet, filled
-with light means approved.
+with light means approved. In a sky, the newest stands on the right. There are at most five, and never more than fit beside
+the words. A number says how many are left ("+13").
 
 ## The drawn scenes
 
 - **Login:** the crest rises like the sun, students run in, fly kites and lift a cup. Two counters turn like number
   wheels up to how many reels and YouTube videos were made. A counter at zero isn't shown. After logging in, the view
-  flies into the light.
+  flies into the light. On a laptop, and on a phone held sideways, the form stands beside the picture. Otherwise it stands
+  below, where the sky ends in the colour of the page.
 - **Events:** a band of sky for each event, with four steps: New, In progress, Ready to check, Approved. The light comes
   up once, on the first visit.
 - **Uploads:** students let the photos fly like kites. Each picture climbs as far as it has been sent, at most three at
@@ -145,7 +150,8 @@ A scene moves only for a few seconds, or while something is really happening. It
 
 - **Button:** main, secondary, quiet and danger. One main button per screen. While working it keeps its place, shows a
   spinner and says what it is doing. It gets a little smaller at the moment of pressing. Under the mouse, a main button
-  gets a soft shadow. A link that looks like a button shows a spinner when its page takes long.
+  gets a soft shadow. A link that looks like a button shows a spinner when its page takes long. At the left of a page, the
+  icon of a quiet button lines up with the text, and its ground begins at the edge of a phone's screen, never outside.
 - **Text field and Select:** a quiet ground with a line below, which turns gold from the middle when you type. The label is always visible above. The hint sits below, and an error replaces it. The
   select opens the phone's own list. A password field has a button to show what is typed.
 - **Choice field:** two or three choices, all visible, each in a box that can be tapped anywhere. Nothing is chosen
@@ -157,15 +163,18 @@ A scene moves only for a few seconds, or while something is really happening. It
 - **Dialog:** only for decisions that can't be undone, or that need full attention. The safe choice is selected first.
 - **Short message:** confirms something that worked and leaves after 6 seconds. Problems stay until closed.
 - **Notice:** a message that stays on the page, on the soft tint of its status. In a form it sits right above the button.
+  It begins with what matters most ("This render will probably fail today."), then the reason, then what to do.
 - **Storage:** a thin progress bar below the events, only for the admin. When the storage is nearly full, an amber
   notice also stands at the top of the page, with what to do. The button "Free up space" is below the bar,
-  or in the notice when there is one, never in both.
+  or in the notice when there is one, never in both. Beside it, "Downloads today" has the same bar. Above the daily limit it
+  says how much was used and how much is free, never "1.9 GB of 1 GB".
 - **Free up space:** the approved videos as checkboxes, each with its files, small pictures and sizes. The red button says how
   much it frees, and asks once more. Videos whose files are still needed stand below, with the reason.
 - **Videos in the event's list:** a small picture in a frame, the title, the type and the status in one word. Then the length,
   resolution and size of the approved video, or of the newest one. Before the first render, a reel shows those of its
   uploaded clip ("Clip length", "Clip size") or of its clips together ("Total length", "Total size"), and a YouTube video always shows how many photos and clips it uses. The storage (with photos and clips) is only for the admin.
-  From 1024 px wide these are columns; on a phone they are one line. Without any picture, the frame has a play sign.
+  From 1024 px wide these are columns; on a phone they are one line. What isn't known yet is left out: no dashes, and no share
+  of the storage under 0.1%. Without any picture, the frame has a play sign.
 - **Music:** a list with one or two words about each track, and below it the browser's own player with 25 seconds of it.
   After the approval, the credit line for posts stands below the buttons.
 - **Edit clip:** the player, and below it a strip with two gold handles; what is cut off is dark. The handles also work
@@ -185,12 +194,13 @@ A scene moves only for a few seconds, or while something is really happening. It
   If it can't load, it says why: the daily limit, no connection, or a clip that this browser can't play.
 - **Render:** above the photos and clips, so it is found without scrolling past 200 pictures. It shows the newest
   render as a status label with its quality and time. "Start render" opens a form page, and is hidden while a render waits
-  or runs. The status changes by itself. After a failure it shows the reason, with "Retry" as the main button and "Change
+  or runs. The status changes by itself. While it waits or runs, one sentence says how long it usually takes
+  (`USUAL_TIME` in `frontend/src/lib/render-rules.ts`). After a failure it shows the reason, with "Retry" as the main button and "Change
   quality or music" beside it. "Retry" asks first if today's free downloads are probably not enough. The amber label "Render laptop offline" appears only while that is so, with when it was
   last seen and what happens to the video. The page's main button is "Start render" once there are files, and "Choose
   photos and clips" before that.
 - **Finished video:** takes the place of the render part once a video is done: the player on its stage, "Ready to check" or "Approved",
-  one main button, and what was used. The main button is the next step: "Make final video" for a preview, "Approve video"
+  one main button, and what was used. The player shows the video's small picture until it plays, so it is never empty. The main button is the next step: "Make final video" for a preview, "Approve video"
   for a final one, "Download video" after that. "Start new render" is always beside it. Approving asks first, because the
   video can leave the app after it, and because older final versions are then deleted. A reel has its text beside it from 1024 px, and below it on smaller screens. While a
   new render waits, runs or has failed, the render part is back on top and the last video stays below as "Earlier video".
@@ -198,7 +208,8 @@ A scene moves only for a few seconds, or while something is really happening. It
   picture and the reason, and the used ones. A reel with only one clip shows its reason right away.
 - **Loading placeholder:** the shape of what is coming. It fades gently and never slides.
 - **Empty state:** a tall and a wide empty frame on the horizon. It says what will be here and how to begin.
-- **Error state:** says what happened, then offers the way forward.
+- **Error state:** says what happened, then offers the way forward. An address that doesn't exist has it too, below the crest,
+  with "Go to Events".
 
 **Movement:** 150-250 ms, and only to show that something changed. The drawn scenes above are the exceptions. With "reduce
 motion" on, nothing moves; things only fade.
@@ -215,6 +226,8 @@ a gold edge. The doorway rises and the viewer is inside. At the end a navy doorw
   is not named in the video, so its credit line must go below the post.
 - **Movement:** the doorway eases in and out in 0.7 s. Words sharpen from a blur, one after another. Once text has landed
   it stays still. Nothing bounces or flashes.
+- **The ending of a YouTube video** lasts 6 s. While its words stand still, a light goes along the gold line of the doorway and
+  comes to rest at the highest point at the very end, like the sun in the crest. The ending of a reel is too short for that (2.6 s).
 - **Sound:** the music is full during the title and the ending, and low while a clip with its own sound plays.
 - **Media is never stretched.** A clip or photo with another shape is shown whole, on a blurred copy of itself under
   65% navy, so white text on it stays readable.

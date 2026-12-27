@@ -147,6 +147,16 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  /* No single word alone on the last line. Browsers that don't know this yet break the lines as usual. */
+  p,
+  li,
+  dt,
+  dd,
+  label,
+  legend {
+    text-wrap: pretty;
+  }
+
   ::selection {
     background: var(--color-gold);
     color: var(--color-navy);

@@ -1,10 +1,17 @@
 import { formatLength } from "./clip-rules";
+import type { VideoType } from "./event-rules";
 
 // What the admin can choose when starting a render. The form uses these rules to show an error right away,
 // and the server uses them again, because a request can also be sent without our form.
 
 export type Quality = "preview" | "final";
 export const QUALITY_NAMES: Record<Quality, string> = { preview: "Preview", final: "Final video" };
+
+/** How long a render usually takes: from the renders on our laptop in December 2026. A slower laptop needs other words. */
+export const USUAL_TIME: Record<VideoType, Record<Quality, string>> = {
+  reel: { preview: "about a minute", final: "1 to 3 minutes" },
+  youtube: { preview: "3 to 15 minutes", final: "5 to 20 minutes" },
+};
 
 /** The short names are saved with the render. backend/worker/src/pipeline.py has the file for each of them. */
 export const MUSIC_NAMES = {

@@ -66,7 +66,7 @@ async function VideoDetails({ params }: Pick<Props, "params">) {
         {VIDEO_TYPE_NAMES[type]}, {formatDay(event.day)}
       </p>
       {canEdit && (
-        <div className="mt-2 -ml-5 flex flex-wrap">
+        <div className="mt-2 -ml-4 flex flex-wrap">
           <ButtonLink variant="quiet" href={`${page}/edit`} icon={<Pencil aria-hidden="true" />}>
             Edit title
           </ButtonLink>

@@ -6,7 +6,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { StatusLabel } from "@/components/ui/status-label";
 import { VideoStatus } from "@/components/videos/video-status";
 import type { VideoType } from "@/lib/event-rules";
-import { QUALITY_NAMES, type RenderStatus } from "@/lib/render-rules";
+import { QUALITY_NAMES, type RenderStatus, USUAL_TIME } from "@/lib/render-rules";
 import type { Laptop, Render, Renders } from "@/lib/renders";
 import type { Media } from "@/lib/videos";
 import { FinishedVideo } from "./finished-video";
@@ -74,7 +74,10 @@ export function RenderCards({
             {laptop && !laptop.isOnline ? (
               <LaptopOffline lastSeen={laptop.lastSeen} status={newest?.status} />
             ) : (
-              isActive && <p className="text-muted">{whatHappensNow(newest?.status)}</p>
+              isActive &&
+              newest && (
+                <p className="max-w-prose text-muted">{whatHappensNow(newest, video.type)}</p>
+              )
             )}
           </div>
           {canEdit && hasMedia && !isActive && (
@@ -126,10 +129,12 @@ const explain = (hasMedia: boolean) =>
     ? "Check what is used below, then start the render. The render laptop makes the video."
     : "First choose below what to show. Then the render laptop can make the video.";
 
-const whatHappensNow = (status?: RenderStatus) =>
-  status === "queued"
-    ? "The render laptop begins as soon as it is free."
-    : "The render laptop is making the video. You can close this page meanwhile.";
+function whatHappensNow({ status, quality }: Render, type: VideoType) {
+  const time = USUAL_TIME[type][quality];
+  return status === "queued"
+    ? `The render laptop begins as soon as it is free. Then it usually takes ${time}.`
+    : `The render laptop is making the video. This usually takes ${time}. You can close this page meanwhile.`;
+}
 
 function RenderState({ render: { status, quality, startedAt, error } }: { render: Render }) {
   if (status === "done") return null; // Then the finished video is shown instead.

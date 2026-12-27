@@ -40,7 +40,7 @@ export async function getStorageSpace() {
   };
 }
 
-/** What one event or one video takes up, ready to show: { size: "367 MB", share: "3.7%" } */
+/** What one event or one video takes up, ready to show: { size: "367 MB", share: "3.7%", free: "10 GB" } */
 export async function getSpaceOf({ eventId, videoId }: { eventId: string; videoId?: string }) {
   const storage = await readStorage();
   if (!storage) return;
@@ -51,9 +51,9 @@ export async function getSpaceOf({ eventId, videoId }: { eventId: string; videoI
   return { size: formatSize(bytes), share: formatShare(bytes), free: formatSize(FREE) };
 }
 
-/** How much that is of the free storage */
+/** How much that is of the free storage. Undefined if it is next to nothing. */
 function formatShare(bytes: number) {
   const percent = (bytes / FREE) * 100;
-  if (percent > 0 && percent < 0.1) return "under 0.1%";
+  if (percent < 0.1) return;
   return `${percent.toFixed(1).replace(".0", "")}%`;
 }

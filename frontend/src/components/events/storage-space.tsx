@@ -57,11 +57,7 @@ export async function DownloadMeter() {
       <h2 className="mb-3 heading">Downloads today</h2>
       {downloads ? (
         <ProgressBar
-          label={
-            downloads.isReached
-              ? "Used up for today"
-              : `About ${downloads.today} of ${downloads.free} used`
-          }
+          label={describe(downloads)}
           value={downloads.percent}
           note={
             downloads.isReached
@@ -74,6 +70,14 @@ export async function DownloadMeter() {
       )}
     </section>
   );
+}
+
+type Downloads = NonNullable<Awaited<ReturnType<typeof getDownloadsToday>>>;
+
+function describe({ today, free, isReached, isOver }: Downloads) {
+  if (isReached) return "Used up for today";
+  if (isOver) return `About ${today} used, and only about ${free} a day is free`;
+  return `About ${today} of ${free} used`;
 }
 
 export const NO_ANSWER = "The storage doesn't answer right now. Reload the page to try again.";
@@ -95,7 +99,8 @@ export async function EventSpace({ eventId }: { eventId: string }) {
   if (!space) return <p className="text-sm text-muted">{NO_ANSWER}</p>;
   return (
     <p className="text-sm text-muted tabular-nums">
-      {space.size}, {space.share} of {space.free}
+      {space.size}
+      {space.share && `, ${space.share}`} of {space.free}
     </p>
   );
 }
@@ -106,7 +111,7 @@ export async function VideoSpace({ eventId, videoId }: { eventId: string; videoI
   return space ? (
     <>
       <span className="font-medium">{space.size}</span>{" "}
-      <span className="whitespace-nowrap text-muted lg:block">{space.share}</span>
+      {space.share && <span className="whitespace-nowrap text-muted lg:block">{space.share}</span>}
     </>
   ) : (
     <span className="text-muted">No answer</span>

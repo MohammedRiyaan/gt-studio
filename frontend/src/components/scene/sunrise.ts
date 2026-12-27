@@ -25,6 +25,11 @@ const COUNT: [number, number] = [0.9, 4.1]; // When the counters run
 const END = 8;
 const LEAVE = 0.9; // How long the flight into the light takes after logging in
 
+// Where the form stands beside the picture: on a wide screen, and on a phone held sideways ("low"). The same conditions
+// are in first-light.css.
+const WIDE_SCREEN = "(min-width: 900px)";
+const LOW_SCREEN = "(min-width: 600px) and (max-height: 500px)";
+
 // at: where they stop, counted from the crest in body heights. arrive: when, in seconds. fromRight: where they come from.
 // kite: where in the sky (share of the width, share of the height above the horizon).
 type Player = Student & {
@@ -113,20 +118,23 @@ export function createSunrise(scene: HTMLElement) {
   // ---- Where everything is ----
 
   function measure() {
+    const isLow = matchMedia(LOW_SCREEN).matches;
+    const isWide = isLow || matchMedia(WIDE_SCREEN).matches;
     const width = scene.clientWidth;
-    const isWide = width >= 900;
-    const height = isWide ? scene.clientHeight : 480; // Below that, a phone shows only the colour of the page.
+    const height = canvas.clientHeight; // It is set in first-light.css.
     const size = isWide ? Math.min(height * 0.4, width * 0.26, 370) : 152;
-    const horizon = isWide ? Math.round(height * 0.7) : 272; // The same number is in first-light.css
-    fitCanvas(canvas, width, height, isWide ? 1.5 : 2);
-    fitCanvas(front, width, horizon, isWide ? 1.5 : 2);
+    // The same 272 is in first-light.css. On a low screen, the browser's bars can cover the end of the water.
+    const horizon = isWide ? Math.round(height * (isLow ? 0.64 : 0.7)) : 272;
+    const sharpest = isWide && !isLow ? 1.5 : 2;
+    fitCanvas(canvas, width, height, sharpest);
+    fitCanvas(front, width, horizon, sharpest);
     const body = isWide ? Math.min(88, height * 0.1, width * 0.062) : 46; // Height of a student
     const lift = body * (isWide ? 1.5 : 1.44); // The crest hangs just above their heads
-    const sunX = isWide ? width * 0.69 : width / 2;
+    const formEnd = isWide ? scene.querySelector(".login-form")!.getBoundingClientRect().right : 0;
+    const sunX = isLow ? (formEnd + width) / 2 : isWide ? width * 0.69 : width / 2;
     for (const [name, value] of Object.entries({ horizon, size, lift, sun: sunX })) {
       scene.style.setProperty(`--${name}`, `${value}px`);
     }
-    const formEnd = isWide ? scene.querySelector(".login-form")!.getBoundingClientRect().right : 0;
     // Only where there is room: not behind the form, and not cut off by the edge of a small phone
     const from = isWide ? formEnd + body * 0.45 : body * 0.55;
     const players = (isWide ? WIDE : NARROW)
@@ -138,6 +146,7 @@ export function createSunrise(scene: HTMLElement) {
       width,
       height,
       isWide,
+      isLow,
       horizon,
       size,
       body,
@@ -162,7 +171,8 @@ export function createSunrise(scene: HTMLElement) {
   // ---- One picture ----
 
   function draw() {
-    const { width, height, horizon, sunX, size, isWide, crestY, lift, stars } = place;
+    const { width, height, horizon, sunX, size, isWide, isLow, crestY, lift, stars, formEnd } =
+      place;
     const colors = palette();
     const dawn = easeInOut(part(time, RISE));
     const away = leaving === undefined ? 0 : easeInOut(clamp(leaving / LEAVE)) ** 1.4;
@@ -174,7 +184,7 @@ export function createSunrise(scene: HTMLElement) {
     if (colors.hasStars) paintStars(back, stars, horizon, dawn, pointer.x * 2);
     else {
       const drift = (flow - END * 1.5) * 0.12 + pointer.x * -0.3;
-      const unit = isWide ? 34 : 17;
+      const unit = isWide && !isLow ? 34 : 17;
       paintClouds(back, isWide ? CLOUDS : FEW_CLOUDS, { width, horizon, unit, drift, dawn });
     }
 
@@ -195,12 +205,13 @@ export function createSunrise(scene: HTMLElement) {
 
     // Quiet ground for the words of the form
     if (isWide) {
-      const shade = back.createLinearGradient(0, 0, width * 0.5, 0);
+      const end = isLow ? formEnd * 1.3 : width * 0.5;
+      const shade = back.createLinearGradient(0, 0, end, 0);
       shade.addColorStop(0, `rgb(${colors.behindForm} / 0.88)`);
       shade.addColorStop(0.6, `rgb(${colors.behindForm} / 0.6)`);
       shade.addColorStop(1, `rgb(${colors.behindForm} / 0)`);
       back.fillStyle = shade;
-      back.fillRect(0, 0, width * 0.5, height);
+      back.fillRect(0, 0, end, height);
     }
     if (away) {
       back.fillStyle = `rgb(${colors.flash} / ${away ** 3 * 0.85})`;
@@ -353,8 +364,7 @@ export function createSunrise(scene: HTMLElement) {
   }
   // On phones the address bar comes and goes, and an error makes the form longer. That must not move the sky.
   const observer = new ResizeObserver(() => {
-    const isSame = scene.clientWidth === place.width;
-    if (isSame && (!place.isWide || scene.clientHeight === place.height)) return;
+    if (scene.clientWidth === place.width && canvas.clientHeight === place.height) return;
     if (scene.clientWidth === 0) return; // Next.js hides pages that it keeps in memory.
     place = measure();
     draw();

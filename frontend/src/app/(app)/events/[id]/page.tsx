@@ -60,7 +60,7 @@ async function EventDetails({ params }: Pick<PageProps<"/events/[id]">, "params"
             <EventStatus stage={stage} />
           </div>
           {isAdmin && (
-            <div className="mt-3 -ml-5 flex flex-wrap">
+            <div className="mt-3 -ml-4 flex flex-wrap">
               <ButtonLink
                 variant="quiet"
                 href={`/events/${id}/edit`}
@@ -134,7 +134,7 @@ function VideoList({
             />
             <div className="grid min-w-0 flex-1 items-center gap-x-6 gap-y-2.5 lg:grid-cols-[minmax(0,1fr)_auto]">
               <div>
-                <h3 className="text-lg/snug font-medium wrap-anywhere">
+                <h3 className="text-lg/snug font-medium text-balance wrap-anywhere">
                   {/* "after" stretches the link over the whole row. The button to delete lies above it. */}
                   <Link
                     href={`/events/${eventId}/videos/${video.id}`}
@@ -164,11 +164,17 @@ function VideoList({
                     <dd className="sr-only">Not the finished video</dd>
                   </div>
                 )}
-                <Detail name={lengthName(video)}>{video.length}</Detail>
-                <Detail name="Resolution">{video.resolution}</Detail>
-                <Detail name={sizeName(video)}>{video.size}</Detail>
+                <Detail name={lengthName(video)} className="lg:col-start-1">
+                  {video.length}
+                </Detail>
+                <Detail name="Resolution" className="lg:col-start-2">
+                  {video.resolution}
+                </Detail>
+                <Detail name={sizeName(video)} className="lg:col-start-3">
+                  {video.size}
+                </Detail>
                 {isAdmin && (
-                  <div className="max-lg:flex max-lg:basis-full max-lg:gap-1.5">
+                  <div className="max-lg:flex max-lg:basis-full max-lg:gap-1.5 lg:col-start-4">
                     <dt className="text-muted">Storage</dt>
                     <dd>
                       <Suspense fallback={<Placeholder className="h-5 w-14" />}>
@@ -197,19 +203,21 @@ const lengthName = ({ isUpload, clips }: ListedVideo) =>
 const sizeName = ({ isUpload, clips }: ListedVideo) =>
   !isUpload ? "Video size" : clips > 1 ? "Total size" : "Clip size";
 
-/** One detail of a video. If it isn't known yet, it is a dash in its column, and nothing on a phone. */
-function Detail({ name, children }: { name: string; children?: string }) {
+/** One detail of a video, in its own column on a wide screen. Nothing if it isn't known yet. */
+function Detail({
+  name,
+  className,
+  children,
+}: {
+  name: string;
+  className: string;
+  children?: string;
+}) {
+  if (!children) return null;
   return (
-    <div className={children ? "" : "max-lg:hidden"}>
+    <div className={className}>
       <dt className="text-muted max-lg:sr-only">{name}</dt>
-      <dd className="font-medium">
-        {children ?? (
-          <>
-            <span aria-hidden="true">–</span>
-            <span className="sr-only">Not known yet</span>
-          </>
-        )}
-      </dd>
+      <dd className="font-medium">{children}</dd>
     </div>
   );
 }

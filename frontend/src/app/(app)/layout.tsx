@@ -1,5 +1,4 @@
-import Image from "next/image";
-import Link from "next/link";
+import { HomeLink } from "@/components/home-link";
 import { MainMenu } from "@/components/main-menu";
 import { MessageProvider } from "@/components/ui/messages";
 
@@ -17,20 +16,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
 
       <div className="flex min-h-dvh flex-col">
         <header className="flex items-center justify-between edges pt-[env(safe-area-inset-top)] md:py-4">
-          <Link
-            href="/events"
-            className="flex min-h-16 items-center gap-3 rounded-control pr-3 font-serif text-xl font-medium tracking-tight md:text-2xl"
-          >
-            <Image
-              src="/logo/crest-132.webp"
-              alt=""
-              width={56}
-              height={56}
-              preload
-              className="size-11 md:size-14"
-            />
-            GT Studio
-          </Link>
+          <HomeLink />
           <MainMenu />
         </header>
 

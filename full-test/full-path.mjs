@@ -174,7 +174,7 @@ async function run() {
   await step("Reel: choose two clips together, and upload them", async () => {
     await createVideo(/Reel/, REEL);
     await addFiles(["demo-clip-upright.mp4", "demo-clip-sideways.mp4"]);
-    await page.getByText(/2 clips, 0:40 of up to 1:00/).waitFor();
+    await page.getByText(/2\sclips, 0:40 of up to 1:00/).waitFor();
   });
   await step("The list shows the clips' details before the render", async () => {
     await link(EVENT).click();
@@ -227,7 +227,7 @@ async function run() {
     for (let i = 0; i < 25; i++) await last.press("PageDown");
     await button("Save clip").click();
     await page
-      .getByText(/2 clips, 0:10 of up to 1:00/)
+      .getByText(/2\sclips, 0:10 of up to 1:00/)
       .filter({ visible: true })
       .waitFor();
     await link("Edit title").click();
@@ -250,7 +250,8 @@ async function run() {
       await page.screenshot({ path: join(results, `downloads-${name}.png`) });
     };
     // Looking at the two clips in the editor was counted too.
-    await look("fine", /^This render .* About [\d.]+ MB is already used or needed today\. About 1 GB a day is free/);
+    // "\s" also finds the space where no new line begins.
+    await look("fine", /^This render .* About [\d.]+\sMB is already used or needed today\. About 1\sGB a day is free/);
 
     const clip = tables.media.find(({ id }) => id === rowOf("demo-clip-upright.mp4").media_id);
     const size = clip.size_bytes;
@@ -263,12 +264,13 @@ async function run() {
       tables.jobs.push({ ...earlier, created_at: now, started_at: now, summary });
       await look(
         "tomorrow",
-        /^This render downloads 60\d MB .* About 60\d MB is already used or needed today.* It will probably fail today/,
+        // 1 GB without the 600 MB of that render, and without the little that the editor loaded
+        /^This render will probably fail today\. It downloads 60\d\sMB, and only about (39\d|400)\sMB of today's free 1\sGB is left/,
       );
       tables.jobs.pop();
     }
     clip.size_bytes = 1_200_000_000;
-    await look("never", /^This render downloads 1\.2 GB .* Remove some clips first/);
+    await look("never", /^This render will probably fail\. It downloads 1\.2\sGB .* Remove some clips first/);
     clip.size_bytes = size;
     limit.isReached = true;
     await look("reached", /^Today's free downloads .* A render would fail before that/);
@@ -377,7 +379,7 @@ async function run() {
     const files = tables.media.filter(({ id }) => job.summary.files.some((one) => one.id === id));
     const all = [...files.map(({ size_bytes }) => size_bytes), ...tables.downloads.map(({ bytes }) => bytes)];
     const MB = all.reduce((sum, bytes) => sum + bytes, 0) / 1_000_000;
-    await lookAtMeter("fine", /^About [\d.]+ MB of 1 GB used$/);
+    await lookAtMeter("fine", /^About [\d.]+\sMB of 1\sGB used$/);
     await page.goto(`${website}/events`);
     const shown = parseFloat((await page.getByText(/^About .* used$/).textContent()).slice(6));
     check(Math.abs(shown - MB) <= 1, `The page shows ${shown} MB, not ${MB}.`);

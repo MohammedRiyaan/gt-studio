@@ -14,7 +14,7 @@ export function Notice({ tone, children }: { tone: keyof typeof tones; children:
   return (
     <div className={`flex gap-3 rounded-control px-4 py-3 font-medium ${className}`}>
       <Icon aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
-      <div className="min-w-0 wrap-anywhere">{children}</div>
+      <div className="min-w-0 text-pretty wrap-anywhere">{children}</div>
     </div>
   );
 }

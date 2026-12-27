@@ -51,24 +51,28 @@ export async function checkDownloads(
       return { tone: "error", text: `${LIMIT_REACHED} A render would fail before that.` };
     }
 
+    const size = formatSize(needed);
     const free = formatSize(FREE_A_DAY);
-    const usage = `This render downloads ${formatSize(needed)} of photos and clips.`;
-    const usedToday = `About ${formatSize(today)} is already used or needed today`;
     if (needed > FREE_A_DAY) {
       return {
         tone: "warning",
-        text: `${usage} Only about ${free} a day is free, so it will probably fail. Remove some clips first.`,
+        text: `This render will probably fail. It downloads ${size} of photos and clips, and only about ${free} a day is free. Remove some clips first.`,
       };
     }
     if (needed + today > FREE_A_DAY) {
+      const left =
+        today < FREE_A_DAY
+          ? `only about ${formatSize(FREE_A_DAY - today)} of today's free ${free} is left`
+          : `today's free ${free} is probably used up`;
       return {
         tone: "warning",
-        text: `${usage} ${usedToday}, and only about ${free} a day is free. It will probably fail today. The free downloads start again at 5:30 in the morning.`,
+        text: `This render will probably fail today. It downloads ${size}, and ${left}. Start it after 5:30 in the morning.`,
       };
     }
+    const usedToday = `About ${formatSize(today)} is already used or needed today. `;
     return {
       tone: "info",
-      text: `${usage} ${today > 0 ? `${usedToday}. ` : ""}About ${free} a day is free, and watching or downloading videos counts too.`,
+      text: `This render downloads ${size} of photos and clips. ${today > 0 ? usedToday : ""}About ${free} a day is free, and watching or downloading videos counts too.`,
     };
   } catch (error) {
     console.error("Today's downloads can't be estimated:", error);
@@ -84,7 +88,10 @@ export async function getDownloadsToday() {
       today: formatSize(today),
       free: formatSize(FREE_A_DAY),
       percent: isReached ? 100 : Math.min(100, (today / FREE_A_DAY) * 100),
+      /** The storage refuses downloads now. */
       isReached,
+      /** It should, but it doesn't yet. */
+      isOver: today > FREE_A_DAY,
     };
   } catch (error) {
     console.error("Today's downloads can't be estimated:", error);

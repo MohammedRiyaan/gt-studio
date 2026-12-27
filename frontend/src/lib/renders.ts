@@ -37,6 +37,8 @@ export type Finished = {
   approvedAt?: string;
   /** A private link for watching. It stops working after 30 to 60 minutes. */
   link: string;
+  /** The same for its small picture. The first videos didn't get one. */
+  picture?: string;
   /** There are older final versions. Approving this one deletes them. */
   hasOlder: boolean;
   /** What to write below a post. Missing for a video without music. */
@@ -59,7 +61,7 @@ export type Laptop = { isOnline: boolean; lastSeen?: string };
 const OFFLINE_AFTER = 150_000; // milliseconds
 
 // The whole summary can be long, so only the numbers in it are read here. report/route.ts reads the rest.
-const COLUMNS = `id, status, quality, music, error, created_at, finished_at, approved_at, result_key,
+const COLUMNS = `id, status, quality, music, error, created_at, finished_at, approved_at, result_key, thumbnail_key,
   kept:summary->kept, removed:summary->removed, reason:summary->files->0->>reason`;
 
 type Row = {
@@ -72,6 +74,7 @@ type Row = {
   finished_at: string | null;
   approved_at: string | null;
   result_key: string | null;
+  thumbnail_key: string | null;
   kept: number | null;
   removed: number | null;
   reason: string | null;
@@ -117,6 +120,7 @@ const toFinished = async (row: Row, all: Row[]): Promise<Finished> => ({
   finishedAt: finishTime(row),
   approvedAt: row.approved_at ? formatTime(row.approved_at) : undefined,
   link: await viewLink(row.result_key!),
+  picture: row.thumbnail_key ? await viewLink(row.thumbnail_key) : undefined,
   // The newest is the first.
   hasOlder: all
     .slice(all.indexOf(row) + 1)

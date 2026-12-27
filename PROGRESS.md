@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 23, part 2: only your answers are missing.** Which design problems should change (the list is in Day 23), what may be deleted, and can the trial event go? Still open from Day 22: you make the demo login (`database/README.md`), and the first upload from a real phone since the Wi-Fi address changed (on Day 24 with the live address, or earlier after `npm run setup:storage`). Still open from Day 20: one speed number of the upload page, measured again on Day 24 (see the log). Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files. Still open from Day 21: deleting the trial media, and a YouTube video that plays on the phone (both need you).
+**Current Day: Day 23, part 2: two answers are missing.** What may be deleted (the list is in Day 23), and can the trial event go? All eleven design problems are fixed since 27 Dec. Still open from Day 22: you make the demo login (`database/README.md`), and the first upload from a real phone since the Wi-Fi address changed (on Day 24 with the live address, or earlier after `npm run setup:storage`). Still open from Day 20: one speed number of the upload page, measured again on Day 24 (see the log). Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files. Still open from Day 21: deleting the trial media, and a YouTube video that plays on the phone (both need you).
 
 - The plan has 24 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -469,9 +469,9 @@ Tasks
 
 Part 2 is done when
 - [ ] The folders are tidy, and nothing was deleted without your OK
-- [ ] You have the ratings and a short list of design problems, and you chose what to change
+- [x] You have the ratings and a short list of design problems, and you chose what to change (all eleven; they are fixed)
 
-**The ratings of 27 Dec** (my judgement, helped by measurements)
+**The ratings of 27 Dec, before the eleven changes below** (my judgement, helped by measurements)
 
 | Out of 4 each | | Why not more |
 |---|---|---|
@@ -485,21 +485,21 @@ Part 2 is done when
 
 **Signs of AI slop: few.** The horizon, the frames, the kites and the students belong to this school only. Typical for AI-made sites are the font Inter, and large thin serif titles above a plain font. Not found: purple gradients, glass cards, rows of equal cards with icons, emojis, invented numbers, advertising phrases.
 
-**Design problems (nothing changed yet; you choose)**
+**Design problems (you chose all eleven on 27 Dec, and all are fixed)**
 
-| | Problem | Suggestion |
+| | Problem | Now |
 |---|---|---|
-| 1 | Many videos in one event: the frames cover the status or a long name (phones: from 4 YouTube videos, wide screens: from 3) | Show only as many frames as fit, then a number |
-| 2 | An unknown address shows a bare "404" on black, without a way back | A page in our design with "Go to Events" |
-| 3 | Login on a phone held sideways: the picture fills the screen, the form is below it | Form beside the picture, as on a laptop |
-| 4 | Waiting and rendering: nothing says how long it takes | One sentence with the usual time |
-| 5 | "Start render": the warning about downloads has 7 lines on a phone, and the important part is in the middle | Begin with "This render will probably fail today." |
-| 6 | "Edit title" and "Edit event" begin 4 px outside of a phone's screen, so their ground is cut when pressed | Move them in |
-| 7 | "About 1.9 GB of 1 GB used, 100%" sounds odd | "About 1.9 GB used, and only about 1 GB a day is free" |
-| 8 | Login in dark mode on phones and tablets: a faint edge where the sky ends | Let the sky end in the page's navy |
-| 9 | List of videos on a laptop: many "–" and "under 0.1%" | Leave them out |
-| 10 | Single words alone on a last line, "72 photos, 27 clips and 15 / videos" | Break the lines better |
-| 11 | The YouTube video's ending stands still for 4.7 seconds. The player shows nothing until the video has loaded | A little light that moves; a still picture in the player |
+| 1 | Many videos in one event: the frames covered the status or a long name (phones: from 4 YouTube videos, wide screens: from 3) | At most five frames, never more than fit, then a number ("+13") |
+| 2 | An unknown address showed a bare "404" on black, without a way back | A page in our design with "Go to Events" |
+| 3 | Login on a phone held sideways: the picture filled the screen, the form was below it | The form stands beside the picture, as on a laptop |
+| 4 | Waiting and rendering: nothing said how long it takes | One sentence, for example "This usually takes 1 to 3 minutes." |
+| 5 | "Start render": the warning about downloads had 7 lines on a phone, and the important part was in the middle | It begins with "This render will probably fail today." and is shorter |
+| 6 | "Edit title" and "Edit event" began 4 px outside of a phone's screen, so their ground was cut when pressed | They begin at the edge |
+| 7 | "About 1.9 GB of 1 GB used, 100%" sounded odd | "About 1.9 GB used, and only about 1 GB a day is free" |
+| 8 | Login in dark mode on phones and tablets: a faint edge where the sky ends | The sky ends in the page's navy |
+| 9 | List of videos on a laptop: many "–" and "under 0.1%" | They are left out |
+| 10 | Single words alone on a last line, "72 photos, 27 clips and 15 / videos" | The lines break better, and sizes and counts stay together |
+| 11 | The YouTube video's ending stood still for 4.7 seconds. The player showed nothing until the video had loaded | A light goes along the gold line and rests at its highest point. The player shows the video's small picture |
 
 ### Day 24: Deploy
 **Goal:** The website is live and works with the render laptop.
@@ -544,6 +544,16 @@ Done when
 ---
 
 ## Daily Log
+
+### 27 Dec 2026: Day 23, the eleven design problems
+- You chose all eleven, so all are fixed. What is different now stands in the table of Day 23, and the rules behind it in `DESIGN.md`.
+- **The usual times** ("1 to 3 minutes" for a reel, "5 to 20 minutes" for a YouTube video) come from the renders on this laptop. If a slower laptop makes the videos one day, change the words in `frontend/src/lib/render-rules.ts` (`USUAL_TIME`).
+- The light in the ending is in every YouTube video that is made from now on. Finished videos don't change.
+- The README's pictures and film were made again, with drawn pictures only, because two scenes looked different.
+- The empty folder `frontend/src/app/login/` is gone. It was left over from moving the login pages on 25 Dec, and Git never had it. Nothing else was deleted: the old files listed in Day 23 still wait for your answer.
+- Tests: the full test (118 s), 133 tests for the worker, 79 for the database, TypeScript, ESLint, Prettier and the colour check. All pass. Every screen was checked again at 360 to 1440 px in both modes, with large text, by keyboard and without internet; the frames at 13 widths with up to 15 videos; the login on phones held sideways in 8 sizes. One YouTube video was made in full quality, to look at its ending.
+- The full test failed once in between, and the website was right: it said "about 400 MB" of the free downloads are left, and the test only accepted 300 to 399. The test is corrected.
+- **Not tested:** Safari and a real iPhone. There, look at the login with the phone held sideways, and at the picture in the player.
 
 ### 27 Dec 2026: Day 23, final checks before deploying
 - You asked for both parts at once: test everything, fix the bugs, tidy the folders, rate the design. Everything ran on this laptop with drawn pictures and the stand-ins for Supabase and the storage. Only the tests of the access rules use the real database, and they save nothing. Your real data wasn't touched.

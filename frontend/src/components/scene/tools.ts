@@ -10,6 +10,7 @@ type GlowStop = [at: number, r: number, g: number, b: number, alpha: number];
 export type Palette = {
   /** From top to bottom. Each pair is: before sunrise, and when the sun is up. */
   sky: [Color, Color][];
+  /** "page" is --color-canvas in globals.css, so nobody sees where the picture ends. */
   water: { far: [Color, Color]; near: [Color, Color]; page: Color };
   /** The light along the horizon, and around the sun */
   band: GlowStop[];
@@ -50,7 +51,7 @@ const PALETTES: Record<"light" | "dark", Palette> = {
         [3, 18, 42],
         [8, 38, 80],
       ],
-      page: [3, 18, 42],
+      page: [3, 24, 53],
     },
     band: [
       [0, 190, 220, 252, 0.95],

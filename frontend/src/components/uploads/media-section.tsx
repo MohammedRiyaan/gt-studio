@@ -99,8 +99,8 @@ export function MediaSection({
       <h2 className="mb-3 heading">{isReel ? "Clips" : "Photos and clips"}</h2>
       {!isReel && !isEmpty && (
         <p className="mb-3 max-w-prose text-muted">
-          Tap a picture to see it large. A YouTube video can have up to {MAX_PHOTOS} photos and{" "}
-          {MAX_CLIPS.youtube} clips.
+          Tap a picture to see it large. A YouTube video can have up to {MAX_PHOTOS}&nbsp;photos and{" "}
+          {MAX_CLIPS.youtube}&nbsp;clips.
         </p>
       )}
       {isReel && used.length > 0 && <ReelLength clips={used} canEdit={canEdit} />}
@@ -223,10 +223,10 @@ function useRemoving(videoId: string, media: Media[]) {
 }
 
 const explainGone = (gone: Counts) =>
-  `${countsText(gone)} ${gone.photos + gone.clips === 1 ? "was" : "were"} deleted from the storage: after 30 days, or earlier to make room. Finished videos stay.`;
+  `${countsText(gone)} ${gone.photos + gone.clips === 1 ? "was" : "were"} deleted from the storage: after 30\u00a0days, or earlier to make room. Finished videos stay.`;
 
 const explainLimits = (isReel: boolean) =>
-  `${isReel ? `Choose 1 to ${MAX_CLIPS.reel} clips, up to ${LONGEST_REEL} seconds together.` : `Choose up to ${MAX_PHOTOS} photos and ${MAX_CLIPS.youtube} clips.`} A clip can be 3 to 60 seconds long.`;
+  `${isReel ? `Choose 1 to ${MAX_CLIPS.reel}\u00a0clips, up to ${LONGEST_REEL}\u00a0seconds together.` : `Choose up to ${MAX_PHOTOS}\u00a0photos and ${MAX_CLIPS.youtube}\u00a0clips.`} A clip can be 3 to 60\u00a0seconds long.`;
 
 function ChooseFiles({ video, media }: { video: { id: string; type: VideoType }; media: Media[] }) {
   const input = useRef<HTMLInputElement>(null);
@@ -404,7 +404,7 @@ function CancelUploads({ videoId, left, done }: { videoId: string; left: number;
         variant="quiet"
         icon={<X aria-hidden="true" />}
         onClick={() => setIsOpen(true)}
-        className="mt-1 -ml-5"
+        className="mt-1 -ml-4"
       >
         Cancel upload
       </Button>
@@ -468,7 +468,7 @@ function Problems({ videoId, uploads }: { videoId: string; uploads: Upload[] }) 
             <Button
               variant="quiet"
               onClick={() => forgetProblems(videoId)}
-              className={canTryAgain ? "" : "-ml-5"}
+              className={canTryAgain ? "" : "-ml-4"}
             >
               Hide this
             </Button>

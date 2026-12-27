@@ -71,7 +71,7 @@ export function FreeUp({ videos }: { videos: UsedVideo[] }) {
         <Button
           variant="quiet"
           onClick={() => setSelected(isAll ? [] : videos.map(({ id }) => id))}
-          className="-ml-5"
+          className="-ml-4"
         >
           {isAll ? "Select none" : "Select all"}
         </Button>

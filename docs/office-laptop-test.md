@@ -65,6 +65,9 @@ npm.cmd run test:youtube
 
 Each one ends with four lines: Laptop, Video, Render time and 5 minutes. **Write those lines down** for both.
 
+The website says how long a render usually takes. Those times were measured on the first laptop. If this laptop is much slower, change the
+words in `frontend/src/lib/render-rules.ts` (`USUAL_TIME`).
+
 ## 5. Watch them
 
 Open `C:\school-video-maker\backend\output` and double-click `test.mp4` and `test-landscape.mp4`. They should play smoothly.

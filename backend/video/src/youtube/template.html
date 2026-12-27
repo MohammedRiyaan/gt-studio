@@ -85,6 +85,19 @@
       #end-floor { animation: end-floor-rise 0.9s 0.35s cubic-bezier(0.16, 1, 0.3, 1) both; }
       @keyframes end-floor-rise { from { transform: translateY(1120px); } to { transform: translateY(800px); } }
       #end-floor .opening { background: #12294b; }
+      /* Until the end, a light goes along behind its gold line. It comes to rest at the highest point, like the sun in the crest. */
+      #end-light {
+        position: absolute; left: 0; top: 0; width: 640px; height: 640px;
+        background: radial-gradient(closest-side, #fff4d6, rgb(250 214 150 / 0.8) 7%, rgb(236 188 110 / 0.5) 18%,
+          rgb(219 171 89 / 0.26) 34%, rgb(219 171 89 / 0.1) 55%, rgb(219 171 89 / 0.03) 76%, transparent);
+        offset-path: path("M0 92C384 108 759 81 960 8C1161 81 1536 108 1920 92"); offset-rotate: 0deg;
+        animation: end-light 4.6s 1.2s cubic-bezier(0.4, 0, 0.5, 1) both;
+      }
+      @keyframes end-light {
+        from { offset-distance: 0%; opacity: 0; transform: scale(0.45); }
+        25% { opacity: 1; }
+        to { offset-distance: 50%; opacity: 1; transform: none; }
+      }
       #end-crest, #end-name, #end-place, #end-thanks { animation: sharpen 0.45s ease-out both; }
       #end-crest { animation-delay: 0.45s; }
       #end-name { font-size: 112px; animation-delay: 0.6s; }
@@ -113,6 +126,7 @@
           <svg class="edge" viewBox="0 0 1920 130"><path d="M0 92C384 108 759 81 960 8C1161 81 1536 108 1920 92" /></svg>
         </div>
         <div id="end-floor" class="door" data-layout-allow-overflow>
+          <div id="end-light"></div>
           <div class="opening"></div>
           <svg class="edge" viewBox="0 0 1920 130"><path d="M0 92C384 108 759 81 960 8C1161 81 1536 108 1920 92" /></svg>
         </div>

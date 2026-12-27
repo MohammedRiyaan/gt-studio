@@ -43,7 +43,8 @@ export function FinishedVideo({
   /** The same, after "Make final video" */
   onRepeated: () => Promise<State | undefined>;
 }) {
-  const { id, quality, finishedAt, approvedAt, link, hasOlder, musicCredit, counts } = finished;
+  const { id, quality, finishedAt, approvedAt, link, picture } = finished;
+  const { hasOlder, musicCredit, counts } = finished;
   const isReel = video.type === "reel";
   const isPreview = quality === "preview";
   const hasMedia = media.some(({ isRemoved }) => !isRemoved);
@@ -68,6 +69,7 @@ export function FinishedVideo({
             key={id}
             renderId={id}
             link={link}
+            picture={picture}
             type={video.type}
             label={video.title}
             getLink={getLink}
@@ -136,7 +138,7 @@ export function FinishedVideo({
               videoId={video.id}
               renderId={approvedBefore.id}
               variant="quiet"
-              className="mt-2 -ml-5 text-left"
+              className="mt-2 -ml-4 text-left"
             >
               Download approved video of {approvedBefore.finishedAt}
             </DownloadButton>
