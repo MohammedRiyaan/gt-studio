@@ -179,7 +179,8 @@
       font-size: 2rem;
     }
     .scene .counts > p > span:last-child {
-      max-width: 6em;
+      max-width: 7em; /* "YouTube videos made" in two lines, so it isn't higher than its number */
+      text-wrap: balance;
     }
   }
 
