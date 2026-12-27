@@ -5,7 +5,7 @@ import { LimitReached } from "./storage-limit";
 import { createClient } from "./supabase/server";
 import { isGone } from "./upload-age";
 
-// Estimates before a render whether Backblaze's free downloads of the day are enough for it (docs/storage.md). The
+// Estimates how much of Backblaze's free downloads of the day is needed (docs/storage.md). The
 // storage doesn't tell how much was downloaded today. So this adds up the photos and clips of today's renders, which are
 // by far the most. Watching and downloading videos isn't known here.
 
@@ -34,22 +34,14 @@ const LINKS = "video_media(is_removed, media(id, size_bytes, created_at, status,
 export async function checkDownloads(videoId: string) {
   try {
     const supabase = await createClient();
-    const [video, jobs] = await Promise.all([
+    const [video, today] = await Promise.all([
       supabase.from("videos").select(LINKS).eq("id", videoId).single(),
-      supabase
-        .from("jobs")
-        .select(`video_id, status, started_at, files:summary->files, videos(${LINKS})`)
-        // A render can wait in the queue for days, until the laptop is on.
-        .gt("created_at", new Date(Date.now() - 7 * DAY).toISOString()),
+      sumToday(supabase),
     ]);
-    if (video.error ?? jobs.error) throw new Error((video.error ?? jobs.error)?.message);
+    if (video.error) throw new Error(video.error.message);
 
     const media = used((video.data as unknown as { video_media: Link[] }).video_media);
     const needed = sum(media);
-    const today = (jobs.data as unknown as Row[]).reduce(
-      (total, job) => total + bytesToday(job),
-      0,
-    );
     return {
       needed: formatSize(needed),
       today: today > 0 ? formatSize(today) : undefined,
@@ -65,6 +57,45 @@ export async function checkDownloads(videoId: string) {
   } catch (error) {
     console.error("Today's downloads can't be estimated:", error);
   }
+}
+
+/** For the page with all events: what today's renders need, ready to show. Undefined if it can't be found out. */
+export async function getDownloadsToday() {
+  try {
+    const supabase = await createClient();
+    const [today, newest] = await Promise.all([
+      sumToday(supabase),
+      // Any small picture will do, to ask the storage whether the limit is reached.
+      supabase
+        .from("media")
+        .select("thumbnail_key")
+        .eq("status", "ready")
+        .not("thumbnail_key", "is", null)
+        .order("created_at", { ascending: false })
+        .limit(1),
+    ]);
+    if (newest.error) throw new Error(newest.error.message);
+    const isReached = await isLimitReached(newest.data);
+    return {
+      today: formatSize(today),
+      free: formatSize(FREE_A_DAY),
+      percent: isReached ? 100 : Math.min(100, (today / FREE_A_DAY) * 100),
+      isReached,
+    };
+  } catch (error) {
+    console.error("Today's downloads can't be estimated:", error);
+  }
+}
+
+/** What all renders of today downloaded, or will still download, in bytes */
+async function sumToday(supabase: Awaited<ReturnType<typeof createClient>>) {
+  const { data, error } = await supabase
+    .from("jobs")
+    .select(`video_id, status, started_at, files:summary->files, videos(${LINKS})`)
+    // A render can wait in the queue for days, until the laptop is on.
+    .gt("created_at", new Date(Date.now() - 7 * DAY).toISOString());
+  if (error) throw new Error(error.message);
+  return (data as unknown as Row[]).reduce((total, job) => total + bytesToday(job), 0);
 }
 
 /** What one render downloaded since the limit began again, or will still download */
@@ -86,7 +117,7 @@ const used = (links: Link[]) =>
 const sum = (media: Media[]) => media.reduce((total, { size_bytes }) => total + size_bytes, 0);
 
 /** Asks the storage for a single byte. */
-async function isLimitReached(media: Media[]) {
+async function isLimitReached(media: Pick<Media, "thumbnail_key">[]) {
   const key = media.find(({ thumbnail_key }) => thumbnail_key)?.thumbnail_key;
   if (!key) return false;
   try {

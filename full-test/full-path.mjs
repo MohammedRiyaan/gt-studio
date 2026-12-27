@@ -301,6 +301,34 @@ async function run() {
       `Answers: ${answers.map(({ status }) => status)}`,
     );
   });
+  /** Opens the page with all events, looks at today's downloads there, and goes back to the video. */
+  const lookAtMeter = async (name, words) => {
+    const videoPage = page.url();
+    await page.goto(`${website}/events`);
+    await page.getByText(words).waitFor();
+    for (const colorScheme of ["light", "dark"]) {
+      await page.emulateMedia({ colorScheme });
+      for (const width of [360, 390, 768, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 844 });
+        const { wide, isBeside } = await page.evaluate(() => {
+          const [storage, downloads] = ["Storage", "Downloads today"].map((words) =>
+            [...document.querySelectorAll("h2")].find((one) => one.textContent === words).getBoundingClientRect(),
+          );
+          const isBeside = storage.top === downloads.top && downloads.left > storage.right;
+          return { wide: document.documentElement.scrollWidth, isBeside };
+        });
+        check(wide <= width, `The page with all events scrolls sideways at ${width} px.`);
+        check(isBeside === width >= 768, `The downloads are in the wrong place at ${width} px.`);
+        await page.screenshot({ path: join(results, `meter-${name}-${colorScheme}-${width}.png`), fullPage: true });
+      }
+    }
+    await page.emulateMedia({ colorScheme: null });
+    await page.setViewportSize(phone.viewport);
+    await page.goto(videoPage);
+  };
+  await step("The page with all events shows today's downloads beside the storage", () =>
+    lookAtMeter("fine", /^[\d.]+ MB of about 1 GB for renders$/),
+  );
   await step("When the free downloads of the day are used up, the website says so", async () => {
     const before = complaints.length;
     limit.isReached = true;
@@ -309,6 +337,7 @@ async function run() {
     await button("Download video").click();
     await page.getByText(/^Today's free downloads .* are used up/).waitFor();
     await page.screenshot({ path: join(results, "limit.png") });
+    await lookAtMeter("reached", /^Used up for today$/);
     limit.isReached = false;
     await button("Load video").click();
     await page.waitForFunction(() => document.querySelector("video")?.readyState > 0);

@@ -2,6 +2,7 @@ import { Trash2 } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { ProgressBar } from "@/components/ui/progress-bar";
+import { getDownloadsToday } from "@/lib/download-check";
 import { getSpaceOf, getStorageSpace } from "@/lib/storage-space";
 import { KEPT_DAYS } from "@/lib/upload-age";
 
@@ -29,23 +30,48 @@ export async function StorageWarning() {
 export async function StorageMeter() {
   const space = await getStorageSpace();
   return (
-    <section className="mt-7 edges">
-      <div className="max-w-xl">
-        <h2 className="mb-3 heading">Storage</h2>
-        {space ? (
-          <>
-            <ProgressBar
-              label={`${space.used} of ${space.free} used`}
-              value={space.percent}
-              note={`Photos and clips are deleted ${KEPT_DAYS} days after the upload. Finished videos stay.`}
-            />
-            {/* When the storage is nearly full, the button is in the warning above. */}
-            {!space.isNearlyFull && <FreeUpLink />}
-          </>
-        ) : (
-          <p className="text-muted">{NO_ANSWER}</p>
-        )}
-      </div>
+    <section>
+      <h2 className="mb-3 heading">Storage</h2>
+      {space ? (
+        <>
+          <ProgressBar
+            label={`${space.used} of ${space.free} used`}
+            value={space.percent}
+            note={`Photos and clips are deleted ${KEPT_DAYS} days after the upload. Finished videos stay.`}
+          />
+          {/* When the storage is nearly full, the button is in the warning above. */}
+          {!space.isNearlyFull && <FreeUpLink />}
+        </>
+      ) : (
+        <p className="text-muted">{NO_ANSWER}</p>
+      )}
+    </section>
+  );
+}
+
+/** Beside the storage: how much of the free downloads of the day the renders need. The storage doesn't tell the rest. */
+export async function DownloadMeter() {
+  const downloads = await getDownloadsToday();
+  return (
+    <section>
+      <h2 className="mb-3 heading">Downloads today</h2>
+      {downloads ? (
+        <ProgressBar
+          label={
+            downloads.isReached
+              ? "Used up for today"
+              : `${downloads.today} of about ${downloads.free} for renders`
+          }
+          value={downloads.percent}
+          note={
+            downloads.isReached
+              ? "Videos can't be watched, downloaded or rendered now. It starts again at 5:30 in the morning."
+              : "Watching and downloading videos also counts, but isn't included here. It starts again at 5:30 in the morning."
+          }
+        />
+      ) : (
+        <p className="text-muted">{NO_ANSWER}</p>
+      )}
     </section>
   );
 }

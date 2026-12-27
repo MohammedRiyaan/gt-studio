@@ -499,6 +499,7 @@ Done when
 - **The finished YouTube video couldn't be loaded:** Backblaze's free plan has a daily download limit (about 1 GB), and it was used up. Every render downloads all photos and clips again: 61 + 236 + 664 MB for the three renders of this evening. It starts again at 5:30 in the morning.
 - Fixed: the website and the worker now say that the limit is reached. Before, they blamed the internet or the keys. The full test has a new step for it. Not checked on a real phone yet.
 - Built, as you asked: the page "Start render" says how much the render downloads, and whether today's free downloads are probably enough. It only informs. The full test covers it. Not checked on a real phone yet.
+- Built on 27 Dec, as you asked: "Downloads today" beside the storage on the Events page (below it on a phone). It shows what today's renders need of about 1 GB, or that the limit is reached. The full test covers it, 360 to 1440 px in both modes. Not checked on a real phone or with your real data yet.
 - You asked for a check of the whole website, a search for leaked keys and tidier folders. The key search is done and most of the code is read. Nothing was fixed or moved yet. You moved the rest to the new **Day 23**, so deploying is now Day 24.
 - Still open: how to download less (see Decisions), watching the YouTube video, and all tasks of the day.
 

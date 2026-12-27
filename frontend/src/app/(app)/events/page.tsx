@@ -6,7 +6,7 @@ import { countsText } from "@/components/events/counts-text";
 import { EventSky, VideoFrames } from "@/components/events/event-sky";
 import { EventStatus } from "@/components/events/event-status";
 import { RisingList } from "@/components/events/rising-list";
-import { StorageMeter, StorageWarning } from "@/components/events/storage-space";
+import { DownloadMeter, StorageMeter, StorageWarning } from "@/components/events/storage-space";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/page-states";
 import { LoadingArea, Placeholder } from "@/components/ui/placeholder";
@@ -51,7 +51,17 @@ export default function EventsPage() {
       </Suspense>
       <Suspense>
         <ForAdmin>
-          <StorageMeter />
+          {/* Beside each other from 768 px, below each other on a phone */}
+          <div className="mt-7 edges">
+            <div className="grid max-w-5xl gap-x-14 gap-y-9 md:grid-cols-2">
+              <Suspense fallback={<Placeholder className="h-32" />}>
+                <StorageMeter />
+              </Suspense>
+              <Suspense fallback={<Placeholder className="h-32" />}>
+                <DownloadMeter />
+              </Suspense>
+            </div>
+          </div>
         </ForAdmin>
       </Suspense>
     </>
