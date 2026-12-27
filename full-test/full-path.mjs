@@ -92,6 +92,19 @@ async function run() {
     const picture = await fetch(website + pathname, { redirect: "manual" });
     check(picture.headers.get("content-type") === "image/jpeg", `No picture, but status ${picture.status}`);
   });
+  await step("A phone can install the website as an app", async () => {
+    // Phones read this file without a login, so it must not lead to the login page.
+    const answer = await fetch(`${website}/manifest.webmanifest`, { redirect: "manual" });
+    check(answer.status === 200, `The manifest gives status ${answer.status}`);
+    const { icons, display, start_url } = await answer.json();
+    check(display === "standalone" && start_url === "/events", `It opens ${start_url} as ${display}`);
+    for (const { src, sizes } of icons) {
+      const picture = await fetch(website + src, { redirect: "manual" });
+      const bytes = Buffer.from(await picture.arrayBuffer());
+      // A PNG file says its width in bytes 16 to 19.
+      check(picture.status === 200 && `${bytes.readUInt32BE(16)}` === sizes.split("x")[0], `${src} isn't ${sizes}`);
+    }
+  });
   await step("Log in", async () => {
     await page.getByLabel("Email").fill(ADMIN.email);
     await page.getByLabel("Password", { exact: true }).fill("wrong");

@@ -51,6 +51,9 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except Next.js' own files, pictures, and the health check (which has no login).
-  matcher: ["/((?!_next/static|_next/image|api/health|.*\\.(?:ico|png|jpg|webp|svg|mp3)$).*)"],
+  // Everything except Next.js' own files, pictures, the health check (which has no login), and the file that phones
+  // read to install the app (manifest.ts).
+  matcher: [
+    "/((?!_next/static|_next/image|api/health|manifest\\.webmanifest$|.*\\.(?:ico|png|jpg|webp|svg|mp3)$).*)",
+  ],
 };

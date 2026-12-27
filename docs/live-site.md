@@ -20,6 +20,16 @@ The pages for other branches ("previews") can't upload, because the bucket accep
 **From then on, make events only on the live site.** The website on the laptop (`npm run dev`) uses the same database but
 the other bucket, so files uploaded there are missing on the live site.
 
+## Install it as an app on a phone
+
+Open the live site on the phone, then:
+
+- **Android (Chrome):** the menu with three dots > **Add to Home screen** > **Install**.
+- **iPhone (Safari):** **Share** > **Add to Home Screen**.
+
+It is the same website, so it updates itself. An iPhone may ask for the login once more inside the app. Uploads need the
+app to stay open, just as in the browser.
+
 ## If something breaks
 
 First open `/api/health` on the live site. `{"database":"connected"}` means that the website and the database work.

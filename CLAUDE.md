@@ -259,3 +259,5 @@ The day-by-day plan, with tasks and checks, is in `PROGRESS.md`. This is the ove
 10. Quality pass; test with a real past event; tune thresholds, timing, music; demo event + README. (Days 20-22)
 11. Final checks: bugs, security, folders, design rating. (Day 23)
 12. Deploy. (Day 24)
+13. An app for the phone: the website can be installed (PWA). Nothing is stored for offline use, because the pages show
+    students. (Day 25)
