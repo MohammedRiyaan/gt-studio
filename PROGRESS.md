@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 24.** It begins when you say "Start Day 24". Needed from you: your Vercel account, your OK to push to GitHub, and a decision about your e-mail address in the commits. Still open from Day 23: trying the message about the daily download limit on a real phone, on a day when the limit is reached. Still open from Day 22: you make the demo login (`database/README.md`), and the first upload from a real phone since the Wi-Fi address changed (on Day 24 with the live address, or earlier after `npm run setup:storage`). Still open from Day 20: one speed number of the upload page, measured again on Day 24 (see the log). Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files.
+**Current Day: Day 24 (begun).** The code is on GitHub: https://github.com/mohmmedabdulriyaan/school-video-maker. Now needed from you: delete the two test events, the two secrets for the keep-alive, the live bucket with its keys, and the project on Vercel (`docs/live-site.md`). Still open from Day 23: trying the message about the daily download limit on a real phone, on a day when the limit is reached. Still open from Day 22: you make the demo login (`database/README.md`), and the first upload from a real phone since the Wi-Fi address changed (on Day 24 with the live address, or earlier after `npm run setup:storage`). Still open from Day 20: one speed number of the upload page, measured again on Day 24 (see the log). Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files.
 
 - The plan has 24 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -544,6 +544,15 @@ Done when
 ---
 
 ## Daily Log
+
+### 27 Dec 2026: Day 24, deploying (begun)
+- **Checked before the push:** every version of every file in Git, for the real values of all `.env` files and for anything that looks like a key, and every picture and film by eye. No key, and only drawn pictures and the logo.
+- **Your e-mail address** is replaced by GitHub's no-reply address in all commits. A copy of the old history is in `tmp/history-with-old-email.bundle`, on this laptop only.
+- **Pushed** to the public repo, with your OK.
+- **The full test failed once, and the website was right:** for a moment, a late part of the page is there twice, once hidden. The test counted both. It now counts only what is visible.
+- The demo event is no longer in the database, so it is made again on the live site.
+- New: `frontend/vercel.json` (Mumbai region), `docs/live-site.md` (going live, and what to do if something breaks).
+- Tests: the full test (115 s) and 79 for the database pass.
 
 ### 27 Dec 2026: Day 23, finished
 - **Fixed: "Downloads today" appeared a second or two late.** It waited for Backblaze to say if the daily limit is reached (0.5 to 1.7 s), although the amount comes from the database (0.1 s). Now the amount shows first, and the words only change if the limit is reached. The full test checks it.

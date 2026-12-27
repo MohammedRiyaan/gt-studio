@@ -17,6 +17,9 @@ The website runs on Vercel, in the Mumbai region (`frontend/vercel.json`), next 
 
 The pages for other branches ("previews") can't upload, because the bucket accepts files from the live address only.
 
+**From then on, make events only on the live site.** The website on the laptop (`npm run dev`) uses the same database but
+the other bucket, so files uploaded there are missing on the live site.
+
 ## If something breaks
 
 First open `/api/health` on the live site. `{"database":"connected"}` means that the website and the database work.
