@@ -9,7 +9,7 @@ Two things prevent that:
 2. **GitHub** asks the database a few small questions twice a day (`.github/workflows/keep-alive.yml`). This is for weeks
    in which the laptop is off. It only reads the table `health`, which everybody may read.
 
-## Switch it on (Day 24)
+## Switch it on
 
 It starts by itself when the project is on GitHub. Before that, in the repo on GitHub, open
 **Settings > Secrets and variables > Actions** and add two secrets:

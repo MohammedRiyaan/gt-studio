@@ -129,6 +129,7 @@ You need free accounts at [Supabase](https://supabase.com) and [Backblaze B2](ht
 
 4. **Render laptop:** [docs/render-worker.md](docs/render-worker.md)
 5. **Demo event** (optional): [docs/demo-event.md](docs/demo-event.md)
+6. **Put it online**, and what to do if something breaks: [docs/live-site.md](docs/live-site.md)
 
 More guides: [backup](docs/backup.md), [keeping the database awake](docs/keep-alive.md), [starting the worker with
 Windows](docs/render-laptop.md).

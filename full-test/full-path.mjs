@@ -352,7 +352,8 @@ async function run() {
   const lookAtMeter = async (name, words) => {
     const videoPage = page.url();
     await page.goto(`${website}/events`);
-    await page.getByText(words).waitFor();
+    // A late part of the page arrives hidden and is then put in its place, so for a moment its text is there twice.
+    await page.getByText(words).filter({ visible: true }).waitFor();
     for (const colorScheme of ["light", "dark"]) {
       await page.emulateMedia({ colorScheme });
       for (const width of [360, 390, 768, 1024, 1440]) {

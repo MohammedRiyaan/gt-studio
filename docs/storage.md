@@ -93,4 +93,22 @@ Then repeat this step there. `localhost` always works.
 
 The render laptop gets a key of its own: see [render-worker.md](render-worker.md).
 
+## The live bucket
+
+The live website has a bucket of its own, which accepts files from its address only. The bucket above is for trying things
+out on the laptop.
+
+1. **Bucket:** make a second one, as in step 1 above, for example `gths-video-live-` and some digits. The free 10 GB are for
+   both together.
+2. **The website's key:** name it `website-live`, only for the live bucket, **Read and Write**. Both values belong in Vercel
+   ([live-site.md](live-site.md)).
+3. **The render laptop's key:** name it `worker-live`, only for the live bucket, **Read and Write**. Both values, and the
+   bucket's name, belong in `backend/.env`.
+4. **The rules**, when you know the live address: make the temporary key `setup` again (step 2 above). Inside `frontend/`,
+   run this with the live bucket's name and the live address. Delete the key afterwards.
+
+   ```powershell
+   $env:S3_BUCKET="the-live-bucket"; npm run setup:storage -- https://the-live-address.vercel.app
+   ```
+
 Never paste a key into a chat, an email or a file that Git saves.

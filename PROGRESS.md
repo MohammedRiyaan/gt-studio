@@ -507,8 +507,8 @@ Part 2 is done when
 **Needed from you:** Your Vercel account, and your OK to push the code to GitHub.
 
 Tasks
-- [ ] Final check of all files and the Git history for secrets and student media
-- [ ] Before the first push: your e-mail address stands in every commit and becomes public with it. Decide if that is fine, or if GitHub's no-reply address should take its place
+- [x] Final check of all files and the Git history for secrets and student media
+- [x] Before the first push: decide about your e-mail address in the commits. GitHub's no-reply address took its place in all of them
 - [ ] Push to the public GitHub repo and switch on the keep-alive workflow (`docs/keep-alive.md`)
 - [ ] Create the live storage bucket, which accepts uploads from the live site only
 - [ ] Put the website live, with its server in the Mumbai region (you enter the secret values)
