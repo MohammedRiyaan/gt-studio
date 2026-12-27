@@ -1,7 +1,7 @@
 import "server-only";
 import { formatSize, GB } from "./file-size";
 import { readStart } from "./storage";
-import { LimitReached } from "./storage-limit";
+import { LIMIT_REACHED, LimitReached } from "./storage-limit";
 import { createClient } from "./supabase/server";
 import { isGone } from "./upload-age";
 
@@ -18,7 +18,6 @@ type Media = {
   size_bytes: number;
   created_at: string;
   status: string;
-  thumbnail_key: string;
 };
 type Row = {
   video_id: string;
@@ -29,31 +28,47 @@ type Row = {
 };
 type Link = { is_removed: boolean; media: Media };
 
-const LINKS = "video_media(is_removed, media(id, size_bytes, created_at, status, thumbnail_key))";
+const LINKS = "video_media(is_removed, media(id, size_bytes, created_at, status))";
 
-/** Undefined if it can't be found out. Then the page simply doesn't show it. */
-export async function checkDownloads(videoId: string) {
+/**
+ * Before a render: are today's free downloads enough for it? "info" means yes. Undefined if there is nothing to
+ * download, or if it can't be found out. It only informs, because it is an estimate.
+ */
+export async function checkDownloads(
+  videoId: string,
+): Promise<{ tone: "info" | "warning" | "error"; text: string } | undefined> {
   try {
     const supabase = await createClient();
-    const [video, today] = await Promise.all([
+    const [video, today, isReached] = await Promise.all([
       supabase.from("videos").select(LINKS).eq("id", videoId).single(),
       sumToday(supabase),
+      isLimitReached(supabase),
     ]);
     if (video.error) throw new Error(video.error.message);
+    const needed = sum(used((video.data as unknown as { video_media: Link[] }).video_media));
+    if (needed === 0) return;
+    if (isReached) {
+      return { tone: "error", text: `${LIMIT_REACHED} A render would fail before that.` };
+    }
 
-    const media = used((video.data as unknown as { video_media: Link[] }).video_media);
-    const needed = sum(media);
+    const free = formatSize(FREE_A_DAY);
+    const usage = `This render downloads ${formatSize(needed)} of photos and clips.`;
+    const usedToday = `About ${formatSize(today)} is already used or needed today`;
+    if (needed > FREE_A_DAY) {
+      return {
+        tone: "warning",
+        text: `${usage} Only about ${free} a day is free, so it will probably fail. Remove some clips first.`,
+      };
+    }
+    if (needed + today > FREE_A_DAY) {
+      return {
+        tone: "warning",
+        text: `${usage} ${usedToday}, and only about ${free} a day is free. It will probably fail today. The free downloads start again at 5:30 in the morning.`,
+      };
+    }
     return {
-      needed: formatSize(needed),
-      today: today > 0 ? formatSize(today) : undefined,
-      free: formatSize(FREE_A_DAY),
-      state: (await isLimitReached(media))
-        ? ("reached" as const)
-        : needed > FREE_A_DAY
-          ? ("never" as const) // Not even a whole day is enough
-          : needed + today > FREE_A_DAY
-            ? ("tomorrow" as const)
-            : ("fine" as const),
+      tone: "info",
+      text: `${usage} ${today > 0 ? `${usedToday}. ` : ""}About ${free} a day is free, and watching or downloading videos counts too.`,
     };
   } catch (error) {
     console.error("Today's downloads can't be estimated:", error);
@@ -64,19 +79,7 @@ export async function checkDownloads(videoId: string) {
 export async function getDownloadsToday() {
   try {
     const supabase = await createClient();
-    const [today, newest] = await Promise.all([
-      sumToday(supabase),
-      // Any small picture will do, to ask the storage whether the limit is reached.
-      supabase
-        .from("media")
-        .select("thumbnail_key")
-        .eq("status", "ready")
-        .not("thumbnail_key", "is", null)
-        .order("created_at", { ascending: false })
-        .limit(1),
-    ]);
-    if (newest.error) throw new Error(newest.error.message);
-    const isReached = await isLimitReached(newest.data);
+    const [today, isReached] = await Promise.all([sumToday(supabase), isLimitReached(supabase)]);
     return {
       today: formatSize(today),
       free: formatSize(FREE_A_DAY),
@@ -131,9 +134,10 @@ function bytesToday({ status, started_at, files, videos }: Row) {
   const links = videos.video_media;
   if (status === "queued") return sum(used(links));
   if (!started_at || Date.parse(started_at) < startOfToday()) return 0;
-  if (status === "rendering") return sum(used(links));
+  // No list of its files: it is still running, or it failed early. It may have downloaded all of them.
+  if (!files) return sum(used(links));
   // The finished render knows its files. Photos may have been added or removed since then.
-  const ids = new Set(files?.map(({ id }) => id));
+  const ids = new Set(files.map(({ id }) => id));
   return sum(links.map(({ media }) => media).filter(({ id }) => ids.has(id)));
 }
 
@@ -143,12 +147,22 @@ const used = (links: Link[]) =>
 
 const sum = (media: Media[]) => media.reduce((total, { size_bytes }) => total + size_bytes, 0);
 
-/** Asks the storage for a single byte. */
-async function isLimitReached(media: Pick<Media, "thumbnail_key">[]) {
-  const key = media.find(({ thumbnail_key }) => thumbnail_key)?.thumbnail_key;
-  if (!key) return false;
+/**
+ * Does the storage refuse every download until the next morning? It doesn't tell, so this asks it for a single byte.
+ * Any small picture will do.
+ */
+export async function isLimitReached(supabase: Database) {
+  const { data, error } = await supabase
+    .from("media")
+    .select("thumbnail_key")
+    .eq("status", "ready")
+    .not("thumbnail_key", "is", null)
+    .order("created_at", { ascending: false })
+    .limit(1);
+  if (error) throw new Error(error.message);
+  if (data.length === 0) return false;
   try {
-    await readStart(key, 1);
+    await readStart(data[0].thumbnail_key, 1);
     return false;
   } catch (error) {
     if (error instanceof LimitReached) return true;

@@ -2,9 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
-import type { useForm } from "@/components/use-form";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
+import type { useForm } from "./use-form";
 
 /** The fields, a place for problems, and the two buttons. Shared by the forms for events and videos. */
 export function FormBody({

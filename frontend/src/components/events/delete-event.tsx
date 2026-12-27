@@ -2,13 +2,13 @@
 
 import { Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useLeave } from "@/components/forms/use-leave";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Notice } from "@/components/ui/notice";
 import { deleteEvent } from "@/lib/event-actions";
 import type { Counts, SchoolEvent } from "@/lib/events";
 import { countsText } from "./counts-text";
-import { useLeave } from "./use-leave";
 
 export function DeleteEvent({ event, counts }: { event: SchoolEvent; counts: Counts }) {
   const leave = useLeave();

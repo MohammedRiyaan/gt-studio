@@ -59,14 +59,14 @@ Office laptop: Python worker -> filter photos / process clips -> HyperFrames ren
 | Live job status | **Supabase Realtime** | "Queued / rendering / done / failed" updates. |
 | Media storage | **Backblaze B2** through its S3-compatible API (first 10 GB free, no card to sign up) | PRIVATE bucket. Presigned URLs with short expiry. Free downloads are limited to about 3x the average stored. Endpoint, region, bucket and keys come from env settings, so it can move to Cloudflare R2 later (R2 needs a payment method on file). |
 | Render worker | **Python 3.11+** on the office laptop | Polls Supabase for jobs; runs the pipeline; uploads results. |
-| Blur detection | **OpenCV** | Variance of the Laplacian; configurable threshold. |
+| Blur detection | **OpenCV** | Like the variance of the Laplacian, but measured in every direction, so that camera shake is found too. The limits stand at the top of `filters.py`. |
 | Duplicate detection | **imagehash** | Keep the sharpest photo per group of near-duplicates. |
 | Image prep | **Pillow** + **pillow-heif** | Fix EXIF rotation; read iPhone HEIC photos; resize long edge to ~2160 px. |
 | Video clip handling | **FFmpeg** + **PySceneDetect** | Compress, cut into scenes, pick short good segments. Must handle phone formats (H.265/HEVC, .mov). |
 | Video templates + rendering | **HyperFrames** (HeyGen, Apache 2.0) on **Node.js 22.19+** | Pin the exact version in package.json; update deliberately. Template variables can't change the video's total length, so the worker generates the scenes for each video. |
 | Animation | **CSS animations** first; **GSAP** only if needed | GSAP's license was checked on 22 Dec 2026: free as long as end users are never charged. HyperFrames supports both. |
 | Template design | Designed here from the school logo | Follows `DESIGN.md`. Moving/changing parts are editable HTML; static images (logo) stay as files. |
-| Fonts | **Inter** or **Poppins** (OFL) | Stored in `backend/assets/fonts/`. |
+| Fonts | **Source Serif 4** and **Inter** (OFL) | For the videos in `backend/assets/fonts/`, for the website in `frontend/src/app/fonts/`. |
 | Music | Royalty-free tracks only | Source + license per track in `backend/assets/music/LICENSES.md`. The repo is public, so commit a track only if its license allows re-sharing the file (CC0, CC BY); keep other tracks out of Git. |
 | Code quality | **ESLint + Prettier** (web), **Ruff** (Python), **pytest** for the filters | Keep it light; test the photo/clip filters on `backend/demo/`. |
 | Version control | **Git + public GitHub repo** | See "Public repo rules". |
@@ -154,10 +154,13 @@ school-video-maker/
     public/               # logo and icons
     scripts/              # small checks (colour contrast)
     src/app/              # pages
-    src/components/       # parts of the pages; ui/ holds the design system
+    src/components/       # parts of the pages, in folders: events/ videos/ uploads/ render/ login/, forms/ (shared by all
+                          # forms), scene/ (the drawn skies), ui/ (the design system)
+    src/lib/              # rules, database and storage, without anything to look at
   backend/                # everything the office laptop needs. Settings: .env.example -> .env
     worker/               # Python render worker
-      src/                # pipeline.py, filters.py, clips.py, choose.py, details.py, report.py, worker.py, backup.py, demo_event.py
+      src/                # worker.py (waits for renders), services.py (database and storage), pipeline.py (one video), filters.py,
+                          # clips.py, choose.py, details.py, report.py, awake.py, log.py, backup.py, demo_event.py
       tests/
       requirements.txt
     laptop/               # optional automatic start: setup.cmd, Start, Stop and Status (guide: docs/render-laptop.md)
@@ -175,6 +178,7 @@ school-video-maker/
     tests/                # who can read and change what
   full-test/              # one test of the whole way, from login to download: npm test --prefix full-test
                           # readme-pictures.mjs makes the pictures and the demo video for the README
+                          # logs/: everything the last 10 runs printed (never in Git)
   docs/                   # guides. images/: pictures for the README
   .github/workflows/      # keep-alive (and other scheduled jobs)
   README.md               # for visitors of the repo
@@ -228,8 +232,9 @@ share data through Supabase and B2.
   so every 2–3 days may not be enough. Uses only the publishable key from GitHub Secrets. If the job fails,
   GitHub emails the owner. GitHub turns scheduled workflows off in a public repo after 60 days without repo
   activity, so the worker's heartbeat is the main keep-alive and this workflow is the backup.
-- **Supabase backup:** free projects have no automatic backups. The office laptop runs `backup.py`
-  monthly (Windows Task Scheduler) to dump the database into the local, gitignored `backups/` folder
+- **Supabase backup:** free projects have no automatic backups. `backup.py` dumps the database
+  into the local, gitignored `backend/backups/` folder. On the builder's laptop it is run by hand once a month; on another
+  laptop `setup.cmd` can let the Windows Task Scheduler do it
   (optionally also a private `backups/` prefix in B2). Do NOT run backups in GitHub Actions: workflow
   artifacts on a public repo are not a safe place for school data.
 - **Before each event:** open the site and log in to confirm the project isn't paused.

@@ -2,8 +2,8 @@
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { createCelebration } from "@/components/scene/celebration";
-import type { VideoType } from "@/lib/event-rules";
 import { wantsCalm } from "@/components/scene/tools";
+import type { VideoType } from "@/lib/event-rules";
 import { watchTheme } from "@/lib/theme";
 
 /**

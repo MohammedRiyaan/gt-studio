@@ -18,9 +18,9 @@ The code is in `backend/worker/src/`: `worker.py` (these steps), `services.py` (
 
 ## First-time setup
 
-**To let Windows do all this, run `backend/laptop/setup.cmd`** (optional, see [render-laptop.md](render-laptop.md)). It does step 1 by itself, tests the
-settings of step 2, and lets Windows start the worker. These are the same steps by hand. The laptop needs Python, Node.js
-and FFmpeg.
+**To let Windows do all this, run `backend/laptop/setup.cmd`** (optional, see [render-laptop.md](render-laptop.md)). It
+does step 1 by itself, tests the settings of step 2, and lets Windows start the worker. These are the same steps by hand.
+The laptop needs Python, Node.js and FFmpeg.
 
 ### 1. Packages
 

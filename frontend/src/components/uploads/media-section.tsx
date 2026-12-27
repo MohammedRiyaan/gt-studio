@@ -1,7 +1,6 @@
 "use client";
 
 import { ImagePlus, RotateCw, X } from "lucide-react";
-import { useRouter } from "next/navigation";
 import {
   type ChangeEvent,
   type DragEvent,
@@ -17,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { useMessage } from "@/components/ui/messages";
 import { Notice } from "@/components/ui/notice";
+import { useSafeRefresh } from "@/components/use-safe-refresh";
 import {
   comparePlayOrder,
   explainReelLength,
@@ -490,7 +490,7 @@ function listNames(files: Upload[]) {
 
 /** When nothing is on its way any more: says what arrived, and reads the list from the database again. */
 function useAfterUploading(uploads: Upload[]) {
-  const router = useRouter();
+  const refresh = useSafeRefresh();
   const showMessage = useMessage();
   const wasUploading = useRef(false);
   const isUploading = uploads.some(isActive);
@@ -501,10 +501,10 @@ function useAfterUploading(uploads: Upload[]) {
     if (wasUploading.current && !isUploading) {
       if (arrived) showMessage(`${arrived} uploaded`);
       // Also after a cancelled or failed upload: the last file may have arrived without us knowing.
-      router.refresh();
+      refresh();
     }
     wasUploading.current = isUploading;
-  }, [isUploading, arrived, router, showMessage]);
+  }, [isUploading, arrived, refresh, showMessage]);
 }
 
 function useIsOnline() {

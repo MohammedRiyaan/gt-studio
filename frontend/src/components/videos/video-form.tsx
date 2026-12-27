@@ -1,6 +1,8 @@
 "use client";
 
-import { useForm } from "@/components/use-form";
+import { FormBody } from "@/components/forms/form-body";
+import { useForm } from "@/components/forms/use-form";
+import { useLeave } from "@/components/forms/use-leave";
 import { ChoiceField, TextField } from "@/components/ui/field";
 import { createVideo } from "@/lib/event-actions";
 import {
@@ -10,8 +12,6 @@ import {
   VIDEO_TYPE_NAMES,
 } from "@/lib/event-rules";
 import type { SchoolEvent } from "@/lib/events";
-import { FormBody } from "./form-body";
-import { useLeave } from "./use-leave";
 import { VideoShape } from "./video-shape";
 
 const types = [

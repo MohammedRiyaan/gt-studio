@@ -162,6 +162,7 @@ export function createUploadSky(canvas: HTMLCanvasElement) {
     if (preview && !slot.image) {
       slot.image = new Image();
       slot.image.src = preview;
+      if (isCalm) slot.image.onload = () => draw(0); // Nothing else would draw it before the next change
     }
     const goal = isDone ? 1 : 0.1 + sent * 0.75;
     slot.height = Math.min(goal, slot.height + passed * Math.max(0.25, (goal - slot.height) * 3));
@@ -211,7 +212,8 @@ export function createUploadSky(canvas: HTMLCanvasElement) {
   }
   function run() {
     if (isOver) return;
-    if (isCalm) return draw(0);
+    // "Reduce motion": one picture for each change, with everything already where it belongs
+    if (isCalm) return draw(1);
     if (frame) return;
     before = undefined;
     frame = requestAnimationFrame(next);

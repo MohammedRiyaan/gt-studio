@@ -9,6 +9,7 @@ import {
   readTrim,
   usedSeconds,
 } from "./clip-rules";
+import { checkDownloads } from "./download-check";
 import {
   checkEventDate,
   checkEventName,
@@ -19,7 +20,7 @@ import {
   type VideoType,
 } from "./event-rules";
 import { MAX_PHOTOS, TOO_MANY_PHOTOS } from "./photo-rules";
-import { checkMusic, checkQuality } from "./render-rules";
+import { checkMusic, checkQuality, explainTooLittle } from "./render-rules";
 import type { Result } from "./result";
 import { deleteEventFiles, deleteFolder, deleteVideoFiles } from "./storage";
 import { forgetStorage } from "./storage-space";
@@ -280,9 +281,14 @@ export async function startRender(videoId: string, form: FormData): Promise<Resu
 
 /**
  * Starts the newest render of a video again with the same music: one that failed as it was, or with "asFinal" a
- * preview that is fine, now in full quality.
+ * preview that is fine, now in full quality. If today's free downloads are probably not enough, it asks first. The page
+ * "Start render" shows that before its button. "isSure" is the answer to the question.
  */
-export async function repeatRender(videoId: string, asFinal: boolean): Promise<Result> {
+export async function repeatRender(
+  videoId: string,
+  asFinal: boolean,
+  isSure: boolean,
+): Promise<Result> {
   if (typeof videoId !== "string" || !isId(videoId)) return { problem: VIDEO_IS_GONE };
   return asAdmin(async (supabase) => {
     const { data: job, error } = await supabase
@@ -298,7 +304,7 @@ export async function repeatRender(videoId: string, asFinal: boolean): Promise<R
       return { problem: "This video is already done. Reload the page to see it." };
     }
     const quality = asFinal === true ? "final" : job.quality;
-    return addRender(supabase, videoId, { quality, music: job.music });
+    return addRender(supabase, videoId, { quality, music: job.music }, isSure !== true);
   });
 }
 
@@ -352,11 +358,12 @@ async function addRender(
   supabase: Database,
   videoId: string,
   choices: { quality: string; music: string },
+  asksFirst = false,
 ): Promise<Result> {
   const { data: video, error } = await supabase
     .from("videos")
     .select(
-      "type, video_media(is_removed, trim_start, trim_end, media(duration_seconds, created_at, status))",
+      "type, video_media(is_removed, trim_start, trim_end, media(kind, duration_seconds, created_at, status))",
     )
     .eq("id", videoId)
     .maybeSingle();
@@ -369,14 +376,20 @@ async function addRender(
     const what = video.type === "reel" ? "a clip" : "photos or clips";
     return { problem: `This video is still empty. Go back and add ${what} first.` };
   }
-  if (video.type === "reel") {
-    const clips = files.map(({ trim_start, trim_end, media }) => ({
+  const clips = files
+    .filter(({ media }) => media.kind === "clip")
+    .map(({ trim_start, trim_end, media }) => ({
       seconds: Number(media.duration_seconds),
       trim: trim_end ? { start: Number(trim_start), end: Number(trim_end) } : undefined,
     }));
-    const problem = explainReelLength(usedSeconds(clips));
-    if (problem) return { problem };
-  }
+  const seconds = usedSeconds(clips);
+  const problem =
+    video.type === "reel"
+      ? explainReelLength(seconds)
+      : explainTooLittle(files.length - clips.length, seconds);
+  if (problem) return { problem };
+  const downloads = asksFirst ? await checkDownloads(videoId) : undefined;
+  if (downloads && downloads.tone !== "info") return { question: downloads.text };
 
   const { error: jobError } = await supabase.from("jobs").insert({ video_id: videoId, ...choices });
   // 23505: the database allows only one unfinished render for each video
@@ -398,7 +411,7 @@ type RenderFile = {
   is_removed: boolean;
   trim_start: number | null;
   trim_end: number | null;
-  media: { duration_seconds: number | null; created_at: string; status: string };
+  media: { kind: string; duration_seconds: number | null; created_at: string; status: string };
 };
 
 function explainTooMany(type: VideoType, files: VideoFile[]) {

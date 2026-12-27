@@ -120,7 +120,7 @@ password, delete the login in Supabase and do steps 1 and 2 again.
 
 ## Changing the database
 
-1. Add a file with the next number, for example `0012_new_table.sql`. Never edit a file that already ran.
+1. Add a file with the next number, for example `0017_new_table.sql`. Never edit a file that already ran.
 2. For a new table: switch on Row Level Security, then add its grants and rules in the same file.
    Without them, nobody can reach the table.
 3. Add the table to `tests/test_access.py`, then run both commands above.

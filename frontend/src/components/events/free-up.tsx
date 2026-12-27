@@ -7,12 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { useMessage } from "@/components/ui/messages";
 import { Notice } from "@/components/ui/notice";
+import { FilePicture } from "@/components/videos/file-picture";
 import { deleteUsedUploads } from "@/lib/event-actions";
 import { VIDEO_TYPE_NAMES } from "@/lib/event-rules";
 import { formatSize } from "@/lib/file-size";
 import type { UsedVideo } from "@/lib/used-uploads";
 import { countsText } from "./counts-text";
-import { FilePicture } from "./file-picture";
 
 const FEW_FILES = 5; // Up to this many are shown right away.
 

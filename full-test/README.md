@@ -48,5 +48,6 @@ npm run pictures --prefix full-test
 ## Good to know
 
 - If a step fails, the test says which one, and saves a picture of the page as `full-test/test-results/failed.png`.
+- Everything that the test, the website and the worker said is in `full-test/logs/`, one file for each of the last 10 runs.
 - The website for development (`npm run dev`) and a running render worker can stay on.
 - The test replaces the finished build in `frontend/.next`. To use `npm start` after it, run `npm run build` again.

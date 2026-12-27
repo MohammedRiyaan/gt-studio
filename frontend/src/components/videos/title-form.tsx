@@ -1,11 +1,11 @@
 "use client";
 
-import { useForm } from "@/components/use-form";
+import { FormBody } from "@/components/forms/form-body";
+import { useForm } from "@/components/forms/use-form";
+import { useLeave } from "@/components/forms/use-leave";
 import { TextField } from "@/components/ui/field";
 import { renameVideo } from "@/lib/event-actions";
 import { checkVideoTitle, MAX_NAME_LENGTH } from "@/lib/event-rules";
-import { FormBody } from "./form-body";
-import { useLeave } from "./use-leave";
 
 export function TitleForm({
   videoId,

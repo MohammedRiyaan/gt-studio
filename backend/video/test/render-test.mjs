@@ -3,7 +3,7 @@
 //   npm run test:reel      10-second vertical video    -> backend/output/test.mp4
 //   npm run test:youtube   12-second landscape sample  -> backend/output/test-landscape.mp4
 //
-// The real designs come on Day 4 (reel) and Day 5 (YouTube video).
+// It has its own simple pictures. The real designs are in src/reel/ and src/youtube/.
 import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { cpus, totalmem } from "node:os";

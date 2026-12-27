@@ -15,7 +15,8 @@ New-Item -ItemType File -Force $StopFile | Out-Null
 for ($second = 0; $second -lt 45 -and (Get-Worker); $second++) { Start-Sleep 1 }
 if (Get-Worker) {
     # It doesn't react. The next start puts its video back into the queue.
-    Get-Worker | ForEach-Object { taskkill /F /T /PID $_.ProcessId 2>&1 | Out-Null }
+    # "cmd" hides what taskkill says: PowerShell would take its first complaint for an error, and stop this script.
+    Get-Worker | ForEach-Object { cmd /c "taskkill /F /T /PID $($_.ProcessId) >nul 2>&1" }
     Start-Sleep 2
 }
 Remove-Item $StopFile -ErrorAction SilentlyContinue

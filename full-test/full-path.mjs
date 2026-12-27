@@ -7,13 +7,24 @@
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
-import { demo, readLogs, results, startEverything, stopEverything, storageAddress, website } from "./programs.mjs";
+import {
+  demo,
+  logFile,
+  readLogs,
+  results,
+  say,
+  startEverything,
+  stopEverything,
+  storageAddress,
+  website,
+} from "./programs.mjs";
 import { ADMIN, DEMO } from "./stand-in-supabase.mjs";
 
 const LONGEST_RENDER = 8 * 60_000; // milliseconds
 const EVENT = "Test Day";
 const REEL = "The big test";
 const NEW_TITLE = "The final test";
+const YOUTUBE = "Photos of the test";
 
 let browser;
 let page;
@@ -22,7 +33,7 @@ let page;
 async function step(name, work) {
   const started = Date.now();
   await work();
-  console.log(`  ok  ${name} (${((Date.now() - started) / 1000).toFixed(1)} s)`);
+  say(`  ok  ${name} (${((Date.now() - started) / 1000).toFixed(1)} s)`);
 }
 
 function check(isRight, problem) {
@@ -89,7 +100,7 @@ async function run() {
     await page.getByRole("heading", { level: 1, name: EVENT }).waitFor();
   });
   await step("If the storage doesn't know the website's address, the upload says so, and goes on later", async () => {
-    await createVideo(/YouTube/, "Photos of the test");
+    await createVideo(/YouTube/, YOUTUBE);
     const before = complaints.length;
     allowed.site = "http://192.168.0.7:3000";
     const [chooser] = await Promise.all([page.waitForEvent("filechooser"), button("Choose photos and clips").click()]);
@@ -114,13 +125,50 @@ async function run() {
     await page.unroute(`${storageAddress}/**`);
     complaints.length = before;
   });
+  await step("Without internet the list of failed uploads stays, and they go on later", async () => {
+    const context = await browser.newContext({ ...phone, storageState: await page.context().storageState() });
+    const other = await context.newPage();
+    other.setDefaultTimeout(20_000);
+    await other.addInitScript(() => {
+      // Like a laptop whose Wi-Fi has no internet: it says that everything is fine, so the uploads don't wait.
+      Object.defineProperty(navigator, "onLine", { get: () => true });
+      // They give up after a minute. Here the pauses between the tries are shorter.
+      const wait = window.setTimeout;
+      window.setTimeout = (work, time, ...more) => wait(work, time >= 1000 ? time / 20 : time, ...more);
+    });
+    await other.goto(page.url());
+    const choose = other.getByRole("button", { name: "Choose photos and clips" });
+    const [chooser] = await Promise.all([other.waitForEvent("filechooser"), choose.click()]);
+    await context.setOffline(true);
+    await chooser.setFiles(join(demo, "demo-library.jpg"));
+    await other.getByText(/^The connection was lost/).waitFor();
+    await other.waitForTimeout(1500); // Time enough for the page to be loaded again, which must not happen now
+    const tryAgain = other.getByRole("button", { name: "Try again" });
+    check(await tryAgain.isVisible(), `The list of uploads is gone. The browser shows ${other.url()}`);
+    await context.setOffline(false);
+    await tryAgain.click();
+    await other.getByRole("button", { name: /^Open .*demo-library/ }).waitFor();
+    await context.close();
+    await page.reload();
+  });
   await step("YouTube video: choose photos and a clip together, and upload them", async () => {
     await addFiles(["demo-iphone.heic", "demo-clip-sideways.mp4"]);
-    check(tables.media.length === 4, `The database has ${tables.media.length} files, not 4.`);
+    check(tables.media.length === 5, `The database has ${tables.media.length} files, not 5.`);
     check(
       tables.media.every((one) => one.thumbnail_key),
       "A file has no small picture.",
     );
+  });
+  await step("A YouTube video with too little in it can't be rendered", async () => {
+    await link("Start render").click();
+    await page.getByRole("radio", { name: /Preview/ }).check();
+    await button("Start render").click();
+    await page
+      .getByText(/^A YouTube video lasts at least 2:00, .* Add more of them first/)
+      .filter({ visible: true })
+      .waitFor();
+    check(tables.jobs.length === 0, "The render was started.");
+    await link(YOUTUBE).click();
     await link(EVENT).click();
   });
   await step("Reel: choose two clips together, and upload them", async () => {
@@ -210,12 +258,15 @@ async function run() {
     // A render of this morning that used the same large clip
     const earlier = { id: "earlier", video_id: rowOf("demo-clip-upright.mp4").video_id, status: "failed" };
     const now = new Date().toISOString();
-    tables.jobs.push({ ...earlier, created_at: now, started_at: now, summary: { files: [{ id: clip.id }] } });
-    await look(
-      "tomorrow",
-      /^This render downloads 60\d MB .* About 60\d MB is already used or needed today.* It will probably fail today/,
-    );
-    tables.jobs.pop();
+    // It knows its files only if it came far enough. If not, all of them count.
+    for (const summary of [{ files: [{ id: clip.id }] }, null]) {
+      tables.jobs.push({ ...earlier, created_at: now, started_at: now, summary });
+      await look(
+        "tomorrow",
+        /^This render downloads 60\d MB .* About 60\d MB is already used or needed today.* It will probably fail today/,
+      );
+      tables.jobs.pop();
+    }
     clip.size_bytes = 1_200_000_000;
     await look("never", /^This render downloads 1\.2 GB .* Remove some clips first/);
     clip.size_bytes = size;
@@ -285,7 +336,7 @@ async function run() {
     const parts = ["demo-clip-upright.mp4", "demo-clip-sideways.mp4"].map(rowOf);
     const wanted = parts.reduce((sum, { trim_start, trim_end }) => sum + trim_end - trim_start, 0) + 5.8 - 0.8;
     check(Math.abs(format.duration - wanted) < 0.2, `The video is ${format.duration} s long, not ${wanted}.`);
-    console.log(`      ${download.suggestedFilename()}, ${Math.round(format.duration)} s`);
+    say(`      ${download.suggestedFilename()}, ${Math.round(format.duration)} s`);
   });
   await step("A visitor can't download it, and can't open the file without a link", async () => {
     const answers = [await fetch(downloadAddress), await fetch(`${storageAddress}/${job.result_key}`)];
@@ -341,6 +392,35 @@ async function run() {
     await page.getByText(/^Today's free downloads .* are used up/).waitFor();
     await page.screenshot({ path: join(results, "limit.png") });
     await lookAtMeter("reached", /^Used up for today$/);
+
+    // The small pictures: a symbol and the name instead of a blank tile
+    const tile = page.getByRole("listitem").filter({ has: page.getByRole("button", { name: /^Open .*upright/ }) });
+    await tile.scrollIntoViewIfNeeded();
+    await tile.getByText("demo-clip-upright.mp4").waitFor();
+    check(!(await tile.locator("img").count()), "A blank picture is still there.");
+    // The large view and the page for cutting: the reason, and not that the browser can't play the clip
+    await tile.getByRole("button").click();
+    const reason = /^Today's free downloads .* are used up/;
+    await page.getByRole("dialog").getByText(reason).waitFor();
+    await page.getByRole("dialog").getByRole("link", { name: "Edit clip" }).click();
+    await page.getByRole("alert").filter({ hasText: reason }).waitFor();
+    await page.screenshot({ path: join(results, "limit-clip.png") });
+    await link(NEW_TITLE).click();
+
+    // "Retry" asks first. For a moment, the finished render plays one that has failed.
+    const real = { ...job };
+    Object.assign(job, { status: "failed", error: "Only for this test.", result_key: null, approved_at: null });
+    await page.reload();
+    await button("Retry").click();
+    const question = page.getByRole("dialog");
+    await question.getByText(/^Today's free downloads .* A render would fail before that/).waitFor();
+    await page.screenshot({ path: join(results, "limit-retry.png") });
+    await question.getByRole("button", { name: "Not now" }).click();
+    check(tables.jobs.length === 1, "The render was started without an answer.");
+    Object.assign(job, real);
+    await page.reload();
+    await page.getByText(/^The video can't be loaded.*free downloads/).waitFor();
+
     limit.isReached = false;
     await button("Load video").click();
     await page.waitForFunction(() => document.querySelector("video")?.readyState > 0);
@@ -423,7 +503,7 @@ async function run() {
     check((await visitor.request.get(downloadAddress)).status() === 403, "The demo account can download.");
     // Create an event and a video, edit a clip and a title, start a render, approve and delete a video
     check(actions.size >= 7, `Only ${actions.size} kinds of changes were tried.`);
-    console.log(`      ${changes.length} requests of the admin were sent again, with ${actions.size} kinds of changes`);
+    say(`      ${changes.length} requests of the admin were sent again, with ${actions.size} kinds of changes`);
 
     await visitor.goto(`${website}/new-password`);
     await visitor.getByLabel("New password").fill("a-new-password");
@@ -436,16 +516,18 @@ async function run() {
     await button(`Delete reel ${NEW_TITLE}`).click();
     await page.getByRole("dialog").getByRole("button", { name: "Delete video" }).click();
     await page.getByRole("link", { name: NEW_TITLE }).waitFor({ state: "detached" });
+    // The button is gone. Somebody who works with the keyboard goes on from the heading of the list.
+    await page.waitForFunction(() => document.activeElement.textContent === "Videos");
     const left = [tables.videos.length, tables.media.length, tables.video_media.length, tables.jobs.length];
-    check(String(left) === "1,4,4,0", `Left in the database (videos, media, links, renders): ${left}`);
+    check(String(left) === "1,5,5,0", `Left in the database (videos, media, links, renders): ${left}`);
     check(![...files.keys()].some((key) => key.includes(job.video_id)), "The storage still has files of the reel.");
     check(
-      [...files.keys()].length === 8,
-      `The storage has ${files.size} files, not the 3 photos, the clip and small pictures.`,
+      files.size === 10,
+      `The storage has ${files.size} files, not the 4 photos, the clip and small pictures.`,
     );
   });
   await step("Delete the YouTube video from its own page", async () => {
-    await link("Photos of the test").click();
+    await link(YOUTUBE).click();
     await button("Delete video").click();
     await page.getByRole("dialog").getByRole("button", { name: "Delete video" }).click();
     await page.getByRole("heading", { level: 1, name: EVENT }).waitFor();
@@ -460,17 +542,18 @@ async function run() {
 
 const started = Date.now();
 try {
-  console.log("Full test: log in, upload, render, approve, download\n");
+  say("Full test: log in, upload, render, approve, download\n");
   await run();
-  console.log(`\nEverything works. It took ${Math.round((Date.now() - started) / 1000)} s.`);
+  say(`\nEverything works. It took ${Math.round((Date.now() - started) / 1000)} s.`);
 } catch (error) {
   process.exitCode = 1;
-  console.error(`\n  FAILED  ${error.stack}\n${error.stdout ?? ""}`);
+  say(`\n  FAILED  ${error.stack}\n${error.stdout ?? ""}`);
   const picture = join(results, "failed.png");
   if (await page?.screenshot({ path: picture, fullPage: true }).catch(() => undefined)) {
-    console.error(`What the page looked like: ${picture}`);
+    say(`What the page looked like: ${picture}`);
   }
-  console.error(readLogs());
+  console.log(readLogs());
+  console.log(`\nThe whole output: ${logFile}`);
 } finally {
   await browser?.close();
   await stopEverything();

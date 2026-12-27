@@ -12,16 +12,15 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { countsText } from "@/components/events/counts-text";
+import { useNewLinks } from "@/components/load-problem";
+import { SmallPicture } from "@/components/small-picture";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { useMessage } from "@/components/ui/messages";
 import { formatLength } from "@/lib/clip-rules";
 import type { Media } from "@/lib/videos";
 import { editPage, MediaViewer } from "./media-viewer";
-
-const SHORTEST_PAUSE = 60_000; // milliseconds
 
 /** Removes or restores files. Gives back what went wrong, or undefined when it worked. */
 export type ChangeRemoved = (ids: string[], isRemoved: boolean) => Promise<string | undefined>;
@@ -54,15 +53,15 @@ export function MediaGrid({
   canEdit: boolean;
   onChange: ChangeRemoved;
 }) {
-  const router = useRouter();
   const showMessage = useMessage();
   const [view, setView] = useState<View>("all");
   /** The chosen files, or undefined while not choosing */
   const [selected, setSelected] = useState<Set<string>>();
   /** What the large view shows. The list stays the same while it is open, so a removed photo can be restored there. */
   const [opened, setOpened] = useState<{ ids: string[]; startId: string }>();
-  const lastRefresh = useRef(0);
+  const getNewLinks = useNewLinks();
   const selectButton = useRef<HTMLButtonElement>(null);
+  const viewButton = useRef<HTMLButtonElement>(null); // of the view that is chosen
 
   const used = media.filter(({ isRemoved }) => !isRemoved);
   const views: Record<View, Media[]> = {
@@ -74,13 +73,6 @@ export function MediaGrid({
   const shown = views[view];
   const isSelecting = selected !== undefined;
   const chosen = shown.filter(({ id }) => selected?.has(id));
-
-  // The private links stop working after a while. If the page was open for that long, this gets new ones.
-  const handleError = useCallback(() => {
-    if (Date.now() - lastRefresh.current < SHORTEST_PAUSE) return;
-    lastRefresh.current = Date.now();
-    router.refresh();
-  }, [router]);
 
   // Next.js keeps a page in memory after leaving it. A clip must not go on playing there.
   useEffect(
@@ -111,8 +103,17 @@ export function MediaGrid({
     selectButton.current?.focus({ preventScroll: true });
   }
 
+  // When nothing is left in a view, the button that was pressed is gone. The keyboard then goes on at the chosen view.
+  const isEmptied = useRef(false);
+  useEffect(() => {
+    if (shown.length > 0 || !isEmptied.current) return;
+    isEmptied.current = false;
+    viewButton.current?.focus({ preventScroll: true });
+  }, [shown.length]);
+
   async function handleChange(files: Media[]) {
     const isRemoved = view !== "removed";
+    isEmptied.current = files.length === shown.length;
     stopSelecting();
     const problem = await onChange(
       files.map(({ id }) => id),
@@ -124,8 +125,8 @@ export function MediaGrid({
 
   function handleClose(lastId: string) {
     setOpened(undefined);
-    // Goes on where the large view stopped, not where it began.
-    document.getElementById(tileId(lastId))?.focus();
+    // Goes on where the large view stopped, not where it began. A file that was removed there has no tile any more.
+    (document.getElementById(tileId(lastId)) ?? viewButton.current)?.focus();
   }
 
   if (media.length === 0) return null;
@@ -141,6 +142,7 @@ export function MediaGrid({
               (one) => (
                 <button
                   key={one}
+                  ref={view === one ? viewButton : undefined}
                   type="button"
                   aria-pressed={view === one}
                   onClick={() => handleView(one)}
@@ -184,7 +186,7 @@ export function MediaGrid({
             isTall={isReel}
             isSelected={selected?.has(one.id)}
             onPress={handlePress}
-            onError={handleError}
+            onFail={getNewLinks}
           />
         ))}
       </ul>
@@ -225,7 +227,7 @@ export function MediaGrid({
           videoPage={videoPage}
           canEdit={canEdit}
           onChange={onChange}
-          onError={handleError}
+          onFail={getNewLinks}
           onClose={handleClose}
         />
       )}
@@ -304,11 +306,13 @@ type TileProps = {
   /** Undefined while not choosing */
   isSelected?: boolean;
   onPress: (id: string) => void;
-  onError: () => void;
+  /** Its small picture can't be loaded */
+  onFail: () => void;
 };
 
-const Tile = memo(function Tile({ media, isTall, isSelected, onPress, onError }: TileProps) {
-  const { id, kind, name, seconds = 0, trim, isMuted } = media;
+const Tile = memo(function Tile({ media, isTall, isSelected, onPress, onFail }: TileProps) {
+  const { id, kind, name, thumbnail, seconds = 0, trim, isMuted } = media;
+  const Icon = kind === "clip" ? VideoOff : ImageOff;
   const length = formatLength(trim ? trim.end - trim.start : seconds);
   const edits = [trim && "cut", isMuted && "without its sound"].filter(Boolean).join(" and ");
   // It begins with the words on the picture, so that somebody who controls the phone by voice can say them.
@@ -317,16 +321,28 @@ const Tile = memo(function Tile({ media, isTall, isSelected, onPress, onError }:
     <li
       className={`relative overflow-clip rounded-control bg-line ${isTall ? "aspect-[9/16]" : "aspect-square"}`}
     >
-      <SmallPicture media={media} onError={onError} />
+      <SmallPicture
+        src={thumbnail}
+        onFail={onFail}
+        // A picture that has just arrived is still in this browser's memory. It comes out of the light.
+        className={`size-full object-cover ${thumbnail?.startsWith("blob:") ? "is-developing" : ""}`}
+        instead={
+          <div className="flex size-full flex-col items-center justify-center gap-1 p-2 text-muted">
+            <Icon aria-hidden="true" className="size-6 shrink-0" />
+            <span className="max-w-full truncate text-sm">{name}</span>
+          </div>
+        }
+      />
       <button
         id={tileId(id)}
         type="button"
         aria-label={isSelected === undefined ? `Open ${label}` : label}
         aria-pressed={isSelected}
         onClick={() => onPress(id)}
+        // "scroll-mb": while choosing, the keyboard must not stop at a tile below the bar with "Remove".
         className={`absolute inset-0 rounded-control transition-colors hover:bg-navy/20 focus-visible:-outline-offset-4 active:bg-navy/30 ${
           isSelected ? "bg-navy/35 inset-ring-4 inset-ring-gold" : ""
-        }`}
+        } ${isSelected === undefined ? "" : "scroll-mb-34 md:scroll-mb-24"}`}
       >
         {isSelected !== undefined && (
           <span
@@ -352,29 +368,3 @@ const Tile = memo(function Tile({ media, isTall, isSelected, onPress, onError }:
     </li>
   );
 });
-
-function SmallPicture({ media, onError }: { media: Media; onError: () => void }) {
-  const { kind, name, thumbnail } = media;
-  if (thumbnail) {
-    return (
-      // The button on top of it says the name.
-      // eslint-disable-next-line @next/next/no-img-element -- already small, and its link is private
-      <img
-        src={thumbnail}
-        alt=""
-        loading="lazy"
-        decoding="async"
-        onError={onError}
-        // A picture that has just arrived is still in this browser's memory. It comes out of the light.
-        className={`size-full object-cover ${thumbnail.startsWith("blob:") ? "is-developing" : ""}`}
-      />
-    );
-  }
-  const Icon = kind === "clip" ? VideoOff : ImageOff;
-  return (
-    <div className="flex size-full flex-col items-center justify-center gap-1 p-2 text-muted">
-      <Icon aria-hidden="true" className="size-6 shrink-0" />
-      <span className="max-w-full truncate text-sm">{name}</span>
-    </div>
-  );
-}

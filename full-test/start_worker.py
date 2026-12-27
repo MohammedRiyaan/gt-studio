@@ -7,8 +7,8 @@ import os
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend" / "worker" / "src"))
-import worker  # noqa: E402 (it can only be found after the line above)
+sys.path.insert(0, str(Path(__file__).parents[1] / "backend/worker/src"))
+import worker  # It can only be found after the line above.
 
 # Its own folder, so that it doesn't get in the way of a real worker
 worker.OUTPUT = Path(os.environ["TEST_FOLDER"])

@@ -1,9 +1,10 @@
 "use client";
 
 import { Clapperboard, WifiOff } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ButtonLink } from "@/components/ui/button";
 import { StatusLabel } from "@/components/ui/status-label";
+import { VideoStatus } from "@/components/videos/video-status";
 import type { VideoType } from "@/lib/event-rules";
 import { QUALITY_NAMES, type RenderStatus } from "@/lib/render-rules";
 import type { Laptop, Render, Renders } from "@/lib/renders";
@@ -13,7 +14,6 @@ import { RenderReport } from "./render-report";
 import { RepeatButton } from "./repeat-button";
 import { useLiveRender } from "./use-live-render";
 import { RenderStage } from "./video-stage";
-import { VideoStatus } from "./video-status";
 
 /**
  * The renders of a video, which change by themselves: the finished video, and above it the state of the newest render
@@ -42,6 +42,18 @@ export function RenderCards({
   const hasFailed = newest?.status === "failed";
   const hasMedia = media.some(({ isRemoved }) => !isRemoved);
 
+  // "Retry" and "Make final video" disappear when they are pressed. The keyboard goes on at the new state.
+  const heading = useRef<HTMLHeadingElement>(null);
+  const isRepeated = useRef(false);
+  useEffect(() => {
+    if (isActive && isRepeated.current) heading.current?.focus();
+    isRepeated.current = false;
+  }, [isActive]);
+  function handleRepeated() {
+    isRepeated.current = true;
+    return ask();
+  }
+
   return (
     <>
       {!isDone && (newest || canEdit) && (
@@ -49,7 +61,9 @@ export function RenderCards({
           {isActive && (
             <RenderStage type={video.type} isRendering={newest?.status === "rendering"} />
           )}
-          <h2 className={`mb-3 heading ${isActive ? "mt-6" : ""}`}>Render</h2>
+          <h2 ref={heading} tabIndex={-1} className={`mb-3 heading ${isActive ? "mt-6" : ""}`}>
+            Render
+          </h2>
           {/* aria-live: screen readers read out what has changed. */}
           <div aria-live="polite" className="space-y-3">
             {newest ? (
@@ -65,7 +79,7 @@ export function RenderCards({
           </div>
           {canEdit && hasMedia && !isActive && (
             <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-              {hasFailed && <RepeatButton videoId={video.id} onDone={ask} />}
+              {hasFailed && <RepeatButton videoId={video.id} onDone={handleRepeated} />}
               <ButtonLink
                 href={startPage}
                 variant={hasFailed ? "secondary" : "primary"}
@@ -100,6 +114,7 @@ export function RenderCards({
           startPage={startPage}
           canEdit={canEdit}
           ask={ask}
+          onRepeated={handleRepeated}
         />
       )}
     </>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm } from "@/components/use-form";
+import { useForm } from "@/components/forms/use-form";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password-rule";
 import type { Result } from "@/lib/result";
 

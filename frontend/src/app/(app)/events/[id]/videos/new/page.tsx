@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { BackLink } from "@/components/events/back-link";
-import { FormPlaceholder } from "@/components/events/form-placeholder";
-import { VideoForm } from "@/components/events/video-form";
+import { FormPlaceholder } from "@/components/forms/form-placeholder";
+import { BackLink } from "@/components/ui/back-link";
+import { VideoForm } from "@/components/videos/video-form";
 import { requireAdmin } from "@/lib/account";
 import { getEvent } from "@/lib/events";
 

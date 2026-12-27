@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 23, part 1** (say `Start Day 23 part 1` in a new session). Still open from Day 22: you make the demo login (`database/README.md`), and the first upload from a real phone since the Wi-Fi address changed (on Day 24 with the live address, or earlier after `npm run setup:storage`). Still open from Day 20: one speed number of the upload page, measured again on Day 24 (see the log). Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files. Still open from Day 21: deleting the trial media, and a YouTube video that plays on the phone (both on Day 23).
+**Current Day: Day 23, part 2: only your answers are missing.** Which design problems should change (the list is in Day 23), what may be deleted, and can the trial event go? Still open from Day 22: you make the demo login (`database/README.md`), and the first upload from a real phone since the Wi-Fi address changed (on Day 24 with the live address, or earlier after `npm run setup:storage`). Still open from Day 20: one speed number of the upload page, measured again on Day 24 (see the log). Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files. Still open from Day 21: deleting the trial media, and a YouTube video that plays on the phone (both need you).
 
 - The plan has 24 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -414,6 +414,7 @@ Done when
 **Goal:** Every bug we can find is fixed, the folders are tidy, and you have an honest rating of the design.
 
 **Two parts, each in its own new session** (you decided this on 27 Dec): first `Start Day 23 part 1`, then `Start Day 23 part 2`. These checks began on 26 Dec 2026 and stopped halfway, so this list holds all that is left.
+You asked for both parts at once on 27 Dec, so they were done in one session.
 Your rules for this day: bugs are fixed right away. The design is only rated and listed: nothing in it changes before you say so.
 
 Already done on 26 Dec 2026
@@ -423,32 +424,32 @@ Already done on 26 Dec 2026
 
 #### Part 1: checks and fixing bugs
 
-Suspected bugs, found by reading (none is fixed; first confirm each one in the browser)
-- [ ] When a small picture can't load (for example, the daily limit is reached), its tile stays blank. The lists show a symbol instead (`media-grid.tsx`, `SmallPicture`)
-- [ ] When a clip can't load, the website always blames the browser, also when the daily limit is reached or the link is too old (`media-viewer.tsx`, `clip-form.tsx`)
-- [ ] After deleting a video in the list, the keyboard may lose its place (`delete-video.tsx`)
-- [ ] The render page would say "This render downloads 0 MB" for a video without files (`download-check.ts`)
-- [ ] "Retry" and "Make final video" start a render without the check of today's downloads (`repeat-button.tsx`)
-- [ ] A YouTube video with too little material for 2 minutes can be started. It fails only after downloading everything
-- [ ] The black Next.js button covers "Back" on the phone (only during development, `next.config.ts`)
-- [ ] The full test failed once on 26 Dec after the render, and the reason wasn't saved. It passed every complete run since. Save the full output of each run
+Suspected bugs, found by reading (each was confirmed first; all 8 were real. The log has 8 more that turned up)
+- [x] When a small picture can't load (for example, the daily limit is reached), its tile stays blank. The lists show a symbol instead (`media-grid.tsx`, `SmallPicture`)
+- [x] When a clip can't load, the website always blames the browser, also when the daily limit is reached or the link is too old (`media-viewer.tsx`, `clip-form.tsx`)
+- [x] After deleting a video in the list, the keyboard may lose its place (`delete-video.tsx`)
+- [x] The render page would say "This render downloads 0 MB" for a video without files (`download-check.ts`)
+- [x] "Retry" and "Make final video" start a render without the check of today's downloads (`repeat-button.tsx`)
+- [x] A YouTube video with too little material for 2 minutes can be started. It fails only after downloading everything
+- [x] The black Next.js button covers "Back" on the phone (only during development, `next.config.ts`)
+- [x] The full test failed once on 26 Dec after the render, and the reason wasn't saved. It passed every complete run since. Save the full output of each run
 
 Tasks: checks
-- [ ] Read the rest of the code: `components/scene/`, `heic-worker.ts`, `dev/ui`, and what is left of the worker and the video maker
-- [ ] Look at every screen in a real browser with demo media: 360, 390, 768, 1024 and 1440 px, light and dark. Also the dialogs, the large view, selecting, uploading, all render states, empty pages, "not found" and error pages
-- [ ] Accessibility: axe on every screen, keyboard only, large text, "reduce motion", touch targets of at least 44 px
-- [ ] Security: login check on every page and API route, the database's access tests, headers, known problems in the installed packages
-- [ ] Speed: Lighthouse for the login, events and upload pages
-- [ ] Try the new messages about the daily download limit on a real phone
-- [ ] Search for leaked keys once more, also in the old `tmp/` folder (`tmp/quality/cookie.txt` wasn't checked)
+- [x] Read the rest of the code: `components/scene/`, `heic-worker.ts`, `dev/ui`, and what is left of the worker and the video maker
+- [x] Look at every screen in a real browser with demo media: 360, 390, 768, 1024 and 1440 px, light and dark. Also the dialogs, the large view, selecting, uploading, all render states, empty pages, "not found" and error pages
+- [x] Accessibility: axe on every screen, keyboard only, large text, "reduce motion", touch targets of at least 44 px
+- [x] Security: login check on every page and API route, the database's access tests, headers, known problems in the installed packages
+- [x] Speed: Lighthouse for the login, events and upload pages
+- [ ] Try the new messages about the daily download limit on a real phone (only you can: open a video on the phone on a day when the limit is reached)
+- [x] Search for leaked keys once more, also in the old `tmp/` folder (`tmp/quality/cookie.txt` wasn't checked)
 
 Tasks: after the checks
-- [ ] Fix the bugs, each with a test where possible. Then run everything: pytest, Ruff, TypeScript, ESLint, Prettier, the database tests and the full test
+- [x] Fix the bugs, each with a test where possible. Then run everything: pytest, Ruff, TypeScript, ESLint, Prettier, the database tests and the full test
 
 Part 1 is done when
-- [ ] Every suspected bug is fixed, or shown not to be one
-- [ ] All tests pass on the final code
-- [ ] No key and no student media is in the project files that Git saves, or in its history
+- [x] Every suspected bug is fixed, or shown not to be one
+- [x] All tests pass on the final code
+- [x] No key and no student media is in the project files that Git saves, or in its history
 
 #### Part 2: folders, texts and the design rating
 
@@ -457,14 +458,48 @@ Left from Day 21
 - [ ] A YouTube video downloads on your phone, and plays
 
 Tasks
-- [ ] Tidy the folders: list what could move or go (`tmp/`, old demo videos in `backend/output/`, caches, the many files in `components/events/`), and ask before deleting anything
-- [ ] Correct old texts: `CLAUDE.md` and `PROGRESS.md` must agree with the app
-- [ ] Rate the design: accessibility, speed, colours, screen sizes and code out of 20, usability out of 40, and look for signs of AI slop
-- [ ] Run all tests again if part 2 changed any code or moved any file
+- [ ] Tidy the folders: list what could move or go (`tmp/`, old demo videos in `backend/output/`, caches, the many files in `components/events/`), and ask before deleting anything. **Moved:** the 31 files of `components/events/` now stand in `events/`, `videos/`, `render/`, `forms/` and `ui/`. **Could go, all of it can be made again and Git has none of it (waits for your OK):**
+  - old demo videos in `backend/output/` (280 MB; not the folder `worker`, which the render program uses)
+  - the 200 numbered demo photos in `media/demo-200/` (44 MB)
+  - the design drafts of Day 20 in `tmp/design/`; `tmp/quality/` measures the speed and is needed on Day 24
+  - the logs of the test browser in `.playwright-mcp/`, the caches of the test tools, and the empty folder `backend/media/`
+- [x] Correct old texts: `CLAUDE.md` and `PROGRESS.md` must agree with the app
+- [x] Rate the design: accessibility, speed, colours, screen sizes and code out of 20, usability out of 40, and look for signs of AI slop
+- [x] Run all tests again if part 2 changed any code or moved any file
 
 Part 2 is done when
 - [ ] The folders are tidy, and nothing was deleted without your OK
 - [ ] You have the ratings and a short list of design problems, and you chose what to change
+
+**The ratings of 27 Dec** (my judgement, helped by measurements)
+
+| Out of 4 each | | Why not more |
+|---|---|---|
+| Accessibility | 4 | No problem found on 37 pages. Not tried with a real screen reader |
+| Speed | 3 | Login, events and upload page (with 11 files) 100 of 100. The page of a finished video 89-90, because the video itself has to load |
+| Colours | 4 | Every colour has a light and a dark value |
+| Screen sizes | 3 | No sideways scrolling from 320 to 1440 px, but problems 1 and 3 below |
+| Code | 3 | The design scanner finds nothing in it. Problem 2 below isn't part of the design |
+| **Technical** | **17 of 20** | Good |
+| **Usability** | **32 of 40** | Good. Best: consistent, everything is visible and has a name. Missing: how long a render takes, and a way to stop one |
+
+**Signs of AI slop: few.** The horizon, the frames, the kites and the students belong to this school only. Typical for AI-made sites are the font Inter, and large thin serif titles above a plain font. Not found: purple gradients, glass cards, rows of equal cards with icons, emojis, invented numbers, advertising phrases.
+
+**Design problems (nothing changed yet; you choose)**
+
+| | Problem | Suggestion |
+|---|---|---|
+| 1 | Many videos in one event: the frames cover the status or a long name (phones: from 4 YouTube videos, wide screens: from 3) | Show only as many frames as fit, then a number |
+| 2 | An unknown address shows a bare "404" on black, without a way back | A page in our design with "Go to Events" |
+| 3 | Login on a phone held sideways: the picture fills the screen, the form is below it | Form beside the picture, as on a laptop |
+| 4 | Waiting and rendering: nothing says how long it takes | One sentence with the usual time |
+| 5 | "Start render": the warning about downloads has 7 lines on a phone, and the important part is in the middle | Begin with "This render will probably fail today." |
+| 6 | "Edit title" and "Edit event" begin 4 px outside of a phone's screen, so their ground is cut when pressed | Move them in |
+| 7 | "About 1.9 GB of 1 GB used, 100%" sounds odd | "About 1.9 GB used, and only about 1 GB a day is free" |
+| 8 | Login in dark mode on phones and tablets: a faint edge where the sky ends | Let the sky end in the page's navy |
+| 9 | List of videos on a laptop: many "–" and "under 0.1%" | Leave them out |
+| 10 | Single words alone on a last line, "72 photos, 27 clips and 15 / videos" | Break the lines better |
+| 11 | The YouTube video's ending stands still for 4.7 seconds. The player shows nothing until the video has loaded | A little light that moves; a still picture in the player |
 
 ### Day 24: Deploy
 **Goal:** The website is live and works with the render laptop.
@@ -473,6 +508,7 @@ Part 2 is done when
 
 Tasks
 - [ ] Final check of all files and the Git history for secrets and student media
+- [ ] Before the first push: your e-mail address stands in every commit and becomes public with it. Decide if that is fine, or if GitHub's no-reply address should take its place
 - [ ] Push to the public GitHub repo and switch on the keep-alive workflow (`docs/keep-alive.md`)
 - [ ] Create the live storage bucket, which accepts uploads from the live site only
 - [ ] Put the website live, with its server in the Mumbai region (you enter the secret values)
@@ -482,6 +518,7 @@ Tasks
 
 Done when
 - [ ] The site opens on your phone using mobile data
+- [ ] The live site tells browsers to always use https (the header HSTS, which Vercel adds)
 - [ ] Lighthouse for the upload page on the live site: at least 90 (from Day 20)
 - [ ] You upload from your phone, and the render laptop renders a job started on the live site
 - [ ] An approved reel downloads and plays in WhatsApp
@@ -507,6 +544,30 @@ Done when
 ---
 
 ## Daily Log
+
+### 27 Dec 2026: Day 23, final checks before deploying
+- You asked for both parts at once: test everything, fix the bugs, tidy the folders, rate the design. Everything ran on this laptop with drawn pictures and the stand-ins for Supabase and the storage. Only the tests of the access rules use the real database, and they save nothing. Your real data wasn't touched.
+- **All 8 suspected bugs were real and are fixed:**
+  - Photos and clips that can't load now say why (the daily limit, no connection, or a clip this browser can't play), and come back by themselves with the internet. Before, a tile stayed blank or the browser was blamed.
+  - A YouTube video with too little for 2 minutes can't be started. The page says how much is still missing.
+  - No more "downloads 0 MB".
+  - "Retry" and "Make final video" ask first if today's free downloads are probably not enough.
+  - The keyboard keeps its place after deleting a video.
+  - The black Next.js button is switched off, and the full test saves everything it prints in `full-test/logs/`.
+- One more suspicion was no bug: the worker does say when the daily limit is reached while downloading. A new test guards it.
+- **8 more bugs turned up and are fixed:**
+  - Without internet, the end of an upload replaced the whole website with the browser's error page, and the list of failed files was gone.
+  - After a render that broke off while downloading, the website counted its downloads as 0.
+  - The keyboard also lost its place after removing or restoring all pictures of a view, and its ring could hide behind the phone's menu.
+  - "Removed" was unreadable in light mode, in the large view.
+  - With large text, the bin covered the words in the list of videos.
+  - With "reduce motion", the picture of an upload stood still, so it showed no progress.
+  - `backend/laptop/stop.ps1` stopped halfway if Windows printed an error.
+- **Folders:** `components/events/` had 31 files. They now stand in `events/`, `videos/`, `render/`, `forms/` and `ui/`. No unused code was found. `CLAUDE.md` had four old facts (fonts, blur check, backup, folder list).
+- **Security:** nobody and the demo login get no private data and change nothing (14 pages, all API routes, 17 actions). No key and no student media in the 302 files of Git or its whole history. No known weakness in the website's packages.
+- **Ratings: 17 of 20 and 32 of 40**, with 11 design problems. They are in Day 23, and nothing of the design was changed.
+- Tests on the final code: the full test with two new steps and more checks in the old ones (115 s), 133 tests for the worker, 79 for the database, TypeScript, ESLint, Prettier, Ruff and the colour check. All pass. Every screen was also checked at 360 to 1440 px in both modes, with large text, by keyboard, with "reduce motion" and without internet.
+- **Not tested:** a real iPhone and Safari, a real screen reader, and the new messages on a real phone.
 
 ### 27 Dec 2026: after Day 22, uploads from the phone stayed at 0%
 - **Cause:** the storage only takes files from the addresses on its list. Your Wi-Fi gave the laptop a new address (192.168.0.7 became 192.168.0.6), and the new one wasn't on the list. To the browser that looks like a broken connection, so the page kept trying without a word.
@@ -948,7 +1009,10 @@ Done when
 
 ## Known Bugs
 
-None yet.
+None. Known limits:
+- iPhones don't ask before you leave the page during an upload. Android and laptops do.
+- "Downloads today" is an estimate. It gets lower when a video is deleted.
+- Pillow 13.0.0 (reads photos on the laptop) has a known weakness in a part that this project never uses (`ImageMath`). There is no newer version yet.
 
 ---
 

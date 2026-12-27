@@ -1,15 +1,16 @@
 "use client";
 
 import { Pause, Play } from "lucide-react";
-import { type CSSProperties, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useEffectEvent, useRef, useState } from "react";
 import { countVideo } from "@/components/count-downloads";
-import { useForm } from "@/components/use-form";
+import { FormBody } from "@/components/forms/form-body";
+import { useForm } from "@/components/forms/use-form";
+import { useLeave } from "@/components/forms/use-leave";
+import { useLoadProblem, useNewLinks } from "@/components/load-problem";
 import { Button } from "@/components/ui/button";
 import { SHORTEST_CLIP } from "@/lib/clip-rules";
 import { editClip } from "@/lib/event-actions";
 import type { Media } from "@/lib/videos";
-import { FormBody } from "./form-body";
-import { useLeave } from "./use-leave";
 
 /** Chooses which part of a clip a video uses, and if the clip's own sound is heard. The uploaded file stays as it is. */
 export function ClipForm({
@@ -40,11 +41,23 @@ function ClipFields({ clip }: { clip: Media }) {
   const [start, setStart] = useState(clip.trim?.start ?? 0);
   const [end, setEnd] = useState(clip.trim?.end ?? length);
   const [hasSound, setHasSound] = useState(!clip.isMuted);
-  const [failed, setFailed] = useState(false);
   /** Playing only the chosen part, so the player stops at its end */
   const [isPlayingPart, setIsPlayingPart] = useState(false);
+  const getNewLinks = useNewLinks();
+  const { message, explain } = useLoadProblem(clip.link, "This browser can't play the clip.");
   const canCut = length > SHORTEST_CLIP;
   const isWhole = start === 0 && end === length;
+
+  function handleError() {
+    explain();
+    getNewLinks();
+  }
+
+  // The clip can fail while the page is still being prepared, before "onError" below is listening.
+  const checkForError = useEffectEvent(() => {
+    if (player.current?.error) handleError();
+  });
+  useEffect(() => checkForError(), []);
 
   /** Moves one end, but never closer to the other one than the shortest clip. The player shows the picture there. */
   function moveTo(which: "start" | "end", wanted: number) {
@@ -72,9 +85,9 @@ function ClipFields({ clip }: { clip: Media }) {
   return (
     <>
       <div>
-        {failed ? (
-          <p className="rounded-control bg-hover p-4">
-            This browser can&apos;t play the clip. You can still choose the part by its times.
+        {message ? (
+          <p role="alert" className="rounded-control bg-hover p-4">
+            {message} You can still choose the part by its times.
           </p>
         ) : (
           <video
@@ -86,7 +99,7 @@ function ClipFields({ clip }: { clip: Media }) {
             playsInline
             preload="metadata"
             muted={!hasSound}
-            onError={() => setFailed(true)}
+            onError={handleError}
             onProgress={({ currentTarget }) => countVideo("media", clip.id, currentTarget)}
             onPause={() => setIsPlayingPart(false)}
             onTimeUpdate={({ currentTarget }) => {
@@ -151,7 +164,7 @@ function ClipFields({ clip }: { clip: Media }) {
         </p>
         {canCut ? (
           <div className="mt-3 grid grid-cols-2 gap-3 *:first:col-span-full *:last:even:col-span-full sm:flex sm:flex-wrap">
-            {!failed && (
+            {!message && (
               <>
                 <Button
                   variant="secondary"

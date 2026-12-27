@@ -1,6 +1,8 @@
 "use client";
 
-import { useForm } from "@/components/use-form";
+import { FormBody } from "@/components/forms/form-body";
+import { useForm } from "@/components/forms/use-form";
+import { useLeave } from "@/components/forms/use-leave";
 import { TextField } from "@/components/ui/field";
 import { createEvent, updateEvent } from "@/lib/event-actions";
 import {
@@ -11,8 +13,6 @@ import {
   MAX_NAME_LENGTH,
 } from "@/lib/event-rules";
 import type { SchoolEvent } from "@/lib/events";
-import { FormBody } from "./form-body";
-import { useLeave } from "./use-leave";
 
 function checkField({ name, value, validity }: HTMLInputElement) {
   if (name === "name") return checkEventName(value);

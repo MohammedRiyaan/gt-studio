@@ -4,6 +4,8 @@ import { ChevronLeft, ChevronRight, CircleSlash, Scissors, Trash2, Undo2, X } fr
 import Link from "next/link";
 import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { countPhoto, countVideo } from "@/components/count-downloads";
+import { useLoadProblem } from "@/components/load-problem";
+import { SmallPicture } from "@/components/small-picture";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { StatusLabel } from "@/components/ui/status-label";
@@ -26,7 +28,7 @@ export function MediaViewer({
   videoPage,
   canEdit,
   onChange,
-  onError,
+  onFail,
   onClose,
 }: {
   items: Media[];
@@ -34,7 +36,8 @@ export function MediaViewer({
   videoPage: string;
   canEdit: boolean;
   onChange: ChangeRemoved;
-  onError: () => void;
+  /** A photo or clip can't be loaded */
+  onFail: () => void;
   onClose: (lastId: string) => void;
 }) {
   const start = Math.max(
@@ -157,9 +160,9 @@ export function MediaViewer({
           >
             {Math.abs(place - index) <= NEAR &&
               (one.kind === "photo" ? (
-                <LargePhoto photo={one} isCurrent={place === index} onError={onError} />
+                <LargePhoto photo={one} isCurrent={place === index} onFail={onFail} />
               ) : place === index ? (
-                <Player clip={one} autoPlay={!hasMoved} onError={onError} />
+                <Player clip={one} autoPlay={!hasMoved} onFail={onFail} />
               ) : (
                 <Picture src={one.thumbnail} />
               ))}
@@ -221,27 +224,35 @@ function MoveButton({
   );
 }
 
-/** Fills the space without cutting anything off. */
+/** The small picture, until the photo or clip itself is there. It fills the space without cutting anything off. */
 function Picture({ src }: { src?: string }) {
-  if (!src) return null;
-  // eslint-disable-next-line @next/next/no-img-element -- its link is private
-  return <img src={src} alt="" className="absolute inset-0 size-full object-contain" />;
+  return (
+    <SmallPicture
+      src={src}
+      instead={null}
+      loading="eager"
+      className="absolute inset-0 size-full object-contain"
+    />
+  );
 }
 
 /** Shows the small picture right away, and the full photo on top of it as soon as it is there. */
 function LargePhoto({
   photo,
   isCurrent,
-  onError,
+  onFail,
 }: {
   photo: Media;
   isCurrent: boolean;
-  onError: () => void;
+  onFail: () => void;
 }) {
   const { link, name, thumbnail, type } = photo;
   const [isWanted, setIsWanted] = useState(false);
   const [loadedLink, setLoadedLink] = useState<string>();
-  const [failedLink, setFailedLink] = useState<string>();
+  const { message, explain } = useLoadProblem(
+    link,
+    "The full photo can't be shown here. It is safely stored.",
+  );
 
   useEffect(() => {
     if (!isCurrent) return;
@@ -252,19 +263,17 @@ function LargePhoto({
   // Only Safari shows HEIC. With <picture>, other browsers take the small picture and don't load the photo in vain.
   const isHeic = type === "image/heic" && thumbnail !== undefined;
   const isLoaded = loadedLink !== undefined;
-  let note;
-  if (failedLink === link) note = "The full photo can't be shown here. It is safely stored.";
-  else if (isHeic && loadedLink === thumbnail) {
+  let note = message;
+  if (!note && isHeic && loadedLink === thumbnail) {
     note = "This browser can't open HEIC photos, so this is the small picture.";
-  } else if (!isLoaded && isCurrent) note = "Loading the full photo";
+  } else if (!note && !isLoaded && isCurrent) note = "Loading the full photo";
 
   return (
     <>
       <Picture src={thumbnail} />
-      {isWanted && failedLink !== link && (
+      {isWanted && !message && (
         <picture>
           {isHeic && <source type="image/heic" srcSet={link} />}
-          {}
           <img
             src={isHeic ? thumbnail : link}
             alt={name}
@@ -274,8 +283,8 @@ function LargePhoto({
               if (currentTarget.currentSrc !== thumbnail) countPhoto(photo.id);
             }}
             onError={() => {
-              setFailedLink(link);
-              onError();
+              explain();
+              onFail();
             }}
             className={`absolute inset-0 size-full object-contain transition-opacity ${isLoaded ? "" : "opacity-0"}`}
           />
@@ -289,22 +298,21 @@ function LargePhoto({
 function Player({
   clip,
   autoPlay,
-  onError,
+  onFail,
 }: {
   clip: Media;
   autoPlay: boolean;
-  onError: () => void;
+  onFail: () => void;
 }) {
-  // Remembers which link failed, so a new link gets a new chance.
-  const [failedLink, setFailedLink] = useState<string>();
-  if (failedLink === clip.link) {
+  const { message, explain } = useLoadProblem(
+    clip.link,
+    "This browser can't play the clip. It is safely stored, and can still be used for the video.",
+  );
+  if (message) {
     return (
       <>
         <Picture src={clip.thumbnail} />
-        <Note>
-          This browser can&apos;t play the clip. It is safely stored, and can still be used for the
-          video.
-        </Note>
+        <Note>{message}</Note>
       </>
     );
   }
@@ -320,8 +328,8 @@ function Player({
       onProgress={({ currentTarget }) => countVideo("media", clip.id, currentTarget)}
       onTimeUpdate={({ currentTarget }) => countVideo("media", clip.id, currentTarget)}
       onError={() => {
-        setFailedLink(clip.link);
-        onError();
+        explain();
+        onFail();
       }}
       className="absolute inset-0 size-full object-contain"
     />

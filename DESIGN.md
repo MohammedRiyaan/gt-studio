@@ -175,16 +175,18 @@ A scene moves only for a few seconds, or while something is really happening. It
   percentage and one bar for all files together (it counts bytes, because clips are much larger), how many are done, and
   "Cancel upload", which asks first. The pictures themselves are the kites in the sky. Files that didn't work are listed below by reason, with "Try again" if that can help.
 - **Media grid:** square small pictures, 3 in a row on phones. They are cut to a square only here, never in a video.
+  One that can't load shows a symbol instead of a blank tile.
   A clip has a play sign and its length in the corner; scissors and the shorter length if it is cut, and a crossed-out speaker without its sound. A reel's clips are shown upright, in the order they play, with their length together above them. Above the grid,
   buttons with counts choose what is shown: all, photos, clips or removed.
 - **Selecting several:** "Select" puts a circle on each picture. A navy bar stays at the bottom, above the phone's menu,
   with the number, "Select all" and "Remove" or "Restore". Removing doesn't ask first, because it can be undone.
 - **Large view:** one photo or clip on a navy screen, never cut. Swipe, arrow keys or the two round buttons go on. The
   small picture is there at once, and the full photo follows. A removed one turns pale, says "Removed" and can be restored.
+  If it can't load, it says why: the daily limit, no connection, or a clip that this browser can't play.
 - **Render:** above the photos and clips, so it is found without scrolling past 200 pictures. It shows the newest
   render as a status label with its quality and time. "Start render" opens a form page, and is hidden while a render waits
   or runs. The status changes by itself. After a failure it shows the reason, with "Retry" as the main button and "Change
-  quality or music" beside it. The amber label "Render laptop offline" appears only while that is so, with when it was
+  quality or music" beside it. "Retry" asks first if today's free downloads are probably not enough. The amber label "Render laptop offline" appears only while that is so, with when it was
   last seen and what happens to the video. The page's main button is "Start render" once there are files, and "Choose
   photos and clips" before that.
 - **Finished video:** takes the place of the render part once a video is done: the player on its stage, "Ready to check" or "Approved",

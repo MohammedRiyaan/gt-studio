@@ -1,8 +1,25 @@
-import { explainIfNotAdmin } from "@/lib/account";
-import { countDownload } from "@/lib/download-check";
+import { explainIfNoAccount, explainIfNotAdmin } from "@/lib/account";
+import { countDownload, isLimitReached } from "@/lib/download-check";
 import { isId } from "@/lib/event-rules";
 import { readStart } from "@/lib/storage";
+import { LIMIT_REACHED } from "@/lib/storage-limit";
 import { createClient } from "@/lib/supabase/server";
+
+/**
+ * Why does the storage give out no files right now? A browser can't find that out itself: for it, a refused file looks
+ * like a damaged one (components/load-problem.ts). Without a "problem", it isn't the login or the daily limit.
+ */
+export async function GET() {
+  try {
+    const problem = await explainIfNoAccount();
+    if (problem) return Response.json({ problem });
+    const isReached = await isLimitReached(await createClient());
+    return Response.json({ problem: isReached ? LIMIT_REACHED : undefined });
+  } catch (error) {
+    console.error("The storage can't be asked about its limit:", error);
+    return Response.json({});
+  }
+}
 
 /**
  * The browser says which share of a file it has loaded (components/count-downloads.ts). The file's size comes from the

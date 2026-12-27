@@ -131,6 +131,11 @@
     -webkit-text-size-adjust: 100%;
     accent-color: var(--color-main);
     scrollbar-color: var(--color-field) transparent;
+    /* Phones: the menu lies over the end of the page. What the keyboard goes to must not stop below it. */
+    scroll-padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
+    @variant md {
+      scroll-padding-bottom: 0;
+    }
   }
 
   /* A phone waits after a tap, in case a second one follows to zoom in. Here the tap counts at once. */

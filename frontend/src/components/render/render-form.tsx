@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { useForm } from "@/components/use-form";
+import { FormBody } from "@/components/forms/form-body";
+import { useForm } from "@/components/forms/use-form";
+import { useLeave } from "@/components/forms/use-leave";
 import { ChoiceField, SelectField } from "@/components/ui/field";
 import { useIsUploading } from "@/components/uploads/upload-queue";
 import { startRender } from "@/lib/event-actions";
 import { checkQuality, MUSIC_NAMES, QUALITY_NAMES, STILL_UPLOADING } from "@/lib/render-rules";
-import { FormBody } from "./form-body";
-import { useLeave } from "./use-leave";
 
 const qualities = [
   {

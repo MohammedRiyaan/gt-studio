@@ -3,6 +3,7 @@
 import { Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useLeave } from "@/components/forms/use-leave";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { useMessage } from "@/components/ui/messages";
@@ -10,7 +11,6 @@ import { Notice } from "@/components/ui/notice";
 import { deleteVideo } from "@/lib/event-actions";
 import { VIDEO_TYPE_NAMES } from "@/lib/event-rules";
 import type { Video } from "@/lib/events";
-import { useLeave } from "./use-leave";
 
 /**
  * Deletes a video, but asks first. In the list of an event it is only a bin, and "listId" is the heading above that list.
@@ -49,6 +49,12 @@ export function DeleteVideo({
     [],
   );
 
+  // The bin disappears together with its row, so the keyboard goes on from the heading of the list. This comes after the
+  // question has closed, because that gives the keyboard back to the bin.
+  useEffect(() => {
+    if (isDeleted && listId) document.getElementById(listId)?.focus();
+  }, [isDeleted, listId]);
+
   async function handleDelete() {
     setIsBusy(true);
     setProblem(undefined);
@@ -62,8 +68,6 @@ export function DeleteVideo({
       else {
         close();
         setIsDeleted(true);
-        // This button is about to disappear, so the keyboard goes on from the heading of the list.
-        document.getElementById(listId)?.focus();
         showMessage(deleted);
         router.refresh();
       }

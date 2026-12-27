@@ -2,17 +2,17 @@ import { ChevronRight, Pencil, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { BackLink } from "@/components/events/back-link";
 import { countsText } from "@/components/events/counts-text";
 import { DeleteEvent } from "@/components/events/delete-event";
-import { DeleteVideo } from "@/components/events/delete-video";
 import { EventSky } from "@/components/events/event-sky";
 import { EventStatus } from "@/components/events/event-status";
 import { EventSpace, VideoSpace } from "@/components/events/storage-space";
-import { VideoPicture } from "@/components/events/video-picture";
-import { statusOf, VideoStatus } from "@/components/events/video-status";
+import { BackLink } from "@/components/ui/back-link";
 import { ButtonLink } from "@/components/ui/button";
 import { LoadingArea, Placeholder } from "@/components/ui/placeholder";
+import { DeleteVideo } from "@/components/videos/delete-video";
+import { VideoPicture } from "@/components/videos/video-picture";
+import { statusOf, VideoStatus } from "@/components/videos/video-status";
 import { withAccount } from "@/lib/account";
 import { formatDay } from "@/lib/dates";
 import { VIDEO_TYPE_NAMES } from "@/lib/event-rules";
@@ -125,7 +125,8 @@ function VideoList({
       {videos.map((video) => (
         // A video that was just deleted goes away at once, before the page has read the list again.
         <li key={video.id} className="has-data-deleted:hidden">
-          <div className="relative -mx-2 flex items-center gap-3 rounded-control px-2 py-4 transition-colors hover:bg-hover active:bg-hover sm:gap-5">
+          {/* "max-[18rem]": with very large text on a phone, the button to delete goes below the text. */}
+          <div className="relative -mx-2 flex items-center gap-3 rounded-control px-2 py-4 transition-colors hover:bg-hover active:bg-hover max-[18rem]:flex-col max-[18rem]:items-start sm:gap-5">
             <VideoPicture
               type={video.type}
               src={video.picture}

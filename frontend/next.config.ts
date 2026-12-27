@@ -50,8 +50,8 @@ const nextConfig: NextConfig = {
     ];
   },
   allowedDevOrigins: localAddresses,
-  // Moves the small Next.js development button away from the phone menu.
-  devIndicators: { position: "top-right" },
+  // No round Next.js button during development. On a phone it covers a button of the website, wherever it is.
+  devIndicators: false,
   cacheComponents: true,
   partialPrefetching: true,
   // Images are already made in the right sizes, so we skip Vercel's limited image service.

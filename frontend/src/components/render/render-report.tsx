@@ -6,9 +6,9 @@ import type { ReportFile } from "@/app/api/videos/[videoId]/renders/[renderId]/r
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { LoadingArea, Placeholder } from "@/components/ui/placeholder";
+import { FilePicture } from "@/components/videos/file-picture";
 import type { Counts } from "@/lib/renders";
 import type { Media } from "@/lib/videos";
-import { FilePicture } from "./file-picture";
 
 type Answer = { files?: ReportFile[]; problem?: string };
 

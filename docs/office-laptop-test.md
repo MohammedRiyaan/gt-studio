@@ -63,7 +63,7 @@ npm.cmd run test:reel
 npm.cmd run test:youtube
 ```
 
-Each one ends with four lines: Laptop, Video, Render time and 5 minutes. **Send me a photo of those lines** for both.
+Each one ends with four lines: Laptop, Video, Render time and 5 minutes. **Write those lines down** for both.
 
 ## 5. Watch them
 
@@ -71,4 +71,4 @@ Open `C:\school-video-maker\backend\output` and double-click `test.mp4` and `tes
 
 ## If something goes wrong
 
-Take a photo of the last lines on the screen and send it to me. Nothing here changes other programs on the laptop.
+Take a photo of the last lines on the screen, and send it to the person who looks after the app. Nothing here changes other programs on the laptop.

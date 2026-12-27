@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { BackLink } from "@/components/events/back-link";
-import { ClipForm } from "@/components/events/clip-form";
-import { FormPlaceholder } from "@/components/events/form-placeholder";
+import { FormPlaceholder } from "@/components/forms/form-placeholder";
+import { BackLink } from "@/components/ui/back-link";
+import { ClipForm } from "@/components/videos/clip-form";
 import { requireAdmin } from "@/lib/account";
 import { getVideo } from "@/lib/videos";
 

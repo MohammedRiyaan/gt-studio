@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { BackLink } from "@/components/events/back-link";
-import { DownloadCheck } from "@/components/events/download-check";
-import { FormPlaceholder } from "@/components/events/form-placeholder";
-import { RenderForm } from "@/components/events/render-form";
+import { FormPlaceholder } from "@/components/forms/form-placeholder";
+import { DownloadCheck } from "@/components/render/download-check";
+import { RenderForm } from "@/components/render/render-form";
+import { BackLink } from "@/components/ui/back-link";
 import { Notice } from "@/components/ui/notice";
 import { requireAdmin } from "@/lib/account";
 import { getVideo } from "@/lib/videos";

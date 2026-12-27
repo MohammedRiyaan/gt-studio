@@ -1,3 +1,5 @@
+import { formatLength } from "./clip-rules";
+
 // What the admin can choose when starting a render. The form uses these rules to show an error right away,
 // and the server uses them again, because a request can also be sent without our form.
 
@@ -34,6 +36,19 @@ export type RenderStatus = "queued" | "rendering" | "done" | "failed";
 
 /** Files that are still on their way would be missing in the video. */
 export const STILL_UPLOADING = "Photos or clips are still uploading. Wait until they have arrived.";
+
+// The render laptop decides how long each photo and clip is shown (backend/video/src/youtube/plan.mjs). These are its
+// limits. They are enough to say right away what can never work, instead of after downloading everything.
+const SHORTEST_VIDEO = 120; // seconds
+const OPENING_AND_ENDING = 10;
+const LONGEST_PHOTO = 8;
+
+/** Says that there is too little for a YouTube video. Undefined if it can work. */
+export function explainTooLittle(photos: number, clipSeconds: number) {
+  const longest = OPENING_AND_ENDING + photos * LONGEST_PHOTO + clipSeconds;
+  if (longest >= SHORTEST_VIDEO) return;
+  return `A YouTube video lasts at least ${formatLength(SHORTEST_VIDEO)}, and these photos and clips fill only ${formatLength(longest)} of it. Add more of them first.`;
+}
 
 export function checkQuality(quality: string) {
   if (!Object.hasOwn(QUALITY_NAMES, quality)) return "Choose Preview or Final video.";

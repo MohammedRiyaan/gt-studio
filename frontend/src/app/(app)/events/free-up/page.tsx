@@ -2,12 +2,12 @@ import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { BackLink } from "@/components/events/back-link";
 import { FreeUp } from "@/components/events/free-up";
 import { NO_ANSWER } from "@/components/events/storage-space";
-import { VideoShape } from "@/components/events/video-shape";
+import { BackLink } from "@/components/ui/back-link";
 import { Card } from "@/components/ui/card";
 import { LoadingArea, Placeholder } from "@/components/ui/placeholder";
+import { VideoShape } from "@/components/videos/video-shape";
 import { requireAdmin } from "@/lib/account";
 import { VIDEO_TYPE_NAMES } from "@/lib/event-rules";
 import { getStorageSpace } from "@/lib/storage-space";
@@ -63,7 +63,7 @@ async function Uploads() {
           <h2 className="heading">Still needed</h2>
           <p className="mt-2 mb-4 text-muted">
             These videos aren&apos;t finished, so their photos and clips stay until {KEPT_DAYS} days
-            after the upload. To delete them earlier, approve the video or delete its event.
+            after the upload. To delete them earlier, approve the video or delete it.
           </p>
           <NeededList videos={needed} />
         </Card>

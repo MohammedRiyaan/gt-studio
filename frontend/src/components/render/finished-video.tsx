@@ -26,6 +26,7 @@ export function FinishedVideo({
   startPage,
   canEdit,
   ask,
+  onRepeated,
 }: {
   video: { id: string; type: VideoType; title: string };
   media: Media[];
@@ -39,6 +40,8 @@ export function FinishedVideo({
   canEdit: boolean;
   /** Loads the newest state */
   ask: () => Promise<State | undefined>;
+  /** The same, after "Make final video" */
+  onRepeated: () => Promise<State | undefined>;
 }) {
   const { id, quality, finishedAt, approvedAt, link, hasOlder, musicCredit, counts } = finished;
   const isReel = video.type === "reel";
@@ -109,7 +112,7 @@ export function FinishedVideo({
                 />
               )}
               {isPreview && isNewest && hasMedia && (
-                <RepeatButton videoId={video.id} asFinal onDone={ask} />
+                <RepeatButton videoId={video.id} asFinal onDone={onRepeated} />
               )}
               {isNewest && hasMedia && (
                 <ButtonLink
