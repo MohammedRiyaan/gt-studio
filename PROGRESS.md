@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 24 (begun).** The code is on GitHub: https://github.com/mohmmedabdulriyaan/school-video-maker. Now needed from you: delete the two test events, the two secrets for the keep-alive, the live bucket with its keys, and the project on Vercel (`docs/live-site.md`). Still open from Day 23: trying the message about the daily download limit on a real phone, on a day when the limit is reached. Still open from Day 22: you make the demo login (`database/README.md`), and the first upload from a real phone since the Wi-Fi address changed (on Day 24 with the live address, or earlier after `npm run setup:storage`). Still open from Day 20: one speed number of the upload page, measured again on Day 24 (see the log). Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files.
+**Current Day: Day 24 (begun).** The code is on GitHub: https://github.com/mohmmedabdulriyaan/school-video-maker. Now needed from you: the live bucket with its keys, and the project on Vercel (`docs/live-site.md`). Still open from Day 23: trying the message about the daily download limit on a real phone, on a day when the limit is reached. Still open from Day 22: you make the demo login (`database/README.md`), and the first upload from a real phone since the Wi-Fi address changed (on Day 24 with the live address, or earlier after `npm run setup:storage`). Still open from Day 20: one speed number of the upload page, measured again on Day 24 (see the log). Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files.
 
 - The plan has 24 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -509,7 +509,7 @@ Part 2 is done when
 Tasks
 - [x] Final check of all files and the Git history for secrets and student media
 - [x] Before the first push: decide about your e-mail address in the commits. GitHub's no-reply address took its place in all of them
-- [ ] Push to the public GitHub repo and switch on the keep-alive workflow (`docs/keep-alive.md`)
+- [x] Push to the public GitHub repo and switch on the keep-alive workflow (`docs/keep-alive.md`)
 - [ ] Create the live storage bucket, which accepts uploads from the live site only
 - [ ] Put the website live, with its server in the Mumbai region (you enter the secret values)
 - [ ] Point the render laptop's worker at the live setup
@@ -522,7 +522,7 @@ Done when
 - [ ] Lighthouse for the upload page on the live site: at least 90 (from Day 20)
 - [ ] You upload from your phone, and the render laptop renders a job started on the live site
 - [ ] An approved reel downloads and plays in WhatsApp
-- [ ] The keep-alive workflow shows a green tick on GitHub
+- [x] The keep-alive workflow shows a green tick on GitHub
 
 ### Later (not in this plan)
 - Templates for the monthly parent update, achievement posts and admission promos.
