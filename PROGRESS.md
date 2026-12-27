@@ -458,10 +458,10 @@ Left from Day 21
 - [ ] A YouTube video downloads on your phone, and plays
 
 Tasks
-- [ ] Tidy the folders: list what could move or go (`tmp/`, old demo videos in `backend/output/`, caches, the many files in `components/events/`), and ask before deleting anything. **Moved:** the 31 files of `components/events/` now stand in `events/`, `videos/`, `render/`, `forms/` and `ui/`. **Could go, all of it can be made again and Git has none of it (waits for your OK):**
-  - old demo videos in `backend/output/` (280 MB; not the folder `worker`, which the render program uses)
-  - the 200 numbered demo photos in `media/demo-200/` (44 MB)
-  - the design drafts of Day 20 in `tmp/design/`; `tmp/quality/` measures the speed and is needed on Day 24
+- [ ] Tidy the folders: list what could move or go (`tmp/`, old demo videos in `backend/output/`, caches, the many files in `components/events/`), and ask before deleting anything. **Moved:** the 31 files of `components/events/` now stand in `events/`, `videos/`, `render/`, `forms/` and `ui/`. **Could go (waits for your OK).** The app uses none of it, and Git has none of it:
+  - old demo videos in `backend/output/` (280 MB; not the folder `worker`, which the render program uses). They can be made again
+  - the 200 numbered demo photos in `media/demo-200/` (44 MB), copies of the pictures in `backend/demo/`
+  - the design drafts of Day 20 in `tmp/design/`. These would be gone for good. `tmp/quality/` stays: it measures the speed and is needed on Day 24
   - the logs of the test browser in `.playwright-mcp/`, the caches of the test tools, and the empty folder `backend/media/`
 - [x] Correct old texts: `CLAUDE.md` and `PROGRESS.md` must agree with the app
 - [x] Rate the design: accessibility, speed, colours, screen sizes and code out of 20, usability out of 40, and look for signs of AI slop
