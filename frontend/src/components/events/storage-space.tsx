@@ -1,4 +1,5 @@
 import { Trash2 } from "lucide-react";
+import { Suspense } from "react";
 import { ButtonLink } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { ProgressBar } from "@/components/ui/progress-bar";
@@ -56,15 +57,10 @@ export async function DownloadMeter() {
     <section>
       <h2 className="mb-3 heading">Downloads today</h2>
       {downloads ? (
-        <ProgressBar
-          label={describe(downloads)}
-          value={downloads.percent}
-          note={
-            downloads.isReached
-              ? "Videos can't be watched, downloaded or rendered now. It starts again at 5:30 in the morning."
-              : "Rendering, watching and downloading all count. It starts again at 5:30 in the morning."
-          }
-        />
+        // The amount is there at once. If the storage then says that the limit is reached, the words change.
+        <Suspense fallback={<DownloadAmount downloads={downloads} />}>
+          <DownloadLimit downloads={downloads} />
+        </Suspense>
       ) : (
         <p className="text-muted">{NO_ANSWER}</p>
       )}
@@ -74,10 +70,29 @@ export async function DownloadMeter() {
 
 type Downloads = NonNullable<Awaited<ReturnType<typeof getDownloadsToday>>>;
 
-function describe({ today, free, isReached, isOver }: Downloads) {
-  if (isReached) return "Used up for today";
-  if (isOver) return `About ${today} used, and only about ${free} a day is free`;
-  return `About ${today} of ${free} used`;
+function DownloadAmount({ downloads: { today, free, percent, isOver } }: { downloads: Downloads }) {
+  return (
+    <ProgressBar
+      label={
+        isOver
+          ? `About ${today} used, and only about ${free} a day is free`
+          : `About ${today} of ${free} used`
+      }
+      value={percent}
+      note="Rendering, watching and downloading all count. It starts again at 5:30 in the morning."
+    />
+  );
+}
+
+async function DownloadLimit({ downloads }: { downloads: Downloads }) {
+  if (!(await downloads.isReached)) return <DownloadAmount downloads={downloads} />;
+  return (
+    <ProgressBar
+      label="Used up for today"
+      value={100}
+      note="Videos can't be watched, downloaded or rendered now. It starts again at 5:30 in the morning."
+    />
+  );
 }
 
 export const NO_ANSWER = "The storage doesn't answer right now. Reload the page to try again.";

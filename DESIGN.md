@@ -167,7 +167,7 @@ A scene moves only for a few seconds, or while something is really happening. It
 - **Storage:** a thin progress bar below the events, only for the admin. When the storage is nearly full, an amber
   notice also stands at the top of the page, with what to do. The button "Free up space" is below the bar,
   or in the notice when there is one, never in both. Beside it, "Downloads today" has the same bar. Above the daily limit it
-  says how much was used and how much is free, never "1.9 GB of 1 GB".
+  says how much was used and how much is free, never "1.9 GB of 1 GB". The amount never waits for the storage's answer.
 - **Free up space:** the approved videos as checkboxes, each with its files, small pictures and sizes. The red button says how
   much it frees, and asks once more. Videos whose files are still needed stand below, with the reason.
 - **Videos in the event's list:** a small picture in a frame, the title, the type and the status in one word. Then the length,

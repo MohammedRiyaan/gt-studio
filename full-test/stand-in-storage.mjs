@@ -93,6 +93,8 @@ export function startStorage(port, website) {
   const server = http.createServer(async (request, response) => {
     let [status, data, headers] = [500];
     try {
+      // With this single byte the website asks if the limit is reached. The test can make it wait for the answer.
+      if (request.headers.range === "bytes=0-0") await limit.wait;
       [status, data, headers] = await answer(request);
     } catch (error) {
       console.error(`Stand-in for the storage, ${request.method} ${request.url}:`, error);

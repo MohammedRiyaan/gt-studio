@@ -546,6 +546,7 @@ Done when
 ## Daily Log
 
 ### 27 Dec 2026: Day 23, finished
+- **Fixed: "Downloads today" appeared a second or two late.** It waited for Backblaze to say if the daily limit is reached (0.5 to 1.7 s), although the amount comes from the database (0.1 s). Now the amount shows first, and the words only change if the limit is reached. The full test checks it.
 - You did the last two points yourself: the trial event, and a YouTube video on your phone.
 - Deleted with your OK, about 325 MB: the demo videos and results in `backend/output/` (not the folder `worker`), `media/demo-200/`, the logs in `.playwright-mcp/`, the caches of the test tools and the empty folders `media/` and `backend/media/`. Every photo and video was looked at first: only drawn demo pictures. The design drafts in `tmp/design/` are still there.
 - To make the README's pictures again, first run `npm run demo:youtube` inside `backend/video/`: its video was among the deleted ones.

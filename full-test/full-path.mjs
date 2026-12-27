@@ -381,8 +381,20 @@ async function run() {
     const MB = all.reduce((sum, bytes) => sum + bytes, 0) / 1_000_000;
     await lookAtMeter("fine", /^About [\d.]+\sMB of 1\sGB used$/);
     await page.goto(`${website}/events`);
-    const shown = parseFloat((await page.getByText(/^About .* used$/).textContent()).slice(6));
+    const amount = page.getByText(/^About .* used$/).first();
+    const shown = parseFloat((await amount.textContent()).slice(6));
     check(Math.abs(shown - MB) <= 1, `The page shows ${shown} MB, not ${MB}.`);
+    // The storage can be slow to say if the limit is reached. The amount must not wait for that.
+    let goOn;
+    limit.wait = new Promise((done) => (goOn = done));
+    try {
+      await page.reload({ waitUntil: "commit" });
+      await amount.waitFor({ timeout: 5000 });
+    } finally {
+      limit.wait = undefined;
+      goOn();
+    }
+    await page.waitForLoadState();
     await page.goBack();
   });
   await step("When the free downloads of the day are used up, the website says so", async () => {

@@ -83,14 +83,20 @@ export async function checkDownloads(
 export async function getDownloadsToday() {
   try {
     const supabase = await createClient();
-    const [today, isReached] = await Promise.all([sumToday(supabase), isLimitReached(supabase)]);
+    // The database answers at once, but the storage can take a second or two. So this doesn't wait for the storage:
+    // the page shows the amount first. Without an answer from the storage, the amount simply stays.
+    const isReached = isLimitReached(supabase).catch((error) => {
+      console.error("The storage doesn't say if today's limit is reached:", error);
+      return false;
+    });
+    const today = await sumToday(supabase);
     return {
       today: formatSize(today),
       free: formatSize(FREE_A_DAY),
-      percent: isReached ? 100 : Math.min(100, (today / FREE_A_DAY) * 100),
-      /** The storage refuses downloads now. */
+      percent: Math.min(100, (today / FREE_A_DAY) * 100),
+      /** Does the storage refuse downloads now? The answer comes later. */
       isReached,
-      /** It should, but it doesn't yet. */
+      /** It should refuse them, but maybe it doesn't yet. */
       isOver: today > FREE_A_DAY,
     };
   } catch (error) {
