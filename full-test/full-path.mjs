@@ -83,6 +83,15 @@ async function run() {
     await page.goto(`${website}/events`);
     check(new URL(page.url()).pathname === "/login", `The visitor is on ${page.url()}`);
   });
+  await step("WhatsApp gets a picture and a title for a shared link", async () => {
+    const answer = await fetch(website, { headers: { "User-Agent": "WhatsApp/2.23.20.0" } });
+    const head = (await answer.text()).split("</head>")[0];
+    const read = (name) => new RegExp(`property="og:${name}" content="([^"]+)"`).exec(head)?.[1];
+    check(read("title") === "GT Studio", `The title is ${read("title")}`);
+    const { pathname, search } = new URL(read("image"));
+    const picture = await fetch(website + pathname + search, { redirect: "manual" });
+    check(picture.headers.get("content-type") === "image/png", `No picture, but status ${picture.status}`);
+  });
   await step("Log in", async () => {
     await page.getByLabel("Email").fill(ADMIN.email);
     await page.getByLabel("Password", { exact: true }).fill("wrong");

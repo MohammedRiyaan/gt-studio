@@ -545,6 +545,12 @@ Done when
 
 ## Daily Log
 
+### 27 Dec 2026: after Day 24, a picture for shared links
+- You asked for it: a shared link now shows the crest over the students, "GT Studio" and one line of text, instead of only the address. The picture is `frontend/src/app/opengraph-image.png` (1200 x 630, 180 KB), made from the login page. The middle also works as a small square.
+- Every page shows the same picture and title, so a shared link says nothing about an event.
+- If the website's address changes, change it in `frontend/src/app/layout.tsx` (`metadataBase`) too.
+- Full test: 29 steps, all fine. One of them is new: WhatsApp gets the picture without a login.
+
 ### 27 Dec 2026: Day 24, finished: the website is live
 - **Checked before the push:** every version of every file in Git, for the real values of all `.env` files and for anything that looks like a key, and every picture and film by eye. No key, and only drawn pictures and the logo.
 - **Your e-mail address** is replaced by GitHub's no-reply address in all commits. A copy of the old history is in `tmp/history-with-old-email.bundle`, on this laptop only.

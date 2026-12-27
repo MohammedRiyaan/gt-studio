@@ -21,6 +21,16 @@ export const metadata: Metadata = {
   description: "Turns school event photos and clips into finished videos.",
   // The site is private, so ask search engines not to list it.
   robots: { index: false, follow: false },
+  // What WhatsApp and others show when somebody shares the link. The picture is opengraph-image.png in this folder.
+  // Every page shows the same, so a shared link says nothing about an event.
+  metadataBase: new URL("https://gt-studio-gths.vercel.app"),
+  openGraph: {
+    type: "website",
+    siteName: "GT Studio",
+    title: "GT Studio",
+    description: "The video studio of Golden Threshold High School.",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
