@@ -21,15 +21,15 @@ export async function DownloadCheck({ videoId }: { videoId: string }) {
   if (state === "tomorrow") {
     return (
       <Notice tone="warning">
-        {usage} Today&apos;s other renders need {today}, and only about {free} a day is free. It
-        will probably fail today. The free downloads start again at 5:30 in the morning.
+        {usage} About {today} is already used or needed today, and only about {free} a day is free.
+        It will probably fail today. The free downloads start again at 5:30 in the morning.
       </Notice>
     );
   }
   return (
     <Notice tone="info">
-      {usage} {today && `Today's other renders need ${today}. `}About {free} a day is free, and
-      watching or downloading videos counts too.
+      {usage} {today && `About ${today} is already used or needed today. `}About {free} a day is
+      free, and watching or downloading videos counts too.
     </Notice>
   );
 }

@@ -6,12 +6,13 @@ import { createClient } from "./supabase/server";
 import { isGone } from "./upload-age";
 
 // Estimates how much of Backblaze's free downloads of the day is needed (docs/storage.md). The
-// storage doesn't tell how much was downloaded today. So this adds up the photos and clips of today's renders, which are
-// by far the most. Watching and downloading videos isn't known here.
+// storage doesn't tell how much was downloaded today. So this adds up the photos and clips of today's renders, and what
+// the admin watched and downloaded today (the table "downloads"). Small pictures are left out.
 
 const FREE_A_DAY = 1 * GB; // measured on 26 December 2026
 const DAY = 24 * 60 * 60 * 1000; // milliseconds
 
+type Database = Awaited<ReturnType<typeof createClient>>;
 type Media = {
   id: string;
   size_bytes: number;
@@ -59,7 +60,7 @@ export async function checkDownloads(videoId: string) {
   }
 }
 
-/** For the page with all events: what today's renders need, ready to show. Undefined if it can't be found out. */
+/** For the page with all events: what was downloaded today, ready to show. Undefined if it can't be found out. */
 export async function getDownloadsToday() {
   try {
     const supabase = await createClient();
@@ -87,8 +88,35 @@ export async function getDownloadsToday() {
   }
 }
 
-/** What all renders of today downloaded, or will still download, in bytes */
-async function sumToday(supabase: Awaited<ReturnType<typeof createClient>>) {
+/** Remembers that the admin watched or downloaded this much. A mistake here must never stop the download itself. */
+export async function countDownload(supabase: Database, bytes: number) {
+  const rounded = Math.round(bytes);
+  if (rounded < 1) return;
+  const { error } = await supabase.from("downloads").insert({ bytes: rounded });
+  if (error) console.error("A download can't be counted:", error.message);
+}
+
+/** The free downloads start again at midnight GMT. */
+const startOfToday = () => new Date().setUTCHours(0, 0, 0, 0);
+
+/** Everything that was downloaded today, or that waiting renders will still download, in bytes */
+async function sumToday(supabase: Database) {
+  const [renders, watched] = await Promise.all([sumRenders(supabase), sumWatched(supabase)]);
+  return renders + watched;
+}
+
+/** What the admin watched and downloaded today */
+async function sumWatched(supabase: Database) {
+  const { data, error } = await supabase
+    .from("downloads")
+    .select("bytes")
+    .gte("created_at", new Date(startOfToday()).toISOString());
+  if (error) throw new Error(error.message);
+  return data.reduce((total, { bytes }) => total + bytes, 0);
+}
+
+/** What all renders of today downloaded, or will still download */
+async function sumRenders(supabase: Database) {
   const { data, error } = await supabase
     .from("jobs")
     .select(`video_id, status, started_at, files:summary->files, videos(${LINKS})`)
@@ -102,8 +130,7 @@ async function sumToday(supabase: Awaited<ReturnType<typeof createClient>>) {
 function bytesToday({ status, started_at, files, videos }: Row) {
   const links = videos.video_media;
   if (status === "queued") return sum(used(links));
-  // The free downloads start again at midnight GMT.
-  if (!started_at || Date.parse(started_at) < new Date().setUTCHours(0, 0, 0, 0)) return 0;
+  if (!started_at || Date.parse(started_at) < startOfToday()) return 0;
   if (status === "rendering") return sum(used(links));
   // The finished render knows its files. Photos may have been added or removed since then.
   const ids = new Set(files?.map(({ id }) => id));

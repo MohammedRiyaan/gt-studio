@@ -7,8 +7,13 @@ import http from "node:http";
 import { WebSocketServer } from "ws";
 
 export const ADMIN = { email: "admin@test.local", password: "only-for-this-test" };
+export const DEMO = { email: "demo@test.local", password: "only-for-looking" };
 export const SECRET_KEY = "sb_secret_only_for_this_test";
-const USER = { id: crypto.randomUUID(), email: ADMIN.email, aud: "authenticated" };
+/** The two people who can log in */
+const USERS = [
+  { ...ADMIN, role: "admin", id: crypto.randomUUID() },
+  { ...DEMO, role: "demo", id: crypto.randomUUID() },
+];
 
 /** Which column connects two tables */
 const LINKS = {
@@ -26,9 +31,9 @@ const TO_ONE = ["videos events", "jobs videos", "video_media media"];
 export function startSupabase(port) {
   const now = () => new Date().toISOString();
   const tables = {
-    accounts: [{ user_id: USER.id, role: "admin" }],
+    accounts: USERS.map(({ id, role }) => ({ user_id: id, role })),
     worker_status: [{ id: 1, last_seen_at: null }],
-    ...{ events: [], videos: [], media: [], video_media: [], jobs: [] },
+    ...{ events: [], videos: [], media: [], video_media: [], jobs: [], downloads: [] },
   };
   /** What the real database fills in by itself */
   const DEFAULTS = {
@@ -39,14 +44,18 @@ export function startSupabase(port) {
   // ---------- The login ----------
   const { privateKey, publicKey } = crypto.generateKeyPairSync("ec", { namedCurve: "P-256" });
   const encode = (data) => Buffer.from(JSON.stringify(data)).toString("base64url");
-  function session() {
+  function session({ id, email }) {
+    const user = { id, email, aud: "authenticated" };
     const expires_at = Math.floor(Date.now() / 1000) + 3600;
-    const claims = { sub: USER.id, email: USER.email, role: "authenticated", aud: USER.aud, exp: expires_at };
+    const claims = { sub: id, email, role: "authenticated", aud: user.aud, exp: expires_at };
     const text = `${encode({ alg: "ES256", typ: "JWT", kid: "test" })}.${encode(claims)}`;
     const signature = crypto.sign("sha256", Buffer.from(text), { key: privateKey, dsaEncoding: "ieee-p1363" });
     const access_token = `${text}.${signature.toString("base64url")}`;
-    return { access_token, refresh_token: "test", token_type: "bearer", expires_in: 3600, expires_at, user: USER };
+    return { access_token, refresh_token: id, token_type: "bearer", expires_in: 3600, expires_at, user };
   }
+
+  /** The id of the person who sends a request */
+  const readLogin = (words) => JSON.parse(Buffer.from(words.split(".")[1], "base64url")).sub;
 
   // ---------- The database ----------
   /** 'id, photos:media!inner(count)' becomes a list of { as, name, inner, columns } */
@@ -78,6 +87,7 @@ export function startSupabase(port) {
     if (word === "neq") return String(value) !== wanted;
     if (word === "like") return String(value).startsWith(wanted.replace(/%$/, "")); // only "begins with"
     if (word === "gt") return Date.parse(value) > Date.parse(wanted);
+    if (word === "gte") return Date.parse(value) >= Date.parse(wanted);
     if (word === "lt") return Date.parse(value) < Date.parse(wanted);
     if (word === "in") return wanted.slice(1, -1).replaceAll('"', "").split(",").includes(String(value));
     throw new Error(`The stand-in for Supabase doesn't know the condition "${condition}".`);
@@ -199,8 +209,10 @@ export function startSupabase(port) {
       return [200, { keys: [{ ...publicKey.export({ format: "jwk" }), kid: "test", alg: "ES256", use: "sig" }] }];
     }
     if (pathname === "/auth/v1/token") {
-      const isRight = body.refresh_token === "test" || (body.email === ADMIN.email && body.password === ADMIN.password);
-      return isRight ? [200, session()] : [400, { error_code: "invalid_credentials", msg: "Wrong email or password" }];
+      const user = USERS.find(
+        ({ id, email, password }) => body.refresh_token === id || (body.email === email && body.password === password),
+      );
+      return user ? [200, session(user)] : [400, { error_code: "invalid_credentials", msg: "Wrong email or password" }];
     }
     if (pathname === "/auth/v1/logout") return [204];
 
@@ -214,6 +226,8 @@ export function startSupabase(port) {
     let rows;
     if (method === "GET" || method === "HEAD") rows = find(tables[table], conditionsFor(query));
     else rows = change(method, table, query, body, prefer);
+    // People can only read their own account.
+    if (table === "accounts") rows = rows.filter(({ user_id }) => user_id === readLogin(headers.authorization));
     if (table === "jobs" && method !== "GET") rows.forEach(tellListeners);
     if (method !== "GET" && method !== "HEAD" && !prefer.includes("return=representation")) return [204];
 

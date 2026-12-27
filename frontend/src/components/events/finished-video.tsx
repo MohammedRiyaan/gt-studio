@@ -63,6 +63,7 @@ export function FinishedVideo({
         <div className={isFresh ? "is-developing" : ""}>
           <VideoPlayer
             key={id}
+            renderId={id}
             link={link}
             type={video.type}
             label={video.title}

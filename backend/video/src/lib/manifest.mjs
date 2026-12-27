@@ -13,8 +13,7 @@
 //       "file": "track.mp3",
 //       "start": 0,                      optional: skip this many seconds of the track
 //       "repeatFrom": 15.36,             optional: a video longer than the track jumps from "repeatTo" back to
-//       "repeatTo": 215.04,              "repeatFrom". Without them, the whole track repeats
-//       "credit": "Song by Artist"       optional: shown small on the ending
+//       "repeatTo": 215.04               "repeatFrom". Without them, the whole track repeats
 //     }
 //   }
 //
@@ -24,7 +23,6 @@ import { dirname, resolve } from "node:path";
 
 const MAX_TITLE = 60;
 const MAX_WORD = 18; // a longer word would not fit on one line
-const MAX_CREDIT = 80;
 
 /** Reads a manifest and checks it. Throws an Error with a readable reason if something is wrong. */
 export function readManifest(manifestPath) {
@@ -73,8 +71,6 @@ export function readManifest(manifestPath) {
   const repeatFrom = seconds(music.repeatFrom, `music "repeatFrom"`) ?? musicStart;
   const repeatTo = seconds(music.repeatTo, `music "repeatTo"`);
   need(repeatTo === undefined || repeatTo > Math.max(musicStart, repeatFrom), `music "repeatTo" must come after "start" and "repeatFrom".`);
-  const credit = String(music.credit ?? "").trim();
-  need(credit.length <= MAX_CREDIT, `music "credit" is longer than ${MAX_CREDIT} characters.`);
 
   return {
     type: manifest.type,
@@ -87,7 +83,7 @@ export function readManifest(manifestPath) {
       if (item.type === "photo" || manifest.type === "reel") return { type: item.type, file };
       return { type: "clip", file, start: seconds(item.start, `"start" of number ${i + 1}`) ?? 0, length: seconds(item.length, `"length" of number ${i + 1}`) };
     }),
-    music: manifest.music ? { file: findFile(music.file, "The music"), start: musicStart, repeatFrom, repeatTo, credit } : null,
+    music: manifest.music ? { file: findFile(music.file, "The music"), start: musicStart, repeatFrom, repeatTo } : null,
   };
 }
 

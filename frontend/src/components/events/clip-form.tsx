@@ -2,6 +2,7 @@
 
 import { Pause, Play } from "lucide-react";
 import { type CSSProperties, useRef, useState } from "react";
+import { countVideo } from "@/components/count-downloads";
 import { useForm } from "@/components/use-form";
 import { Button } from "@/components/ui/button";
 import { SHORTEST_CLIP } from "@/lib/clip-rules";
@@ -86,8 +87,10 @@ function ClipFields({ clip }: { clip: Media }) {
             preload="metadata"
             muted={!hasSound}
             onError={() => setFailed(true)}
+            onProgress={({ currentTarget }) => countVideo("media", clip.id, currentTarget)}
             onPause={() => setIsPlayingPart(false)}
             onTimeUpdate={({ currentTarget }) => {
+              countVideo("media", clip.id, currentTarget);
               if (isPlayingPart && currentTarget.currentTime >= end) currentTarget.pause();
             }}
             className="max-h-[55dvh] w-full rounded-control bg-navy object-contain"

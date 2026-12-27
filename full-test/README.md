@@ -2,13 +2,13 @@
 
 One command tests the whole way of a video, as the admin does it on a phone: log in, create an event, upload, render,
 watch, approve, download. It also checks that visitors stay outside, and that nobody can download a video before it is
-approved.
+approved. Then it logs in as the demo account and sends all of the admin's changes again: every one must be refused.
 
 ```powershell
 npm test --prefix full-test
 ```
 
-It takes one to two minutes. Run it after larger changes, and before the website goes online.
+It takes about two minutes. Run it after larger changes, and before the website goes online.
 
 ## What is real, and what isn't
 
@@ -30,6 +30,19 @@ only the programs, no keys). Then:
 
 ```powershell
 npm install --prefix full-test
+```
+
+## The pictures in the README
+
+`readme-pictures.mjs` uses the same stand-ins to make the pictures and the demo video in `docs/images/`, from placeholder
+media only. Run it again after the design has changed. It takes about three minutes:
+
+```powershell
+npm run demo:youtube --prefix backend/video
+```
+
+```powershell
+npm run pictures --prefix full-test
 ```
 
 ## Good to know

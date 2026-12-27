@@ -157,7 +157,7 @@ school-video-maker/
     src/components/       # parts of the pages; ui/ holds the design system
   backend/                # everything the office laptop needs. Settings: .env.example -> .env
     worker/               # Python render worker
-      src/                # pipeline.py, filters.py, clips.py, choose.py, details.py, report.py, worker.py, backup.py
+      src/                # pipeline.py, filters.py, clips.py, choose.py, details.py, report.py, worker.py, backup.py, demo_event.py
       tests/
       requirements.txt
     laptop/               # optional automatic start: setup.cmd, Start, Stop and Status (guide: docs/render-laptop.md)
@@ -171,10 +171,13 @@ school-video-maker/
     migrations/           # tables and access rules, one numbered SQL file per step
     migrate.py            # runs the new migrations
     make_admin.py         # says which login is the admin
+    make_demo.py          # says which login is the read-only demo account
     tests/                # who can read and change what
   full-test/              # one test of the whole way, from login to download: npm test --prefix full-test
-  docs/                   # guides
+                          # readme-pictures.mjs makes the pictures and the demo video for the README
+  docs/                   # guides. images/: pictures for the README
   .github/workflows/      # keep-alive (and other scheduled jobs)
+  README.md               # for visitors of the repo
   CLAUDE.md
   PROGRESS.md             # day plan, daily log, bugs, decisions
   PRODUCT.md, DESIGN.md   # who the app is for; colours, type, components, videos

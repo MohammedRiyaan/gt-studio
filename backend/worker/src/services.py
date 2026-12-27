@@ -15,6 +15,7 @@ from botocore.config import Config
 from botocore.exceptions import ClientError, ConnectionError, HTTPClientError, IncompleteReadError
 
 LONGEST_WAIT = 30  # seconds without any answer
+FILE_TYPES = {".mp4": "video/mp4", ".jpg": "image/jpeg", ".heic": "image/heic"}  # what this laptop uploads
 # Uploads are deleted after 30 days. Like the website, stop using them half a day earlier (frontend upload-age.ts).
 UPLOADS_LAST = timedelta(days=29.5)
 
@@ -128,9 +129,14 @@ class Storage:
         return True
 
     def upload(self, file: Path, key: str) -> None:
-        kind = {".mp4": "video/mp4", ".jpg": "image/jpeg"}[file.suffix]
         with file.open("rb") as content:
-            self.ask(self.client.upload_fileobj, content, self.bucket, key, ExtraArgs={"ContentType": kind})
+            self.ask(
+                self.client.upload_fileobj,
+                content,
+                self.bucket,
+                key,
+                ExtraArgs={"ContentType": FILE_TYPES[file.suffix]},
+            )
 
     def delete(self, key: str) -> None:
         # Backblaze keeps older versions of a file. Without naming the version, it would only hide the file.

@@ -57,7 +57,8 @@ export function startStorage(port, website) {
       files.set(key, { type, content });
       return [200, "", { ETag: etag(content) }];
     }
-    if (limit.isReached) return [403, "<Error><Message>Cannot download file, download bandwidth cap exceeded.</Message></Error>"];
+    if (limit.isReached)
+      return [403, "<Error><Message>Cannot download file, download bandwidth cap exceeded.</Message></Error>"];
     const file = files.get(key);
     if (!file) return [404, "<Error>No such file</Error>"];
     const more = { "Content-Type": file.type, "Accept-Ranges": "bytes", ETag: etag(file.content) };

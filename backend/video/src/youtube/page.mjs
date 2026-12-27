@@ -1,7 +1,7 @@
 // Writes the page of a YouTube video from its plan. HyperFrames turns that page into the video.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { escape, fill, fitText, round, titleWords } from "../lib/page.mjs";
+import { fill, fitText, round, titleWords } from "../lib/page.mjs";
 import { DOOR, FADE, FRAME } from "./plan.mjs";
 
 export function buildPage(manifest, { scenes, endingStart, endingLength, total }, scale) {
@@ -23,7 +23,6 @@ export function buildPage(manifest, { scenes, endingStart, endingLength, total }
     endingStart,
     endingLength,
     endingLayer: scenes.length + 2,
-    credit: manifest.music?.credit ? `Music: ${escape(manifest.music.credit)}` : "",
   });
 }
 

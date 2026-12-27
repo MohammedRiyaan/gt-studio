@@ -63,8 +63,9 @@ def test_what_exists_is_not_changed(with_event):
 
 def test_no_table_is_forgotten(database):
     found = database.execute("select tablename from pg_tables where schemaname = 'public'").fetchall()
-    # Logins are made again by hand (database/README.md), and the other two only say what is going on right now.
-    assert {name for (name,) in found} == {*backup.TABLES, "accounts", "worker_status", "health"}
+    # Logins are made again by hand (database/README.md), and the other three only say what is going on right now.
+    others = {"accounts", "worker_status", "health", "downloads"}
+    assert {name for (name,) in found} == {*backup.TABLES, *others}
 
 
 @pytest.mark.parametrize("text", ["", "{", "[]", '{"events": []}'])

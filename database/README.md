@@ -24,6 +24,8 @@ They run in the order of their numbers, and each one runs only once.
 | `0012_count_made_videos.sql` | Counts the finished videos for the login page. Visitors get only the two totals |
 | `0013_video_details_and_clip_edits.sql` | Length, resolution, size and small picture of a finished video, and which part of a clip a video uses |
 | `0014_clip_resolution.sql` | The resolution of an uploaded clip |
+| `0015_downloads.sql` | How much the admin watched and downloaded, for "Downloads today" |
+| `0016_demo_login_is_fixed.sql` | Nobody can change the password or email address of the demo login |
 
 ## How the tables belong together
 
@@ -37,6 +39,7 @@ events
         |-- jobs             one row per render
 
 worker_status, health        one row each
+downloads                    one row each time a piece of a file was watched or downloaded
 ```
 
 Deleting an event also deletes everything below it.
@@ -95,6 +98,25 @@ To make somebody else the admin, do steps 1 and 2 with their address. The admin 
 
 Supabase sends at most 2 emails an hour. A forgotten password can also be changed without email: delete the login in
 Supabase and do steps 1 and 2 again. Events and videos stay.
+
+## The demo login
+
+Visitors of the portfolio can look at one event with drawn placeholder pictures, and change nothing. Their login is made
+here:
+
+1. In Supabase, open **Authentication > Users > Add user > Create new user**. The address doesn't have to exist, for
+   example `demo@example.com`. Choose a password that you use nowhere else, because everybody may know it. Leave "Auto
+   Confirm User" on.
+2. Inside `database/`:
+
+   ```powershell
+   .venv\Scripts\python make_demo.py demo@example.com
+   ```
+
+3. Make the demo event with its two videos: see [docs/demo-event.md](../docs/demo-event.md).
+
+The demo login can't change its own password or email address, or one visitor could lock out the others. To choose another
+password, delete the login in Supabase and do steps 1 and 2 again.
 
 ## Changing the database
 

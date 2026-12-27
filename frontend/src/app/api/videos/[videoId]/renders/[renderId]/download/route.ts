@@ -1,5 +1,6 @@
 import { explainIfNotAdmin } from "@/lib/account";
 import { formatDay } from "@/lib/dates";
+import { countDownload } from "@/lib/download-check";
 import { isId, VIDEO_TYPE_NAMES, type VideoType } from "@/lib/event-rules";
 import { downloadLink, readStart } from "@/lib/storage";
 import { LimitReached } from "@/lib/storage-limit";
@@ -31,7 +32,9 @@ export async function GET(
       );
     }
     // Asked first, because the browser would show the storage's own error on an empty page.
-    if (!(await readStart(data.result_key, 1))) return answer({ problem: IS_GONE }, 404);
+    const file = await readStart(data.result_key, 1);
+    if (!file) return answer({ problem: IS_GONE }, 404);
+    await countDownload(supabase, file.size);
 
     // Without a description of our tables, Supabase's library guesses this type wrong.
     const video = data.videos as unknown as Video;

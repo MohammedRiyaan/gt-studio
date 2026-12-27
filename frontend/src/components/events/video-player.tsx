@@ -2,6 +2,7 @@
 
 import { RotateCw } from "lucide-react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { countVideo } from "@/components/count-downloads";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import type { VideoType } from "@/lib/event-rules";
@@ -12,11 +13,13 @@ import type { VideoType } from "@/lib/event-rules";
  * "getLink" asks for a new one, and the video goes on at the same place.
  */
 export function VideoPlayer({
+  renderId,
   link,
   type,
   label,
   getLink,
 }: {
+  renderId: string;
   link: string;
   type: VideoType;
   label: string;
@@ -100,10 +103,14 @@ export function VideoPlayer({
         onPlay={() => (isPlaying.current = true)}
         onPause={() => (isPlaying.current = false)}
         onError={handleError}
+        onProgress={({ currentTarget }) => countVideo("render", renderId, currentTarget)}
         onLoadedMetadata={handleLoaded}
         onLoadedData={paintAmbient}
         onSeeked={paintAmbient}
-        onTimeUpdate={paintAmbient}
+        onTimeUpdate={({ currentTarget }) => {
+          paintAmbient();
+          countVideo("render", renderId, currentTarget);
+        }}
         className="h-auto w-full bg-navy"
       />
     </>

@@ -49,7 +49,7 @@ export async function StorageMeter() {
   );
 }
 
-/** Beside the storage: how much of the free downloads of the day the renders need. The storage doesn't tell the rest. */
+/** Beside the storage: about how much of the free downloads of the day is used */
 export async function DownloadMeter() {
   const downloads = await getDownloadsToday();
   return (
@@ -60,13 +60,13 @@ export async function DownloadMeter() {
           label={
             downloads.isReached
               ? "Used up for today"
-              : `${downloads.today} of about ${downloads.free} for renders`
+              : `About ${downloads.today} of ${downloads.free} used`
           }
           value={downloads.percent}
           note={
             downloads.isReached
               ? "Videos can't be watched, downloaded or rendered now. It starts again at 5:30 in the morning."
-              : "Watching and downloading videos also counts, but isn't included here. It starts again at 5:30 in the morning."
+              : "Rendering, watching and downloading all count. It starts again at 5:30 in the morning."
           }
         />
       ) : (

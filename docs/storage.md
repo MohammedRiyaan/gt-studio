@@ -34,9 +34,10 @@ Checked on 25 December 2026 on [backblaze.com/cloud-storage/pricing](https://www
   1 GB without a payment method (measured on 26 December 2026; the page **Caps & Alerts** on Backblaze shows the exact
   number). When it is reached, no photo or video can be shown, rendered or downloaded, and uploads can't be finished,
   until 5:30 in the morning (midnight GMT). Every render downloads all photos and clips of its video.
-  The page "Start render" says how much that is, and whether today's limit is enough. The page "Events" shows what
-  today's renders need, beside the storage. It is an estimate: watching and downloading videos isn't in it, and neither
-  are the renders of deleted videos (`frontend/src/lib/download-check.ts`).
+  The page "Start render" says how much that is, and whether today's limit is enough. The page "Events" shows about how
+  much is used today, beside the storage: today's renders, and what the admin watched and downloaded (the browser reports
+  how much of a video it loaded). It is an estimate. Not in it: small pictures, what the demo account watches, and the
+  renders of deleted videos (`frontend/src/lib/download-check.ts`).
 - **Requests:** uploading, reading, listing and deleting are free.
 
 The Events page shows the admin how much is used, and gives a warning from 8 GB on. "Free up

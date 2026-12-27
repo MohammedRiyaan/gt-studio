@@ -9,13 +9,14 @@ import uuid
 
 import psycopg
 import pytest
-from psycopg.errors import CheckViolation, ForeignKeyViolation, InsufficientPrivilege, UniqueViolation
+from psycopg.errors import CheckViolation, ForeignKeyViolation, InsufficientPrivilege, RaiseException, UniqueViolation
 
 from make_admin import make_admin
+from make_demo import make_demo
 from migrate import DatabaseProblem, connect
 
 EVENT_TABLES = ["events", "media", "videos", "video_media", "jobs"]  # an event and everything that belongs to it
-ALL_TABLES = ["accounts", *EVENT_TABLES, "worker_status", "health"]
+ALL_TABLES = ["accounts", *EVENT_TABLES, "worker_status", "health", "downloads"]
 
 # A harmless change for each table, to test who may change it
 CHANGE = {
@@ -27,6 +28,7 @@ CHANGE = {
     "jobs": "status = 'failed'",
     "worker_status": "last_seen_at = now()",
     "health": "status = 'changed'",
+    "downloads": "bytes = 2",
 }
 
 
@@ -141,6 +143,7 @@ def test_nobody_has_more_rights_than_planned(world):
         ("authenticated", "health"): "SELECT",
         ("authenticated", "accounts"): "SELECT",
         ("authenticated", "worker_status"): "SELECT",
+        ("authenticated", "downloads"): "INSERT SELECT",
         **{("authenticated", table): everything for table in EVENT_TABLES},
         ("service_role", "health"): "SELECT",
         **{("service_role", table): "SELECT" for table in ("events", "media", "videos", "video_media")},
@@ -236,6 +239,19 @@ def test_admin_can_see_the_render_laptop(world):
     assert world.db.execute("select count(*) from public.worker_status").fetchone() == (1,)
 
 
+def test_only_the_admin_can_count_downloads(world):
+    add = "insert into public.downloads (bytes) values (189000000)"
+    count = "select count(*) from public.downloads where bytes = 189000000 and created_at = now()"
+    world.become("admin")
+    world.db.execute(add)
+    assert world.db.execute(count).fetchone() == (1,)
+    assert world.is_refused("delete from public.downloads")
+    for person in ("demo", "stranger"):
+        world.become(person)
+        assert world.is_refused(add)
+        assert world.db.execute(count).fetchone() == (0,)
+
+
 # ---------- Demo account ----------
 
 
@@ -276,6 +292,30 @@ def test_video_media_cannot_be_changed(world, person):
     world.become(person)
     assert world.db.execute("update public.video_media set is_removed = true").rowcount == 0
     assert world.db.execute("delete from public.video_media").rowcount == 0
+
+
+@pytest.mark.parametrize("change", ["encrypted_password = 'new'", "email_change = 'x@example.com'"])
+def test_a_visitor_cannot_take_over_the_demo_login(world, change):
+    """Supabase's login service lets people change their own login. It does so in this table."""
+
+    def update(person, what):
+        world.db.execute(f"update auth.users set {what} where id = %s", (world.people[person],))
+
+    update("admin", change)
+    update("demo", "last_sign_in_at = now()")  # logging in still works
+    with pytest.raises(RaiseException, match="demo login"):
+        update("demo", change)
+
+
+def test_make_demo_never_takes_the_admins_access_away(world):
+    def role(person):
+        found = world.db.execute("select role from public.accounts where user_id = %s", (world.people[person],))
+        return found.fetchone()
+
+    with pytest.raises(DatabaseProblem, match="admin"):
+        make_demo(world.db, f"{world.people['admin']}@example.com")
+    make_demo(world.db, f"{world.people['stranger']}@example.com")
+    assert (role("admin"), role("stranger"), role("demo")) == (("admin",), ("demo",), None)  # only one demo login
 
 
 # ---------- Logged in, but without an account ----------
@@ -398,7 +438,10 @@ def test_deleting_a_video_keeps_its_event(world):
 
 @pytest.mark.parametrize(
     ("start", "end", "is_fine"),
-    [(None, None, True), (0, 3, True), (2.5, 9, True), (None, 5, False), (5, None, False), (4, 6, False), (-1, 5, False)],
+    [
+        *[(None, None, True), (0, 3, True), (2.5, 9, True)],
+        *[(None, 5, False), (5, None, False), (4, 6, False), (-1, 5, False)],
+    ],
 )
 def test_a_clip_can_only_be_cut_to_a_real_part(world, start, end, is_fine):
     world.become("admin")

@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 22** (say `Start Day 22`). Still open from Day 20: one speed number of the upload page, measured again on Day 24 (see the log). Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files. Still open from Day 21: deleting the trial media, and a YouTube video that plays on the phone (both on Day 23).
+**Current Day: Day 23** (say `Start Day 23` in a new session). Still open from Day 22: you make the demo login and approve the two demo videos (see the log). Still open from Day 20: one speed number of the upload page, measured again on Day 24 (see the log). Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files. Still open from Day 21: deleting the trial media, and a YouTube video that plays on the phone (both on Day 23).
 
 - The plan has 24 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -400,15 +400,15 @@ Done when
 **Goal:** Anyone can understand the project without seeing school data.
 
 Tasks
-- [ ] Demo event with stock or generated media
-- [ ] Demo account that can look but not change anything
-- [ ] README: what it does, how it works, setup steps, screenshots with demo media only
-- [ ] Short demo video for the README
+- [x] Demo event with stock or generated media
+- [x] Demo account that can look but not change anything
+- [x] README: what it does, how it works, setup steps, screenshots with demo media only
+- [x] Short demo video for the README
 
 Done when
-- [ ] The demo account can't upload, edit, approve or delete
-- [ ] The README has no student, staff or private school information
-- [ ] Following the README's setup steps works in a fresh folder
+- [x] The demo account can't upload, edit, approve or delete
+- [x] The README has no student, staff or private school information
+- [x] Following the README's setup steps works in a fresh folder
 
 ### Day 23: Final checks before deploying
 **Goal:** Every bug we can find is fixed, the folders are tidy, and you have an honest rating of the design.
@@ -497,6 +497,17 @@ Done when
 ---
 
 ## Daily Log
+
+### 27 Dec 2026: Day 22, demo event and README
+- **The last screen of the videos** now says "Thank you for watching" instead of the name of the music, as you asked. The licence of the music (CC BY 4.0) still asks for the credit, so **put the credit line below every post**. The website shows it next to an approved video. Older videos keep the old ending until they are rendered again.
+- **"Downloads today" is fixed.** It only counted renders, but watching and downloading a video also uses the daily limit. Now watching a video, listening to a clip, looking at a large photo and downloading count too. It is an estimate, and it starts from today: what you watched before can't be known.
+- **Demo login:** looks at the demo event only. The database refuses every change by it, also a new password, because everybody who tries the demo shares that login. You make the login yourself in Supabase, then `database/make_demo.py` gives it the demo role (guide: `database/README.md`).
+- **Demo event:** "Demo: Annual Day" is in the real database and storage, with a reel (50 s) and a YouTube video (257 s of work), made from drawn pictures only. **Both wait for your approval.** Its files are never deleted after 30 days. Guide: `docs/demo-event.md`.
+- **README:** what it does, how it works, setup steps, pictures and a demo video of about a minute. `npm run pictures --prefix full-test` makes the pictures and the video again, with drawn media and the stand-ins only.
+- Database: `0015_downloads.sql` (a new table) and `0016_demo_login_is_fixed.sql` (one rule for the demo login) were run. **My mistake:** I wanted to only try out 0016 first, but that try already saved it. I checked it afterwards: it is complete, it only acts on the demo role, and your admin login is unchanged.
+- Tests: 79 for the database, 132 for the worker, and the full test (102 s), all pass. The full test now also logs in as the demo account and sends 28 requests of the admin again, the uploads and 7 kinds of changes (create an event and a video, edit a clip and a title, start a render, approve, delete): nothing changes. The README's steps "Try it without any account" were followed in a fresh folder without any keys, and the full test passed there too.
+- **Not tested:** the demo login with the real Supabase (it doesn't exist yet), changing the admin's password since 0016, the new counting with your real videos, and the first download of HyperFrames' browser on a new laptop (this laptop already had it).
+- **Restart the render program** if it is still open, so it knows the new ending.
 
 ### 26 Dec 2026: Day 21, real event trial (closed on 27 Dec)
 - You made a reel (21 s, 136 s of work) and a YouTube video (136 s, 189 MB, 13 minutes of work) from a real event on your phone.
@@ -999,3 +1010,6 @@ None yet.
 | 26 Dec 2026 | Editing a clip belongs to one video and never changes the uploaded file | It can always be undone |
 | 26 Dec 2026 | Buttons have round corners; pictures, frames and labels stay nearly square | You asked for round buttons. The frames stand for videos |
 | 26 Dec 2026 | Clips may have up to 300 MB (it was 200) | A 60-second clip from the S24 can be a little over 200 MB |
+| 27 Dec 2026 | The videos end with "Thank you for watching" and no longer name the music | You asked for it. The credit line goes below every post instead |
+| 27 Dec 2026 | "Downloads today" counts what the browser has loaded, in small steps | Backblaze doesn't tell how much of the daily limit is used, so an estimate is the best there is |
+| 27 Dec 2026 | The demo login can't change its password or email | Its password is shared with visitors, so one of them could lock out all others |

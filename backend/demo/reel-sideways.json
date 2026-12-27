@@ -3,5 +3,5 @@
   "title": "Annual Day Celebrations 2026",
   "date": "2026-12-23",
   "media": [{ "type": "clip", "file": "demo-clip-sideways.mp4" }],
-  "music": { "file": "../assets/music/fresh-lift.mp3", "start": 11.8, "credit": "Fresh Lift by Shane Ivers" }
+  "music": { "file": "../assets/music/fresh-lift.mp3", "start": 11.8 }
 }

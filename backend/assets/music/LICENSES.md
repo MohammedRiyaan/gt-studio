@@ -40,5 +40,5 @@ says YouTube needs it to avoid copyright claims:
 
 > Music: "Carefree" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 - https://creativecommons.org/licenses/by/4.0/
 
-The website shows the right line next to each approved video (`frontend/src/lib/render-rules.ts`). The ending of each video
-also shows a short version of the credit.
+The website shows the right line next to each approved video (`frontend/src/lib/render-rules.ts`). Since 27 December 2026
+the videos themselves no longer name the music, so this line is the only credit: never post a video without it.

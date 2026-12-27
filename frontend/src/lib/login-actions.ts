@@ -63,6 +63,9 @@ export async function saveNewPassword(form: FormData): Promise<Result> {
     return { problem: `Use at least ${MIN_PASSWORD_LENGTH} characters.` };
   }
   const supabase = await createClient();
+  // Many people share the demo login. The database refuses it too (0016_demo_login_is_fixed.sql), without saying why.
+  const { data } = await supabase.from("accounts").select("role").maybeSingle();
+  if (data?.role === "demo") return { problem: "The password of the demo login can't be changed." };
   // Supabase only accepts this from somebody who is logged in. The link in the email does that.
   const { error } = await supabase.auth.updateUser({ password });
   return error ? { problem: explain(error) } : {};

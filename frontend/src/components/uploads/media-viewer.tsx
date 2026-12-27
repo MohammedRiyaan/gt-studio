@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight, CircleSlash, Scissors, Trash2, Undo2, X } from "lucide-react";
 import Link from "next/link";
 import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { countPhoto, countVideo } from "@/components/count-downloads";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { StatusLabel } from "@/components/ui/status-label";
@@ -268,7 +269,10 @@ function LargePhoto({
             src={isHeic ? thumbnail : link}
             alt={name}
             decoding="async"
-            onLoad={({ currentTarget }) => setLoadedLink(currentTarget.currentSrc)}
+            onLoad={({ currentTarget }) => {
+              setLoadedLink(currentTarget.currentSrc);
+              if (currentTarget.currentSrc !== thumbnail) countPhoto(photo.id);
+            }}
             onError={() => {
               setFailedLink(link);
               onError();
@@ -313,6 +317,8 @@ function Player({
       autoPlay={autoPlay}
       preload="none" // Clips are large, so nothing is loaded before somebody plays it.
       playsInline
+      onProgress={({ currentTarget }) => countVideo("media", clip.id, currentTarget)}
+      onTimeUpdate={({ currentTarget }) => countVideo("media", clip.id, currentTarget)}
       onError={() => {
         setFailedLink(clip.link);
         onError();

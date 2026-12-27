@@ -4,57 +4,19 @@
 //
 // The website, the render worker and the browser are the real ones. Supabase and the storage are stand-ins on this
 // computer, so the test needs no internet and no password, and can't touch the school's data. See README.md.
-import { execFile, execFileSync, spawn } from "node:child_process";
-import { existsSync, mkdirSync, rmSync } from "node:fs";
-import { join, resolve } from "node:path";
-import { promisify } from "node:util";
+import { execFileSync } from "node:child_process";
+import { join } from "node:path";
 import { chromium } from "playwright-core";
-import { BUCKET, startStorage } from "./stand-in-storage.mjs";
-import { ADMIN, SECRET_KEY, startSupabase } from "./stand-in-supabase.mjs";
+import { demo, readLogs, results, startEverything, stopEverything, storageAddress, website } from "./programs.mjs";
+import { ADMIN, DEMO } from "./stand-in-supabase.mjs";
 
-const project = resolve(import.meta.dirname, "..");
-const frontend = join(project, "frontend");
-const demo = join(project, "backend/demo");
-const results = join(import.meta.dirname, "test-results"); // Git ignores this folder
-const work = join(results, "worker");
-const python = join(project, "backend/worker/.venv/Scripts/python.exe");
-const next = join(frontend, "node_modules/next/dist/bin/next");
-
-const PORTS = { website: 3009, supabase: 54329, storage: 9109 };
-const website = `http://localhost:${PORTS.website}`;
 const LONGEST_RENDER = 8 * 60_000; // milliseconds
 const EVENT = "Test Day";
 const REEL = "The big test";
 const NEW_TITLE = "The final test";
 
-// These values win over the ones in the .env files.
-const settings = {
-  ...process.env,
-  NEXT_PUBLIC_SUPABASE_URL: `http://localhost:${PORTS.supabase}`,
-  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_only_for_this_test",
-  SUPABASE_URL: `http://localhost:${PORTS.supabase}`,
-  SUPABASE_SECRET_KEY: SECRET_KEY,
-  S3_ENDPOINT: `http://localhost:${PORTS.storage}`,
-  S3_REGION: "test-region",
-  S3_BUCKET: BUCKET,
-  S3_ACCESS_KEY_ID: "test",
-  S3_SECRET_ACCESS_KEY: "test",
-  NEXT_TELEMETRY_DISABLED: "1",
-  TEST_FOLDER: work,
-};
-
-const programs = [];
 let browser;
 let page;
-
-/** Starts a program that keeps running. Its words are only shown if the test fails. */
-function start(name, command, words, folder) {
-  const program = spawn(command, words, { cwd: folder, env: settings });
-  const log = [];
-  program.stdout.on("data", (text) => log.push(text));
-  program.stderr.on("data", (text) => log.push(text));
-  programs.push({ name, program, log });
-}
 
 /** Does one step, and says whether it worked and how long it took. */
 async function step(name, work) {
@@ -67,28 +29,10 @@ function check(isRight, problem) {
   if (!isRight) throw new Error(problem);
 }
 
-async function waitForWebsite() {
-  for (let attempt = 0; attempt < 60; attempt++) {
-    const answer = await fetch(`${website}/login`).catch(() => undefined);
-    if (answer?.ok) return;
-    await new Promise((done) => setTimeout(done, 500));
-  }
-  throw new Error("The website didn't start.");
-}
-
 async function run() {
-  check(existsSync(python), "The worker isn't set up yet: see docs/render-worker.md.");
-  rmSync(results, { recursive: true, force: true });
-  mkdirSync(work, { recursive: true });
-
-  const { tables } = await startSupabase(PORTS.supabase);
-  const { files, limit } = await startStorage(PORTS.storage, website);
-  await step("Build the website", () =>
-    promisify(execFile)(process.execPath, [next, "build"], { cwd: frontend, env: settings }),
-  );
-  start("Website", process.execPath, [next, "start", "-p", String(PORTS.website)], frontend);
-  start("Render worker", python, ["-u", join(import.meta.dirname, "start_worker.py")], project);
-  await waitForWebsite();
+  let started;
+  await step("Build and start the website", async () => (started = await startEverything()));
+  const { tables, files, limit } = started;
 
   browser = await chromium.launch({ channel: "chrome" });
   const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
@@ -96,6 +40,13 @@ async function run() {
   page.setDefaultTimeout(20_000);
   // Everything that the browser complains about, for example something that next.config.ts doesn't allow
   const complaints = [];
+  // Every change that the admin makes, to send it again as the demo account
+  const changes = [];
+  page.on("request", (request) => {
+    const { pathname } = new URL(request.url());
+    if (request.method() === "GET" || !request.url().startsWith(website) || pathname === "/login") return;
+    changes.push({ request, address: request.url(), method: request.method(), data: request.postDataBuffer() });
+  });
   page.on("pageerror", (error) => complaints.push(error.message));
   page.on("console", (message) => message.type() === "error" && complaints.push(message.text()));
 
@@ -173,7 +124,10 @@ async function run() {
     await page.getByRole("radio", { name: /Preview/ }).check();
     await button("Start render").click();
     // Next.js keeps the page before this one hidden, and it says the same.
-    await page.getByText(/The clips are 1:05 long together/).filter({ visible: true }).waitFor();
+    await page
+      .getByText(/The clips are 1:05 long together/)
+      .filter({ visible: true })
+      .waitFor();
     check(tables.jobs.length === 0, "The render was started.");
     clip.duration_seconds = seconds;
     await link(REEL).click();
@@ -199,7 +153,10 @@ async function run() {
     await last.focus();
     for (let i = 0; i < 25; i++) await last.press("PageDown");
     await button("Save clip").click();
-    await page.getByText(/2 clips, 0:10 of up to 1:00/).filter({ visible: true }).waitFor();
+    await page
+      .getByText(/2 clips, 0:10 of up to 1:00/)
+      .filter({ visible: true })
+      .waitFor();
     await link("Edit title").click();
     await page.getByRole("textbox", { name: "Title" }).fill(NEW_TITLE);
     await button("Save title").click();
@@ -207,6 +164,7 @@ async function run() {
   });
   await step("Before the render, see whether today's free downloads are enough", async () => {
     await link("Start render").click();
+    await page.waitForURL("**/render"); // Reloading earlier would load the page before this one.
     const says = (words) => page.getByRole("status").getByText(words).waitFor();
     const look = async (name, words) => {
       await page.reload();
@@ -218,7 +176,8 @@ async function run() {
       check(wide <= view, `The page scrolls sideways (${name}).`);
       await page.screenshot({ path: join(results, `downloads-${name}.png`) });
     };
-    await look("fine", /^This render downloads [\d.]+ MB of photos and clips\. About 1 GB a day is free/);
+    // Looking at the two clips in the editor was counted too.
+    await look("fine", /^This render .* About [\d.]+ MB is already used or needed today\. About 1 GB a day is free/);
 
     const clip = tables.media.find(({ id }) => id === rowOf("demo-clip-upright.mp4").media_id);
     const size = clip.size_bytes;
@@ -227,7 +186,10 @@ async function run() {
     const earlier = { id: "earlier", video_id: rowOf("demo-clip-upright.mp4").video_id, status: "failed" };
     const now = new Date().toISOString();
     tables.jobs.push({ ...earlier, created_at: now, started_at: now, summary: { files: [{ id: clip.id }] } });
-    await look("tomorrow", /Today's other renders need 600 MB, .* It will probably fail today/);
+    await look(
+      "tomorrow",
+      /^This render downloads 60\d MB .* About 60\d MB is already used or needed today.* It will probably fail today/,
+    );
     tables.jobs.pop();
     clip.size_bytes = 1_200_000_000;
     await look("never", /^This render downloads 1\.2 GB .* Remove some clips first/);
@@ -243,6 +205,8 @@ async function run() {
     await button("Start render").click();
     await page.getByText("Rendering", { exact: true }).waitFor({ timeout: 60_000 });
   });
+  const countAll = () => tables.downloads.reduce((sum, { bytes }) => sum + bytes, 0);
+  const countedBefore = countAll();
   await step("Render the video, and see it appear without reloading the page", () =>
     Promise.race([
       button("Approve video").waitFor({ timeout: LONGEST_RENDER }),
@@ -252,7 +216,7 @@ async function run() {
         .then(() => check(false, `The render failed: ${tables.jobs[0].error}`)),
     ]),
   );
-  await step("Watch the video", async () => {
+  await step("Watch the video, and see it counted as downloaded", async () => {
     const player = page.locator("video").first();
     await player.evaluate((video) => {
       video.muted = true;
@@ -260,6 +224,11 @@ async function run() {
     });
     await page.waitForFunction(() => document.querySelector("video").currentTime > 1);
     await player.evaluate((video) => video.pause());
+    // The browser only loads a bit more than what was watched. The website is told a moment later.
+    const loaded = await player.evaluate(({ buffered, duration }) => buffered.end(buffered.length - 1) / duration);
+    const share = () => (countAll() - countedBefore) / tables.jobs[0].size_bytes;
+    for (let i = 0; i < 12 && share() < loaded - 0.03; i++) await page.waitForTimeout(500);
+    check(loaded > 0.1 && Math.abs(share() - loaded) < 0.03, `Counted ${share()} of the video, not ${loaded}.`);
   });
   const [job] = tables.jobs;
   const downloadAddress = `${website}/api/videos/${job.video_id}/renders/${job.id}/download`;
@@ -294,7 +263,7 @@ async function run() {
     console.log(`      ${download.suggestedFilename()}, ${Math.round(format.duration)} s`);
   });
   await step("A visitor can't download it, and can't open the file without a link", async () => {
-    const answers = [await fetch(downloadAddress), await fetch(`${settings.S3_ENDPOINT}/${BUCKET}/${job.result_key}`)];
+    const answers = [await fetch(downloadAddress), await fetch(`${storageAddress}/${job.result_key}`)];
     check(files.has(job.result_key), "The storage doesn't have the video.");
     check(
       answers.every(({ status }) => status === 403),
@@ -326,9 +295,18 @@ async function run() {
     await page.setViewportSize(phone.viewport);
     await page.goto(videoPage);
   };
-  await step("The page with all events shows today's downloads beside the storage", () =>
-    lookAtMeter("fine", /^[\d.]+ MB of about 1 GB for renders$/),
-  );
+  await step("The page with all events shows today's downloads beside the storage", async () => {
+    check(tables.downloads.at(-1).bytes === job.size_bytes, "The download wasn't counted.");
+    // The render's two clips, and what was watched and downloaded, as whole MB like on the page
+    const files = tables.media.filter(({ id }) => job.summary.files.some((one) => one.id === id));
+    const all = [...files.map(({ size_bytes }) => size_bytes), ...tables.downloads.map(({ bytes }) => bytes)];
+    const MB = all.reduce((sum, bytes) => sum + bytes, 0) / 1_000_000;
+    await lookAtMeter("fine", /^About [\d.]+ MB of 1 GB used$/);
+    await page.goto(`${website}/events`);
+    const shown = parseFloat((await page.getByText(/^About .* used$/).textContent()).slice(6));
+    check(Math.abs(shown - MB) <= 1, `The page shows ${shown} MB, not ${MB}.`);
+    await page.goBack();
+  });
   await step("When the free downloads of the day are used up, the website says so", async () => {
     const before = complaints.length;
     limit.isReached = true;
@@ -348,6 +326,86 @@ async function run() {
     const row = page.getByRole("listitem").filter({ has: link(NEW_TITLE) });
     for (const text of ["Approved", /^0:1\d$/, "1080 × 1920"]) await row.getByText(text, { exact: true }).waitFor();
     await page.waitForFunction((picture) => picture.naturalWidth > 100, await row.locator("img").elementHandle());
+  });
+  await step("The demo account sees the video, but no way to change anything", async () => {
+    const visitor = await (await browser.newContext(phone)).newPage();
+    visitor.setDefaultTimeout(20_000);
+    await visitor.goto(`${website}/login`);
+    await visitor.getByLabel("Email").fill(DEMO.email);
+    await visitor.getByLabel("Password", { exact: true }).fill(DEMO.password);
+    await visitor.getByRole("button", { name: "Log in", exact: true }).click();
+    await visitor.waitForURL("**/events");
+    const words =
+      /\b(new event|create|start|choose|select|edit|delete|remove|restore|approve|download|make|retry)\b|free up/i;
+    const eventPage = `/events/${tables.events[0].id}`;
+    const videoPage = `${eventPage}/videos/${job.video_id}`;
+    for (const [address, heading] of [
+      ["/events", "Events"],
+      [eventPage, EVENT],
+      [videoPage, NEW_TITLE],
+    ]) {
+      await visitor.goto(website + address);
+      await visitor.getByRole("heading", { level: 1, name: heading }).waitFor();
+      await visitor.waitForLoadState("networkidle");
+      for (const role of ["button", "link"]) {
+        const found = await visitor.getByRole(role, { name: words }).allTextContents();
+        check(found.length === 0, `The demo account sees on ${address}: ${found}`);
+      }
+      await visitor.screenshot({ path: join(results, `demo-${heading}.png`), fullPage: true });
+    }
+    await visitor.waitForFunction(() => document.querySelector("video")?.readyState > 0);
+    // The pages with forms send it away.
+    const forms = ["/events/new", "/events/free-up", `${eventPage}/edit`, `${eventPage}/videos/new`];
+    for (const address of [...forms, `${videoPage}/edit`, `${videoPage}/render`]) {
+      await visitor.goto(website + address);
+      await visitor.waitForURL(`${website}/events`);
+    }
+
+    // The admin also presses "Delete video", but that request is stopped on its way. It is only needed for the next part.
+    const complaintsBefore = complaints.length;
+    const stopChanges = (route) => (route.request().method() === "POST" ? route.abort() : route.continue());
+    await page.route(`${website}/**`, stopChanges);
+    const changesBefore = changes.length;
+    await page.goto(website + eventPage);
+    await button(`Delete reel ${NEW_TITLE}`).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Delete video" }).click();
+    for (let i = 0; i < 20 && changes.length === changesBefore; i++) await page.waitForTimeout(100);
+    await page.unroute(`${website}/**`, stopChanges);
+    await page.reload();
+    complaints.length = complaintsBefore;
+
+    // Now past the screen: every request that changed something for the admin, sent again with the demo login
+    const database = () => JSON.stringify({ ...tables, worker_status: [] });
+    const [before, filesBefore] = [database(), files.size];
+    const actions = new Set();
+    for (const { request, address, method, data } of changes) {
+      const all = await request.allHeaders();
+      const headers = Object.fromEntries(
+        ["accept", "content-type", "next-action", "next-router-state-tree", "origin"]
+          .filter((name) => all[name])
+          .map((name) => [name, all[name]]),
+      );
+      if (all["next-action"]) actions.add(all["next-action"]);
+      const answer = await visitor.request.fetch(address, { method, headers, data: data ?? undefined });
+      const text = await answer.text();
+      const isRefused = answer.status() === 403 || address.endsWith("/api/downloads") || text.includes("can only look");
+      check(
+        isRefused,
+        `The demo account wasn't refused: ${method} ${address} (${answer.status()}) ${text.slice(0, 300)}`,
+      );
+    }
+    check(database() === before && files.size === filesBefore, "The demo account changed something.");
+    check((await visitor.request.get(downloadAddress)).status() === 403, "The demo account can download.");
+    // Create an event and a video, edit a clip and a title, start a render, approve and delete a video
+    check(actions.size >= 7, `Only ${actions.size} kinds of changes were tried.`);
+    console.log(`      ${changes.length} requests of the admin were sent again, with ${actions.size} kinds of changes`);
+
+    await visitor.goto(`${website}/new-password`);
+    await visitor.getByLabel("New password").fill("a-new-password");
+    await visitor.getByLabel("Confirm password").fill("a-new-password");
+    await visitor.getByRole("button", { name: "Save password" }).click();
+    await visitor.getByText("The password of the demo login can't be changed.").waitFor();
+    await visitor.context().close();
   });
   await step("Delete the reel, and nothing else", async () => {
     await button(`Delete reel ${NEW_TITLE}`).click();
@@ -375,17 +433,6 @@ async function run() {
   );
 }
 
-async function cleanUp() {
-  await browser?.close();
-  for (const { program } of programs) {
-    // Also the programs that this one has started. "taskkill" fails if it has already ended.
-    if (program.exitCode === null) {
-      await promisify(execFile)("taskkill", ["/T", "/F", "/PID", String(program.pid)]).catch(() => {});
-    }
-  }
-  rmSync(work, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
-}
-
 const started = Date.now();
 try {
   console.log("Full test: log in, upload, render, approve, download\n");
@@ -398,8 +445,9 @@ try {
   if (await page?.screenshot({ path: picture, fullPage: true }).catch(() => undefined)) {
     console.error(`What the page looked like: ${picture}`);
   }
-  for (const { name, log } of programs) console.error(`\n--- ${name} ---\n${log.join("").slice(-3000)}`);
+  console.error(readLogs());
 } finally {
-  await cleanUp();
+  await browser?.close();
+  await stopEverything();
 }
 process.exit();

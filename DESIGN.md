@@ -209,7 +209,8 @@ a gold edge. The doorway rises and the viewer is inside. At the end a navy doorw
 - **Colours and fonts:** from the crest, like the app. Navy ground, white serif title, gold date in Inter, gold line on the doorway.
   Gold text is fine here because it always sits on navy.
 - **Logo:** never cropped, recoloured or stretched. It is on screen in the very first frame, together with the doorway.
-- **Order:** logo, title and date, the event, ending with the school's name. The music credit is small on the ending.
+- **Order:** logo, title and date, the event, ending with the school's name. Below it stands "Thank you for watching". The music
+  is not named in the video, so its credit line must go below the post.
 - **Movement:** the doorway eases in and out in 0.7 s. Words sharpen from a blur, one after another. Once text has landed
   it stays still. Nothing bounces or flashes.
 - **Sound:** the music is full during the title and the ending, and low while a clip with its own sound plays.

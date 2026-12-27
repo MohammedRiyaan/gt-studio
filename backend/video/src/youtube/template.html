@@ -85,11 +85,11 @@
       #end-floor { animation: end-floor-rise 0.9s 0.35s cubic-bezier(0.16, 1, 0.3, 1) both; }
       @keyframes end-floor-rise { from { transform: translateY(1120px); } to { transform: translateY(800px); } }
       #end-floor .opening { background: #12294b; }
-      #end-crest, #end-name, #end-place, #end-credit { animation: sharpen 0.45s ease-out both; }
+      #end-crest, #end-name, #end-place, #end-thanks { animation: sharpen 0.45s ease-out both; }
       #end-crest { animation-delay: 0.45s; }
       #end-name { font-size: 112px; animation-delay: 0.6s; }
       #end-place { font-size: 48px; margin-top: 24px; animation-delay: 0.75s; }
-      #end-credit { font-size: 28px; margin-top: 36px; color: #c5cfde; animation-delay: 0.9s; }
+      #end-thanks { font-size: 56px; font-weight: 500; margin-top: 48px; animation-delay: 0.9s; }
     </style>
   </head>
   <body>
@@ -120,7 +120,7 @@
         <div class="beside">
           <p id="end-name" class="text serif">Golden Threshold High School</p>
           <p id="end-place" class="text sans gold">Warangal</p>
-          <p id="end-credit" class="text sans">{{credit}}</p>
+          <p id="end-thanks" class="text serif">Thank you for watching</p>
         </div>
       </div>
       </div>

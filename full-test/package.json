@@ -8,7 +8,8 @@
     "node": ">=22.19.0"
   },
   "scripts": {
-    "test": "node full-path.mjs"
+    "test": "node full-path.mjs",
+    "pictures": "node readme-pictures.mjs"
   },
   "devDependencies": {
     "playwright-core": "1.66.1",
