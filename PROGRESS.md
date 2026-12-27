@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: Day 23, part 2: two answers are missing.** What may be deleted (the list is in Day 23), and can the trial event go? All eleven design problems are fixed since 27 Dec. Still open from Day 22: you make the demo login (`database/README.md`), and the first upload from a real phone since the Wi-Fi address changed (on Day 24 with the live address, or earlier after `npm run setup:storage`). Still open from Day 20: one speed number of the upload page, measured again on Day 24 (see the log). Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files. Still open from Day 21: deleting the trial media, and a YouTube video that plays on the phone (both need you).
+**Current Day: Day 24.** It begins when you say "Start Day 24". Needed from you: your Vercel account, your OK to push to GitHub, and a decision about your e-mail address in the commits. Still open from Day 23: trying the message about the daily download limit on a real phone, on a day when the limit is reached. Still open from Day 22: you make the demo login (`database/README.md`), and the first upload from a real phone since the Wi-Fi address changed (on Day 24 with the live address, or earlier after `npm run setup:storage`). Still open from Day 20: one speed number of the upload page, measured again on Day 24 (see the log). Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files.
 
 - The plan has 24 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -454,21 +454,21 @@ Part 1 is done when
 #### Part 2: folders, texts and the design rating
 
 Left from Day 21
-- [ ] Ask whether the trial event can be deleted now. Show the list first, and let the admin save the videos to keep
-- [ ] A YouTube video downloads on your phone, and plays
+- [x] Ask whether the trial event can be deleted now. Show the list first, and let the admin save the videos to keep
+- [x] A YouTube video downloads on your phone, and plays
 
 Tasks
-- [ ] Tidy the folders: list what could move or go (`tmp/`, old demo videos in `backend/output/`, caches, the many files in `components/events/`), and ask before deleting anything. **Moved:** the 31 files of `components/events/` now stand in `events/`, `videos/`, `render/`, `forms/` and `ui/`. **Could go (waits for your OK).** The app uses none of it, and Git has none of it:
+- [x] Tidy the folders: list what could move or go (`tmp/`, old demo videos in `backend/output/`, caches, the many files in `components/events/`), and ask before deleting anything. **Moved:** the 31 files of `components/events/` now stand in `events/`, `videos/`, `render/`, `forms/` and `ui/`. **Deleted on 27 Dec with your OK, except the design drafts.** The app uses none of it, and Git has none of it:
   - old demo videos in `backend/output/` (280 MB; not the folder `worker`, which the render program uses). They can be made again
-  - the 200 numbered demo photos in `media/demo-200/` (44 MB), copies of the pictures in `backend/demo/`
-  - the design drafts of Day 20 in `tmp/design/`. These would be gone for good. `tmp/quality/` stays: it measures the speed and is needed on Day 24
+  - the 200 numbered demo photos in `media/demo-200/` (44 MB): the pictures of `backend/demo/`, each with a number on it
+  - **kept:** the design drafts of Day 20 in `tmp/design/`. These would be gone for good. `tmp/quality/` stays: it measures the speed and is needed on Day 24
   - the logs of the test browser in `.playwright-mcp/`, the caches of the test tools, and the empty folder `backend/media/`
 - [x] Correct old texts: `CLAUDE.md` and `PROGRESS.md` must agree with the app
 - [x] Rate the design: accessibility, speed, colours, screen sizes and code out of 20, usability out of 40, and look for signs of AI slop
 - [x] Run all tests again if part 2 changed any code or moved any file
 
 Part 2 is done when
-- [ ] The folders are tidy, and nothing was deleted without your OK
+- [x] The folders are tidy, and nothing was deleted without your OK
 - [x] You have the ratings and a short list of design problems, and you chose what to change (all eleven; they are fixed)
 
 **The ratings of 27 Dec, before the eleven changes below** (my judgement, helped by measurements)
@@ -544,6 +544,11 @@ Done when
 ---
 
 ## Daily Log
+
+### 27 Dec 2026: Day 23, finished
+- You did the last two points yourself: the trial event, and a YouTube video on your phone.
+- Deleted with your OK, about 325 MB: the demo videos and results in `backend/output/` (not the folder `worker`), `media/demo-200/`, the logs in `.playwright-mcp/`, the caches of the test tools and the empty folders `media/` and `backend/media/`. Every photo and video was looked at first: only drawn demo pictures. The design drafts in `tmp/design/` are still there.
+- To make the README's pictures again, first run `npm run demo:youtube` inside `backend/video/`: its video was among the deleted ones.
 
 ### 27 Dec 2026: Day 23, the eleven design problems
 - You chose all eleven, so all are fixed. What is different now stands in the table of Day 23, and the rules behind it in `DESIGN.md`.
