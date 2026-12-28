@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: none. All 25 days are built, and the website is live and can be installed as an app (27 Dec 2026).** The code is on GitHub: https://github.com/mohmmedabdulriyaan/gt-studio. The website is live: https://gt-studio-gths.vercel.app. Still open from Day 23: trying the message about the daily download limit on a real phone, on a day when the limit is reached. Still open from Day 19: from 28 or 29 Dec, I check that the storage has deleted the test files.
+**Current Day: none. All 25 days are built, and the website is live and can be installed as an app (27 Dec 2026).** The code is on GitHub: https://github.com/mohmmedabdulriyaan/gt-studio. The website is live: https://gt-studio-gths.vercel.app. Still open from Day 23: trying the message about the daily download limit on a real phone, on a day when the limit is reached. Still open from Day 19: the storage hid its test files by itself on 27 Dec, but hasn't deleted them for good yet. I check that again from 30 Dec.
 
 - The plan has 25 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
@@ -352,7 +352,7 @@ Tasks
 - [x] Keep the laptop awake only while a job is rendering
 - [x] Monthly backup task
 - [x] One-page guide (`docs/render-laptop.md`)
-- [ ] From Day 18: the 1-day rule for test files is on since 26 Dec 2026. From 28 or 29 Dec, check that the test files from 25 Dec are gone and the final video is still there
+- [ ] From Day 18: the 1-day rule for test files is on since 26 Dec 2026. Checked on 29 Dec at 2:00: all 11 test files are hidden since 27 Dec, 12:56, but not deleted for good yet. Check again from 30 Dec
 
 Done when
 - Dropped: after restarting the laptop, the website shows "online" (no automatic start on your laptop)
@@ -562,6 +562,12 @@ Done when
 ---
 
 ## Daily Log
+
+### 29 Dec 2026: the storage deletes by itself, first half checked
+- **Hiding works:** the rule for test files is on since 26 Dec. On 27 Dec at 12:56, Backblaze hid all 11 test files (10.5 MB) by itself. The website can't open them any more.
+- **Still open: deleting them for good.** On 29 Dec at 2:00 they were still there as hidden copies. Backblaze does this once a day, one day after hiding at the earliest. Check again from 30 Dec.
+- The final video that was in the test bucket on 26 Dec is gone because you deleted its event on 27 Dec, not because of the rule. The rules only cover `uploads/`.
+- The live storage is complete: all 44 files that the website knows are there.
 
 ### 27 Dec 2026: Day 25, finished: an app for the phone
 - Built: phones can install the website as an app. It has the gold GT as its icon and opens on Events without the browser's bars. It is the same website, so it updates itself with every push.
