@@ -1,6 +1,6 @@
 # School Video Maker: Progress
 
-**Current Day: none. All 25 days are built, and the website is live and can be installed as an app (27 Dec 2026).** The code is on GitHub: https://github.com/mohmmedabdulriyaan/gt-studio. The website is live: https://gt-studio-gths.vercel.app. Still open from Day 23: trying the message about the daily download limit on a real phone, on a day when the limit is reached. Still open from Day 19: the storage hid its test files by itself on 27 Dec, but hasn't deleted them for good yet. I check that again from 30 Dec.
+**Current Day: none. All 25 days are built, and the website is live and can be installed as an app (27 Dec 2026).** The code is on GitHub: https://github.com/MohammedRiyaan/gt-studio. The website is live: https://gt-studio-gths.vercel.app. Still open from Day 23: trying the message about the daily download limit on a real phone, on a day when the limit is reached. Still open from Day 19: the storage hid its test files by itself on 27 Dec, but hasn't deleted them for good yet. I check that again from 30 Dec.
 
 - The plan has 25 days. One "day" is one working session, not a calendar date.
 - To begin a day, say `Start Day N`.
